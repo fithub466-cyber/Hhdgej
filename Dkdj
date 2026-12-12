@@ -2346,3 +2346,57 @@ end)
 ----------------------------------------------------------------
 -- ลากหน้าต่าง + ซ่อนด้วย RightCtrl
 ------------------------
+-- ===== LrapX tail: ส่วนท้ายที่หายไป (ต่อจากบรรทัดสุดท้ายของไฟล์เดิม ขึ้นบรรทัดใหม่ก่อนวาง) =====
+
+do
+    local dragging, dragStart, startPos = false, nil, nil
+    local function attach(frame)
+        frame.InputBegan:Connect(function(input)
+            if dragging then return end
+            if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+                dragging = true
+                dragStart = input.Position
+                startPos = Main.Position
+            end
+        end)
+    end
+    attach(Header)
+    attach(HeaderLeft)
+    attach(HeaderRight)
+    Track(UIS.InputChanged:Connect(function(input)
+        if not dragging then return end
+        if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+            local d = input.Position - dragStart
+            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
+        end
+    end))
+    Track(UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end))
+end
+
+Track(UIS.InputBegan:Connect(function(input)
+    if input.KeyCode == Enum.KeyCode.RightControl and not UIS:GetFocusedTextBox() then
+        Gui.Enabled = not Gui.Enabled
+    end
+end))
+
+end -- ปิด LrapX_BuildUI
+
+local okUI, errUI = pcall(LrapX_BuildUI)
+if not okUI then
+    Running = false
+    Config.AutoFarm = false
+    for _, c in ipairs(Conns) do pcall(function() c:Disconnect() end) end
+    pcall(ReleaseHover)
+    pcall(ClearFruitESP)
+    error(errUI, 0)
+end
+print("[LrapX] 5/5 UI ready")
+
+end, function(e)
+    return tostring(e) .. "\n" .. debug.traceback()
+end)
+if not LrapX_ok then LrapX_Report(LrapX_err) end
