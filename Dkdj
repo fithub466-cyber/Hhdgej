@@ -171,7 +171,7 @@ print("[LrapX] 3/5 remotes done, Remotes=" .. tostring(Remotes))
 local QuestRemote = Remotes and Remotes:WaitForChild("QuestRequest", 5)
 local StatRemote = Remotes and Remotes:WaitForChild("RequestAddStat", 5)
 
-local State = {FruitL1="กด Scan Fruit เพื่อตรวจผลที่ถืออยู่", FruitL2="-", FruitL3="-", MasteryOn=false, MasteryMsg="ปิดอยู่", MasteryRatio=1, Mob=nil, Lift=0, HoldPos=nil, Status="ปิดอยู่", QuestText=nil, BossText="-", Hovering=false, Collecting=false}
+local State = {FruitLines={"กำลังตรวจผลปีศาจ..."}, Probing=false, ProbeMsg="", MasteryOn=false, MasteryMsg="ปิดอยู่", MasteryRatio=1, Mob=nil, Lift=0, HoldPos=nil, Status="ปิดอยู่", QuestText=nil, BossText="-", Hovering=false, Collecting=false}
 local ActiveQuestKey = nil
 local BossCooldown = {}
 local StartClock = os.clock()
@@ -352,7 +352,7 @@ local function EquipWeapon()
     local c, hum = LP.Character, Hum()
     if not c or not hum then return nil end
     -- ช่วงมาสเตอรี่ (เลือดมอนต่ำ) ใช้อาวุธมาสเตอรี่แทนอาวุธปกติ
-    local tip = State.MasteryOn and Config.MasteryWeapon or Config.Weapon
+    local tip = State.Probing and "Blox Fruit" or (State.MasteryOn and Config.MasteryWeapon or Config.Weapon)
     for _, t in ipairs(c:GetChildren()) do
         if TipMatch(t, tip) then return t end
     end
@@ -648,22 +648,39 @@ do
         return found
     end
 
-    -- อ่านสถานะสกิลจาก GUI · คืน exists (nil = ไม่รู้), locked, guiReady (nil = อ่านคูลดาวน์ไม่ได้)
+    -- อ่านสถานะสกิลจาก GUI · คืน exists (nil = ไม่รู้), locked, guiReady (nil = อ่านคูลดาวน์ไม่ได้), need (มาสที่ต้องใช้ ถ้าอ่านเจอ)
     local function ReadSkill(frame, key)
-        if not frame then return nil, false, nil end
+        if not frame then return nil, false, nil, nil end
         local f = KeyChild(frame, key)
-        if not f then return false, false, nil end
-        if f:IsA("GuiObject") and not f.Visible then return false, false, nil end
+        if not f then return false, false, nil, nil end
+        if f:IsA("GuiObject") and not f.Visible then return false, false, nil, nil end
         local locked = false
         for _, d in ipairs(f:GetDescendants()) do
             if d:IsA("GuiObject") and d.Visible and d.Name:lower():find("lock", 1, true) then locked = true break end
+        end
+        local need
+        if locked then
+            for _, d in ipairs(f:GetDescendants()) do
+                if (d:IsA("TextLabel") or d:IsA("TextButton")) and d.Text ~= "" then
+                    local t = d.Text:lower()
+                    local inLock, cur = false, d
+                    while cur and cur ~= f do
+                        if cur.Name:lower():find("lock", 1, true) then inLock = true break end
+                        cur = cur.Parent
+                    end
+                    if inLock or t:find("mast", 1, true) or t:find("lv", 1, true) or t:find("level", 1, true) or t:find("unlock", 1, true) then
+                        local num = tonumber(t:match("(%d+)"))
+                        if num then need = num break end
+                    end
+                end
+            end
         end
         local cd = f:FindFirstChild("Cooldown", true)
         local ready
         if cd and cd:IsA("GuiObject") then
             ready = (not cd.Visible) or cd.AbsoluteSize.X < 3
         end
-        return true, locked, ready
+        return true, locked, ready, need
     end
 
     local function DumpSkillGui(tool)
@@ -774,25 +791,32 @@ do
         prof.ScanAt = now
         local mast = ToolMastery(tool)
         if mast and prof.Mastery and mast ~= prof.Mastery then
-            -- มาสเตอรี่เปลี่ยน = อาจปลดล็อกสกิลใหม่ ล้างข้อมูลสกิลที่เคยข้าม
-            for _, sk in pairs(prof.Skills) do sk.Zero, sk.Dead, sk.ReadyAt = 0, false, 0 end
-            prof.HasM1 = nil
+            -- มาสเตอรี่เปลี่ยน = อาจปลดล็อกสกิลใหม่ ล้างข้อมูลที่เคยข้าม/ตรวจ แล้วตรวจใหม่ตอนเจอมอน
+            for _, sk in pairs(prof.Skills) do sk.Zero, sk.Dead, sk.ReadyAt, sk.Probed = 0, false, 0, false end
+            prof.HasM1, prof.Checked, prof.M1Probe = nil, false, 0
         end
         prof.Mastery = mast
         local frame = SkillFrame(tool)
+        if frame then prof.GuiSeen = true end
         prof.GuiFound = frame ~= nil
         local data = ReadToolData(tool, mast)
         prof.DataFound = next(data) ~= nil
         for _, k in ipairs(KeyOrder) do
             local sk = prof.Skills[k]
             if not sk then sk = {Zero = 0, ReadyAt = 0} prof.Skills[k] = sk end
-            sk.Exists, sk.Locked, sk.GuiReady = ReadSkill(frame, k)
+            -- GUI สกิลมีเฉพาะตอนถือผล: ตอนไม่ได้ถือ (frame = nil) เก็บค่าที่อ่านไว้ก่อนหน้า ไม่ทับ
+            if frame or not prof.GuiSeen then
+                sk.Exists, sk.LockedGui, sk.GuiReady, sk.NeedGui = ReadSkill(frame, k)
+            end
             local kd = data[k]
+            sk.LockedData, sk.NeedData = nil, nil
             if kd then
                 if sk.Exists == nil then sk.Exists = true end
-                if kd.Locked ~= nil then sk.Locked = sk.Locked or kd.Locked end
+                sk.LockedData, sk.NeedData = kd.Locked, kd.Level
                 if kd.Cd and kd.Cd > 0 and kd.Cd <= 60 then sk.CdEst = kd.Cd end
             end
+            sk.Need = sk.NeedData or sk.NeedGui
+            sk.Locked = ((sk.LockedGui or sk.LockedData) and true) or false
             -- คูลดาวน์ใน GUI ค้าง "ไม่พร้อม" นานเกินไป = อ่านไม่น่าเชื่อถือ ใช้ตัวจับเวลา/ผลดาเมจแทน
             if sk.GuiReady == false then
                 sk.NotReadySince = sk.NotReadySince or now
@@ -836,48 +860,96 @@ do
     end
 
     ------------------------------------------------ สรุปข้อมูลผลไว้โชว์ใน UI / F9
+    -- สถานะสกิลหนึ่งปุ่ม: ข้อความ + ใช้ได้ตอนนี้ไหม
+    local function SkillStatus(prof, k)
+        local sk = prof.Skills[k]
+        local m = prof.Mastery
+        local function n(v) return v and tostring(v) or "?" end
+        local off = Config.MasterySkills[k] and "" or " · [ปิดไว้ในสคริปต์]"
+        if sk.Exists == false then return "ไม่มีสกิลนี้ในผลนี้", false end
+        if sk.Locked then
+            if sk.Need then
+                if m and m < sk.Need then
+                    return string.format("ยังใช้ไม่ได้ · ต้องมาส %d (ตอนนี้ %s · ขาดอีก %d)", sk.Need, n(m), sk.Need - m) .. off, false
+                end
+                return string.format("ล็อกอยู่ใน GUI · ต้องมาส %d", sk.Need) .. off, false
+            end
+            return "ยังล็อก · ยังไม่ทราบว่าต้องมาสเท่าไหร่" .. off, false
+        end
+        if sk.Dmg then
+            return string.format("ใช้ได้ · ดาเมจ ~%d%s", math.floor(sk.Dmg), sk.GuiReady == false and " · คูลดาวน์อยู่" or "") .. off, true
+        end
+        if sk.Dead or ((sk.Zero or 0) >= 1 and sk.Probed) then
+            return "กดแล้วไม่เกิดดาเมจ · อาจต้องรอมาสเพิ่ม/เล็งไม่โดน (จะลองใหม่เมื่อมาสเปลี่ยน)" .. off, false
+        end
+        return (sk.Probed and "ใช้ได้" or "ไม่ล็อก · ยังไม่ได้ทดสอบดาเมจ") .. (sk.GuiReady == false and " · คูลดาวน์อยู่" or "") .. off, not sk.Probed
+    end
+
     local function Summarize(tool)
         local fruitPts, meleePts, swordPts = StatPts("Demon Fruit", "Blox Fruit"), StatPts("Melee"), StatPts("Sword")
         local function n(v) return v and tostring(v) or "?" end
+        local statLine = string.format("พ้อย Fruit %s · Melee %s · Sword %s%s", n(fruitPts), n(meleePts), n(swordPts),
+            State.NormalDps and string.format(" · อาวุธปกติ ~%d ดาเมจ/วิ", math.floor(State.NormalDps)) or "")
         if not tool then
-            State.FruitL1 = "ไม่พบผลปีศาจในตัว (ToolTip = Blox Fruit)"
-            State.FruitL2 = "-"
-            State.FruitL3 = string.format("พ้อย: Fruit %s · Melee %s · Sword %s", n(fruitPts), n(meleePts), n(swordPts))
+            State.FruitLines = {"ไม่พบผลปีศาจในตัว", statLine}
             return
         end
         local prof = Profiles[tool.Name]
-        if not prof then return end
-        State.FruitL1 = string.format("%s · มาสเตอรี่ %s · M1 %s", tool.Name, n(prof.Mastery),
-            prof.HasM1 == nil and "ยังไม่ตรวจ" or (prof.HasM1 and "ตีธรรมดาได้" or "ไม่มี/ไม่ทำดาเมจ"))
-        local parts, dmgs = {}, {}
+        if not prof then State.FruitLines = {"กำลังตรวจ " .. tool.Name .. "..."} return end
+        local lines = {}
+        local src = prof.GuiSeen and "GUI" or (prof.DataFound and "ข้อมูลในผล" or "วัดจากดาเมจจริง")
+        lines[1] = string.format("%s · มาสเตอรี่ %s · อ่านสกิลจาก: %s", tool.Name, n(prof.Mastery), src)
+        local m1
+        if State.Probing then m1 = "กำลังตรวจ..."
+        elseif prof.HasM1 == true then m1 = string.format("ตีธรรมดาได้ (~%d ดาเมจ/วิ)", math.floor(prof.M1Dps or 0))
+        elseif prof.HasM1 == false then m1 = "ไม่มี / ไม่ทำดาเมจ (ใช้สกิลล้วน)"
+        else m1 = "ยังไม่ตรวจ · จะตรวจตอนเจอมอนครั้งแรก (ต้องเปิด Auto Farm)" end
+        lines[2] = "M1: " .. m1
+        local nextNeed, nextKey
         for _, k in ipairs(KeyOrder) do
+            local txt = SkillStatus(prof, k)
+            lines[#lines + 1] = k .. " · " .. txt
             local sk = prof.Skills[k]
-            local txt
-            if not Config.MasterySkills[k] then txt = "ปิด"
-            elseif sk.Exists == false then txt = "ไม่มี"
-            elseif sk.Locked then txt = "ล็อก"
-            elseif sk.Dead then txt = "ไม่ติด"
-            elseif sk.GuiReady == false then txt = "คูลดาวน์"
-            else txt = "พร้อม" end
-            parts[#parts + 1] = k .. ":" .. txt
-            if sk.Dmg then dmgs[#dmgs + 1] = k .. "=" .. math.floor(sk.Dmg) end
+            if sk.Locked and sk.Need and prof.Mastery and prof.Mastery < sk.Need and (not nextNeed or sk.Need < nextNeed) then
+                nextNeed, nextKey = sk.Need, k
+            end
         end
-        State.FruitL2 = table.concat(parts, "  ") .. (prof.GuiFound and "  (GUI)" or (prof.DataFound and "  (ข้อมูลในผล)" or "  (ไม่มีข้อมูลสกิล · วัดจากดาเมจจริง)"))
-        State.FruitL3 = string.format("พ้อย Fruit %s/Melee %s/Sword %s · ดาเมจสกิล: %s%s", n(fruitPts), n(meleePts), n(swordPts),
-            #dmgs > 0 and table.concat(dmgs, " ") or "ยังไม่ได้วัด",
-            State.NormalDps and string.format(" · ปกติ ~%d/วิ", math.floor(State.NormalDps)) or "")
+        if nextNeed then
+            lines[#lines + 1] = string.format("ปลดล็อกถัดไป: %s ที่มาส %d (อีก %d)", nextKey, nextNeed, nextNeed - (prof.Mastery or 0))
+        else
+            lines[#lines + 1] = "ไม่มีสกิลที่รอปลดด้วยมาส (หรือยังไม่ทราบมาสที่ต้องใช้)"
+        end
+        lines[#lines + 1] = statLine
+        State.FruitLines = lines
+    end
+
+    -- ตรวจผลที่ถืออยู่/มีในตัวทันที: อ่านมาส สกิล GUI/ข้อมูล · ถ้าไม่ได้ถือจะหยิบมาถือแป๊บเดียวเพื่ออ่าน GUI
+    local lastFruitName
+    local function CheckFruitNow(dump)
+        local tool = FruitTool()
+        if not tool then Summarize(nil) return nil end
+        local equippedHere = false
+        if Alive() and tool.Parent ~= LP.Character and not State.Collecting then
+            pcall(function() Hum():EquipTool(tool) end)
+            equippedHere = true
+            task.wait(0.5)
+        end
+        Rescan(tool, true)
+        if dump then
+            local nl = DumpTool(tool)
+            DumpSkillGui(tool)
+            print("[LrapX] mastery: dump " .. nl .. " บรรทัด · บันทึกไว้ที่ไฟล์ LrapX_FruitDump.txt ใน workspace ของ executor")
+        end
+        Summarize(tool)
+        -- ถ้าหยิบมาอ่านเอง และไม่ได้ฟาร์มอยู่ ให้เก็บคืน
+        if equippedHere and not Config.AutoFarm then pcall(function() Hum():UnequipTools() end) end
+        lastFruitName = tool.Name
+        return tool
     end
 
     State.ScanFruit = function()
-        local tool = FruitTool()
-        if not tool then Summarize(nil) print("[LrapX] mastery: ไม่พบผลปีศาจ") return end
-        if Alive() and tool.Parent ~= LP.Character then pcall(function() Hum():EquipTool(tool) end) task.wait(0.4) end
-        local prof = Rescan(tool, true)
-        local nl = DumpTool(tool)
-        DumpSkillGui(tool)
-        print("[LrapX] mastery: dump " .. nl .. " บรรทัด · บันทึกไว้ที่ไฟล์ LrapX_FruitDump.txt ใน workspace ของ executor")
-        Summarize(tool)
-        print("[LrapX] mastery:", State.FruitL1, "|", State.FruitL2, "|", State.FruitL3)
+        local tool = CheckFruitNow(true)
+        if tool then print("[LrapX] mastery:", table.concat(State.FruitLines, " | ")) else print("[LrapX] mastery: ไม่พบผลปีศาจ") end
     end
 
     ------------------------------------------------ ตัดสินใจสลับเป็นอาวุธมาสเตอรี่
@@ -900,7 +972,7 @@ do
 
         -- วัดดาเมจอาวุธปกติ (ดาเมจ/วิ) เฉพาะช่วงที่ยังตีปกติอยู่
         local now = os.clock()
-        if not State.MasteryOn then
+        if not State.MasteryOn and not State.Probing then
             if dm.mob ~= mob then dm.mob, dm.hp, dm.acc, dm.t0 = mob, hum.Health, 0, now end
             local d = dm.hp - hum.Health
             if d > 0 then dm.acc += d end
@@ -930,8 +1002,8 @@ do
                 local mastery = UpdateMastery()
                 local tool = EquipWeapon()
                 if tool and tool.Parent == LP.Character then
-                    if mastery and Config.MasteryWeapon == "Blox Fruit" then
-                        -- ผลปีศาจ: ลูปสกิลด้านล่างจัดการเอง
+                    if State.Probing or (mastery and Config.MasteryWeapon == "Blox Fruit") then
+                        -- ผลปีศาจ: ลูปสกิล/ลูปตรวจด้านล่างจัดการเอง
                     else
                         pcall(function() tool:Activate() end)
                     end
@@ -944,6 +1016,7 @@ do
                     State.MasteryMsg = string.format("ตีด้วย %s · สลับเมื่อเลือดมอน ≤ %d%% (ตอนนี้ %d%%)",
                         Config.Weapon, math.floor((State.MasteryThr or Config.MasteryHP / 100) * 100), pct)
                 end
+                if State.Probing then State.MasteryMsg = State.ProbeMsg end
             elseif Config.AutoMastery and Config.AutoFarm then
                 State.MasteryOn = false
                 State.MasteryMsg = "รอมอน..."
@@ -1030,14 +1103,108 @@ do
         end
     end)
 
-    -- สรุปข้อมูลผลโชว์ UI ตอนยังไม่ได้เข้าช่วงมาสเตอรี่ (อัปเดตทุก 2 วิ ไม่ให้หนัก)
+    ------------------------------------------------ ตรวจผลทั้งหมด: ตอนรันสคริป + ตอนเปลี่ยนผล/มาสเปลี่ยน
+    -- 1) ตรวจแบบไม่ต้องมีมอน: มาส, สกิลที่มี/ล็อก/ต้องมาสเท่าไหร่ (GUI หรือข้อมูลในผล), พ้อย
     task.spawn(function()
+        local t0 = os.clock()
+        while Running and not (LP.Character and Hum() and Alive()) and os.clock() - t0 < 60 do task.wait(0.5) end
+        t0 = os.clock()
+        while Running and not FruitTool() and os.clock() - t0 < 20 do task.wait(0.5) end
+        task.wait(1.5)
+        if not Running then return end
+        local ok, err = pcall(CheckFruitNow, true)
+        if not ok then warn("[LrapX] check fruit: " .. tostring(err)) end
         while Running do
             task.wait(2)
-            if Config.AutoMastery and not State.MasteryOn then
-                local tool = FruitTool()
-                if tool and tool.Parent == LP.Character then Rescan(tool) end
+            local tool = FruitTool()
+            if tool and lastFruitName and tool.Name ~= lastFruitName then
+                pcall(CheckFruitNow, true)   -- เปลี่ยนผล = ตรวจใหม่ทั้งหมด
+            elseif tool then
+                Rescan(tool)                 -- มาสเปลี่ยน/ปลดล็อกสกิลใหม่ จะถูกจับได้ที่นี่
                 pcall(Summarize, tool)
+            else
+                lastFruitName = nil
+                pcall(Summarize, nil)
+            end
+        end
+    end)
+
+    -- 2) ตรวจกับมอนจริงครั้งเดียวต่อผล/ต่อมาส: ทดสอบ M1 แล้วลองกดสกิลที่ไม่ล็อกทีละปุ่ม วัดดาเมจ
+    --    ทำเฉพาะตอน Auto Farm เปิดและมอนเลือดยังเต็มพอ (กันมอนตายก่อนตรวจครบ)
+    task.spawn(function()
+        while Running do
+            task.wait(0.5)
+            local tool = FruitTool()
+            local prof = tool and Profiles[tool.Name]
+            local mob = State.Mob
+            if VIM and prof and not prof.Checked and Config.AutoFarm and not State.Collecting and not State.MasteryOn
+                and mob and IsAliveMob(mob) and Alive() then
+                local hum0 = mob:FindFirstChildOfClass("Humanoid")
+                if hum0 and hum0.MaxHealth > 0 and hum0.Health / hum0.MaxHealth >= 0.6 then
+                    State.Probing = true
+                    local ok, err = pcall(function()
+                        State.ProbeMsg = "ตรวจผล " .. tool.Name .. " กับมอน..."
+                        -- ถือผล
+                        local t0 = os.clock()
+                        local held
+                        repeat
+                            held = EquipWeapon()
+                            if held and held.Parent == LP.Character then break end
+                            task.wait(0.15)
+                        until os.clock() - t0 > 2 or not Running
+                        if not (held and held.Parent == LP.Character) then return end
+                        Rescan(held, true)
+                        prof = Profiles[held.Name]
+
+                        -- M1
+                        if prof.HasM1 == nil and IsAliveMob(mob) then
+                            State.ProbeMsg = "ตรวจ M1 (ตีธรรมดา)..."
+                            AimAt(mob)
+                            local hum = mob:FindFirstChildOfClass("Humanoid")
+                            local h0, minH, t1 = hum.Health, hum.Health, os.clock()
+                            while os.clock() - t1 < 1.2 and IsAliveMob(mob) and Running do
+                                pcall(function() held:Activate() end)
+                                task.wait(0.1)
+                                if hum.Health < minH then minH = hum.Health end
+                            end
+                            local dealt = h0 - minH
+                            prof.HasM1 = dealt > 0
+                            prof.M1Dps = dealt / 1.2
+                            Summarize(held)
+                        end
+
+                        -- สกิลทีละปุ่ม (ข้ามที่ล็อก/ไม่มี) · ต้องมีมอนเหลือเลือดพอ
+                        local pending = false
+                        for _, k in ipairs(KeyOrder) do
+                            local sk = prof.Skills[k]
+                            if sk.Exists ~= false and not sk.Locked and not sk.Probed then
+                                if IsAliveMob(mob) and (mob:FindFirstChildOfClass("Humanoid").Health / mob:FindFirstChildOfClass("Humanoid").MaxHealth) >= 0.2 then
+                                    State.ProbeMsg = "ตรวจสกิล " .. k .. "..."
+                                    AimAt(mob)
+                                    PressKey(k)
+                                    local dmg = MeasureDmg(mob, 1.0)
+                                    sk.Probed = true
+                                    if dmg > 0 then
+                                        sk.Dmg = sk.Dmg and (sk.Dmg * 0.5 + dmg * 0.5) or dmg
+                                        sk.Zero = 0
+                                    else
+                                        sk.Zero = (sk.Zero or 0) + 1
+                                    end
+                                    sk.ReadyAt = os.clock() + math.max(Config.SkillDelay, 0.2, sk.CdEst or 0)
+                                    Summarize(held)
+                                    task.wait(0.25)
+                                else
+                                    pending = true
+                                end
+                            end
+                        end
+                        prof.Checked = not pending
+                        Summarize(held)
+                        print("[LrapX] mastery: ตรวจ " .. held.Name .. " เสร็จ | " .. table.concat(State.FruitLines, " | "))
+                    end)
+                    State.Probing = false
+                    if not ok then warn("[LrapX] probe: " .. tostring(err)) task.wait(3) end
+                end
             end
         end
     end)
@@ -3193,13 +3360,18 @@ do
         function(v) Config.SkillDelay = v Save() end,
         function(v) return string.format("%.1fs", v) end)
 
-    -- ข้อมูลผลปีศาจที่ตรวจเจอ (สกิลที่ปลดล็อก · M1 · พ้อย · ดาเมจที่วัดได้)
-    local fc = Card(pg, 94, 13)
+    -- ข้อมูลผลปีศาจที่ตรวจเจอ (มาส · M1 · สกิลแต่ละปุ่มใช้ได้/ต้องมาสเท่าไหร่ · พ้อย · ดาเมจที่วัดได้)
+    local FRUIT_LINES = 10
+    local fc = Card(pg, 40 + FRUIT_LINES * 20, 13)
     label(fc, "Title", "FRUIT SCAN", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 8), 11, C.SubText, GB)
-    UI.FruitL1 = label(fc, "L1", "-", UDim2.new(1, -28, 0, 20), UDim2.fromOffset(14, 26), 13, C.Text, GM)
-    UI.FruitL2 = label(fc, "L2", "-", UDim2.new(1, -28, 0, 20), UDim2.fromOffset(14, 47), 12, C.Text, GM)
-    UI.FruitL3 = label(fc, "L3", "-", UDim2.new(1, -28, 0, 20), UDim2.fromOffset(14, 68), 11, C.SubText, GR)
-    ActionRow(pg, 14, "Scan Fruit", "ตรวจผลที่ถืออยู่: สกิลไหนปลดล็อก มี M1 ไหม (ผลลัพธ์ละเอียดดูใน F9)", "Scan", function() task.spawn(State.ScanFruit) end)
+    UI.FruitLabels = {}
+    for i = 1, FRUIT_LINES do
+        local l = label(fc, "L" .. i, "-", UDim2.new(1, -28, 0, 20), UDim2.fromOffset(14, 26 + (i - 1) * 20), i == 1 and 13 or 12, i == 1 and C.Text or C.SubText, i == 1 and GM or GR)
+        l.TextXAlignment = Enum.TextXAlignment.Left
+        l.TextTruncate = Enum.TextTruncate.AtEnd
+        UI.FruitLabels[i] = l
+    end
+    ActionRow(pg, 14, "Scan Fruit", "ตรวจผลทันที: มาสเตอรี่ สกิลที่ใช้ได้/ล็อก ต้องมาสเท่าไหร่ (รายละเอียดดูใน F9)", "Scan", function() task.spawn(State.ScanFruit) end)
 end
 
 -- Codes
@@ -3606,8 +3778,8 @@ task.spawn(function()
 
             UI.RowStatus.Text = State.Status
             if UI.MasteryMsg then UI.MasteryMsg.Text = State.MasteryMsg end
-            if UI.FruitL1 then
-                UI.FruitL1.Text, UI.FruitL2.Text, UI.FruitL3.Text = State.FruitL1, State.FruitL2, State.FruitL3
+            if UI.FruitLabels then
+                for i, l in ipairs(UI.FruitLabels) do l.Text = State.FruitLines[i] or "" end
             end
             UI.RowQuest.Text = questText
             UI.RowProgress.Text = prog
