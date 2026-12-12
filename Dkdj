@@ -51,6 +51,8 @@ local function DefaultConfig()
         Ver = 2, AutoFarm = false, AutoBoss = true, QuestIdx = 0, Weapon = "Melee",
         HoverHeight = 10, AttackDelay = 0.1,
         AutoRedeem = true,
+        AutoMastery = false, MasteryWeapon = "Blox Fruit", MasteryHP = 35, SkillDelay = 0.3,
+        MasterySkills = {Z = true, X = true, C = true, V = true, F = false},
         FruitESP = true, AutoFruit = false, AutoRoll = false, RollInterval = 30,
         Redeemed = {}, CustomCodes = {},
         AutoStats = {Melee = false, Defense = false, Sword = false, Gun = false, ["Blox Fruit"] = false},
@@ -90,6 +92,11 @@ local function LoadConfig()
     cfg.HoverHeight = math.clamp(cfg.HoverHeight, 3, 20)
     cfg.AttackDelay = math.clamp(cfg.AttackDelay, 0.05, 0.5)
     cfg.RollInterval = math.clamp(cfg.RollInterval, 5, 300)
+    cfg.MasteryHP = math.clamp(cfg.MasteryHP, 10, 80)
+    cfg.SkillDelay = math.clamp(cfg.SkillDelay, 0.1, 1)
+    if cfg.MasteryWeapon ~= "Blox Fruit" and cfg.MasteryWeapon ~= "Sword" and cfg.MasteryWeapon ~= "Melee" then
+        cfg.MasteryWeapon = "Blox Fruit"
+    end
     return cfg
 end
 
@@ -164,7 +171,7 @@ print("[LrapX] 3/5 remotes done, Remotes=" .. tostring(Remotes))
 local QuestRemote = Remotes and Remotes:WaitForChild("QuestRequest", 5)
 local StatRemote = Remotes and Remotes:WaitForChild("RequestAddStat", 5)
 
-local State = {Mob=nil, Lift=0, HoldPos=nil, Status="ปิดอยู่", QuestText=nil, BossText="-", Hovering=false, Collecting=false}
+local State = {MasteryOn=false, MasteryMsg="ปิดอยู่", MasteryRatio=1, Mob=nil, Lift=0, HoldPos=nil, Status="ปิดอยู่", QuestText=nil, BossText="-", Hovering=false, Collecting=false}
 local ActiveQuestKey = nil
 local BossCooldown = {}
 local StartClock = os.clock()
@@ -331,13 +338,15 @@ end
 local function EquipWeapon()
     local c, hum = LP.Character, Hum()
     if not c or not hum then return nil end
+    -- ช่วงมาสเตอรี่ (เลือดมอนต่ำ) ใช้อาวุธมาสเตอรี่แทนอาวุธปกติ
+    local tip = State.MasteryOn and Config.MasteryWeapon or Config.Weapon
     for _, t in ipairs(c:GetChildren()) do
-        if t:IsA("Tool") and t.ToolTip == Config.Weapon then return t end
+        if t:IsA("Tool") and t.ToolTip == tip then return t end
     end
     local bp = LP:FindFirstChild("Backpack")
     if bp then
         for _, t in ipairs(bp:GetChildren()) do
-            if t:IsA("Tool") and t.ToolTip == Config.Weapon then
+            if t:IsA("Tool") and t.ToolTip == tip then
                 hum:EquipTool(t)
                 return t
             end
@@ -496,18 +505,115 @@ task.spawn(function()
     end
 end)
 
--- โจมตี: ใช้ tool:Activate() เท่านั้น
-task.spawn(function()
-    while Running do
-        task.wait(math.max(Config.AttackDelay, 0.03))
-        if Config.AutoFarm and State.Mob and IsAliveMob(State.Mob) and Alive() then
-            local tool = EquipWeapon()
-            if tool and tool.Parent == LP.Character then
-                pcall(function() tool:Activate() end)
+-- โจมตี + Mastery Farm
+--   ตีด้วยอาวุธปกติ (Config.Weapon) จนเลือดมอนต่ำกว่า Config.MasteryHP %
+--   แล้วสลับเป็นอาวุธมาสเตอรี่ (Config.MasteryWeapon):
+--     Blox Fruit = กดสกิล Z/X/C/V/F ที่เปิดไว้ · Sword / Melee = ตีปกติ
+do
+    local VIM
+    pcall(function() VIM = game:GetService("VirtualInputManager") end)
+    local KeyCodes = {Z = Enum.KeyCode.Z, X = Enum.KeyCode.X, C = Enum.KeyCode.C, V = Enum.KeyCode.V, F = Enum.KeyCode.F}
+    local KeyOrder = {"Z", "X", "C", "V", "F"}
+
+    local function HpRatio(mob)
+        local h = mob and mob:FindFirstChildOfClass("Humanoid")
+        if not h or h.MaxHealth <= 0 then return 1 end
+        return h.Health / h.MaxHealth
+    end
+
+    -- คำนวณว่าตอนนี้อยู่ช่วงมาสเตอรี่หรือยัง (มีช่วงกันสั่น: เข้าที่ HP% / ออกเมื่อมอนใหม่เลือดเต็ม)
+    local function UpdateMastery()
+        local mob = State.Mob
+        if not (Config.AutoMastery and Config.AutoFarm and mob and IsAliveMob(mob)) then
+            State.MasteryOn = false
+            return false
+        end
+        local r = HpRatio(mob)
+        if r <= Config.MasteryHP / 100 then
+            State.MasteryOn = true
+        elseif r > Config.MasteryHP / 100 + 0.1 then
+            State.MasteryOn = false
+        end
+        State.MasteryRatio = r
+        return State.MasteryOn
+    end
+
+    local function PressKey(name)
+        if not VIM then return false end
+        local kc = KeyCodes[name]
+        local ok = pcall(function()
+            VIM:SendKeyEvent(true, kc, false, game)
+            task.wait(0.08)
+            VIM:SendKeyEvent(false, kc, false, game)
+        end)
+        return ok
+    end
+
+    -- ลูปโจมตีปกติ
+    task.spawn(function()
+        while Running do
+            task.wait(math.max(Config.AttackDelay, 0.03))
+            if Config.AutoFarm and State.Mob and IsAliveMob(State.Mob) and Alive() then
+                local mastery = UpdateMastery()
+                local tool = EquipWeapon()
+                if tool and tool.Parent == LP.Character then
+                    if mastery and Config.MasteryWeapon == "Blox Fruit" then
+                        -- ผลปีศาจใช้สกิล (ลูปด้านล่างจัดการ) ไม่ตีปกติ
+                    else
+                        pcall(function() tool:Activate() end)
+                    end
+                end
+                if mastery then
+                    if Config.MasteryWeapon == "Blox Fruit" then
+                        State.MasteryMsg = string.format("MASTERY · ใช้สกิลผลปีศาจ (เลือดมอน %d%%)", math.floor((State.MasteryRatio or 0) * 100))
+                    else
+                        State.MasteryMsg = string.format("MASTERY · ตีปกติด้วย %s (เลือดมอน %d%%)", Config.MasteryWeapon, math.floor((State.MasteryRatio or 0) * 100))
+                    end
+                elseif Config.AutoMastery then
+                    State.MasteryMsg = string.format("ตีด้วย %s · รอเลือดมอน ≤ %d%%", Config.Weapon, Config.MasteryHP)
+                end
+            elseif Config.AutoMastery and Config.AutoFarm then
+                State.MasteryOn = false
+                State.MasteryMsg = "รอมอน..."
+            else
+                State.MasteryOn = false
+                State.MasteryMsg = Config.AutoMastery and "รอเปิด Auto Farm" or "ปิดอยู่"
             end
         end
-    end
-end)
+    end)
+
+    -- ลูปสกิลผลปีศาจ (เฉพาะช่วงมาสเตอรี่ + เลือก Blox Fruit)
+    task.spawn(function()
+        while Running do
+            task.wait(0.1)
+            if State.MasteryOn and Config.MasteryWeapon == "Blox Fruit" and Config.AutoFarm
+                and State.Mob and IsAliveMob(State.Mob) and Alive() then
+                local tool = EquipWeapon()
+                if tool and tool.Parent == LP.Character then
+                    if not VIM then
+                        State.MasteryMsg = "executor นี้ไม่รองรับ VirtualInputManager (กดสกิลไม่ได้)"
+                    else
+                        for _, k in ipairs(KeyOrder) do
+                            if not State.MasteryOn then break end
+                            if Config.MasterySkills[k] and State.Mob and IsAliveMob(State.Mob) then
+                                -- หันกล้องไปหามอน เพราะสกิลผลปีศาจเล็งตามเมาส์/กล้อง
+                                pcall(function()
+                                    local cam = Workspace.CurrentCamera
+                                    local mp = State.Mob.HumanoidRootPart.Position
+                                    cam.CFrame = CFrame.lookAt(cam.CFrame.Position, mp)
+                                end)
+                                PressKey(k)
+                                task.wait(math.max(Config.SkillDelay, 0.1))
+                            end
+                        end
+                    end
+                else
+                    State.MasteryMsg = "ไม่พบผลปีศาจในตัว (ToolTip = Blox Fruit)"
+                end
+            end
+        end
+    end)
+end
 
 -- Auto Stats
 task.spawn(function()
@@ -2636,6 +2742,28 @@ do
     Segmented(pg, 6, "Weapon", "อาวุธที่ใช้ตี (ตรงกับ ToolTip ของไอเท็ม)", {"Melee", "Sword", "Gun", "Blox Fruit"},
         function() return Config.Weapon end,
         function(v) Config.Weapon = v Save() end)
+
+    -- Mastery Farm
+    local mc = Card(pg, 58, 7)
+    label(mc, "Title", "MASTERY STATUS", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 8), 11, C.SubText, GB)
+    UI.MasteryMsg = label(mc, "Msg", "ปิดอยู่", UDim2.new(1, -28, 0, 22), UDim2.fromOffset(14, 28), 13, C.Text, GM)
+    Toggle(pg, 8, "Mastery Farm", "ตีด้วย Weapon ปกติจนเลือดมอนต่ำ แล้วสลับไปอาวุธมาสเตอรี่ (ต้องเปิด Auto Farm ด้วย)", Config.AutoMastery, function(v)
+        Config.AutoMastery = v
+        if not v then State.MasteryOn = false end
+        Save()
+    end)
+    Segmented(pg, 9, "Mastery Weapon", "Blox Fruit = ใช้สกิล · Sword = ดาบตีปกติ · Melee = หมัดตีปกติ", {"Blox Fruit", "Sword", "Melee"},
+        function() return Config.MasteryWeapon end,
+        function(v) Config.MasteryWeapon = v Save() end)
+    Stepper(pg, 10, "Switch at HP", "สลับไปอาวุธมาสเตอรี่เมื่อเลือดมอนเหลือไม่เกิน · 10-80%", 10, 80, 5,
+        function() return Config.MasteryHP end,
+        function(v) Config.MasteryHP = v Save() end,
+        function(v) return v .. "%" end)
+    ChipGroup(pg, 11, "Fruit Skills", "สกิลผลปีศาจที่จะกด (ใช้เฉพาะเมื่อเลือก Blox Fruit)", {"Z", "X", "C", "V", "F"}, Config.MasterySkills, function() Save() end)
+    Stepper(pg, 12, "Skill Delay", "เว้นระหว่างการกดสกิลแต่ละปุ่ม · 0.1-1 วินาที", 0.1, 1, 0.1,
+        function() return Config.SkillDelay end,
+        function(v) Config.SkillDelay = v Save() end,
+        function(v) return string.format("%.1fs", v) end)
 end
 
 -- Codes
@@ -2699,7 +2827,7 @@ end
 -- พิกัดเกาะเขียนจากความจำของแมพ First Sea (ยังไม่ได้ยืนยันในเกม) · พิกัด NPC เควสดึงจากตาราง Quests/Bosses ด้านบน
 do
     local pg = NewPage("Teleport")
-    Heading(pg, 1, "Teleport", "วาร์ปไปเกาะต่าง ๆ และ NPC")
+    Heading(pg, 1, "Teleport", "วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น")
 
     local Islands = {
         {Name = "Pirate Starter",  Lv = "Lv 1-9",     Pos = V(1071.28, 16.31, 1426.85)},
@@ -2732,6 +2860,7 @@ do
     end
 
     local function TpTo(pos, name)
+        if not pos then SetTp("ยังไม่รู้ตำแหน่ง: " .. tostring(name)) return end
         if Config.AutoFarm then SetTp("ปิด Auto Farm ก่อนวาร์ป ไม่งั้นจะถูกดึงกลับ") return end
         if State.Collecting then SetTp("กำลังเก็บผลอยู่ รอสักครู่แล้วลองใหม่") return end
         local hrp = HRP()
@@ -2902,52 +3031,73 @@ do
         end)
     end
 
-    -- รายการ NPC: NPC เควส (จากตาราง Quests/Bosses) + NPC ที่เจอจริงในแมพตอนกางรายการ (Workspace.NPCs)
+    -- รายการ NPC: เฉพาะ NPC อีเว้น/ภารกิจสุ่ม (ไม่เอา NPC เควสฟามเวล) · ชื่อรายการเขียนบอกว่าตัวนี้คืออะไร
+    -- คีย์เวิร์ดตรวจจากชื่อ NPC ในแมพ (Workspace.NPCs) · ถ้าชื่อ NPC อีเว้นไม่ตรง เพิ่มบรรทัดในตารางนี้ได้
+    local EventNpc = {
+        {Key = "magicelf", Label = "Magic Elf · ตัวแลก Candy (อีเว้นคริสต์มาส)"},
+        {Key = "santa",    Label = "Santa · NPC อีเว้นคริสต์มาส"},
+        {Key = "elf",      Label = "Elf · NPC อีเว้นคริสต์มาส"},
+        {Key = "snowman",  Label = "Snowman · NPC อีเว้นหิมะ"},
+        {Key = "reindeer", Label = "Reindeer · NPC อีเว้นคริสต์มาส"},
+        {Key = "candy",    Label = "NPC ที่เกี่ยวกับ Candy"},
+        {Key = "gift",     Label = "NPC แจกของขวัญ/ภารกิจอีเว้น"},
+        {Key = "present",  Label = "NPC แจกของขวัญ/ภารกิจอีเว้น"},
+        {Key = "mission",  Label = "NPC ภารกิจสุ่ม"},
+        {Key = "event",    Label = "NPC อีเว้น"},
+        {Key = "random",   Label = "NPC ภารกิจสุ่ม"},
+    }
+
     local function NpcOptions()
-        local opts, seenTbl = {}, {}
-        for _, q in ipairs(Quests) do
-            local o = seenTbl[q.Table]
-            if o then
-                o.Badge = "Lv " .. o.Min .. "-" .. q.Max
-            else
-                o = {Text = "Quest · " .. (QuestPlace[q.Table] or q.Table), Min = q.Min, Badge = "Lv " .. q.Min .. "-" .. q.Max, Pos = q.NPC}
-                seenTbl[q.Table] = o
-                opts[#opts + 1] = o
-            end
+        local opts, seen = {}, {}
+        local function add(text, badge, pos)
+            local key = text .. "|" .. (pos and (math.floor(pos.X / 15) .. "|" .. math.floor(pos.Z / 15)) or "nil")
+            if seen[key] then return end
+            seen[key] = true
+            opts[#opts + 1] = {Text = text, Badge = badge, Pos = pos}
         end
-        for _, b in ipairs(Bosses) do
-            if not seenTbl[b.Table] then
-                seenTbl[b.Table] = true
-                opts[#opts + 1] = {Text = "Quest · " .. (QuestPlace[b.Table] or b.Table), Badge = "Boss", Pos = b.NPC}
+
+        -- Magic Elf อยู่บนสุดเสมอ: ถ้า NPC ยังไม่โหลด (อยู่ไกล) วาร์ปไปที่เกาะแทน
+        local elf = FindCandyNPC(true)
+        local elfPos
+        if elf then
+            local okP, p = pcall(function() return elf:GetPivot().Position end)
+            if okP then elfPos = p + Vector3.new(0, 0, 5) end
+        end
+        if elfPos then
+            add("Magic Elf · ตัวแลก Candy (อีเว้นคริสต์มาส)", "EVENT", elfPos)
+        else
+            local ip = FindCandyIslandPos()
+            if ip then
+                add("Magic Elf · ตัวแลก Candy · วาร์ปไปเกาะ (NPC ยังไม่โหลด)", "EVENT", ip + Vector3.new(0, 60, 0))
+            else
+                add("Magic Elf · ตัวแลก Candy · ยังไม่รู้ตำแหน่งเกาะ (ตั้ง CandyIslandPos)", "EVENT", nil)
             end
         end
 
-        local extra, seen = {}, {}
         local folder = Workspace:FindFirstChild("NPCs")
         if folder then
+            local found = {}
             for _, m in ipairs(folder:GetDescendants()) do
-                if m:IsA("Model") and not Players:GetPlayerFromCharacter(m) then
-                    local par = m.Parent
-                    local top = (par == folder) or (par ~= nil and par:IsA("Folder"))
-                    if top or m:FindFirstChildOfClass("Humanoid") then
-                        local okP, pos = pcall(function() return m:GetPivot().Position end)
-                        if okP and pos and pos.Magnitude > 5 then
-                            local key = m.Name .. "|" .. math.floor(pos.X / 15) .. "|" .. math.floor(pos.Z / 15)
-                            if not seen[key] then
-                                seen[key] = true
-                                extra[#extra + 1] = {Text = m.Name, Badge = "NPC", Pos = pos}
+                if m:IsA("Model") and not Players:GetPlayerFromCharacter(m) and m ~= elf then
+                    local n = m.Name:lower():gsub("[^%a]", "")
+                    for _, info in ipairs(EventNpc) do
+                        if n:find(info.Key, 1, true) then
+                            local okP, pos = pcall(function() return m:GetPivot().Position end)
+                            if okP and pos and pos.Magnitude > 5 then
+                                found[#found + 1] = {Text = m.Name .. " · " .. info.Label, Pos = pos}
                             end
+                            break
                         end
                     end
                 end
             end
-            table.sort(extra, function(x, y) return x.Text < y.Text end)
+            table.sort(found, function(x, y) return x.Text < y.Text end)
+            for _, o in ipairs(found) do add(o.Text, "EVENT", o.Pos) end
         end
-        for _, o in ipairs(extra) do opts[#opts + 1] = o end
         return opts
     end
 
-    SelectCard(pg, 4, "NPC", "เลือก NPC แล้วกด Go", "เลือก NPC...", NpcOptions, TpTo)
+    SelectCard(pg, 4, "Event NPC", "เลือก NPC อีเว้น/ภารกิจสุ่ม แล้วกด Go", "เลือก NPC...", NpcOptions, TpTo)
 end
 
 -- Auto Stats
@@ -3019,6 +3169,7 @@ task.spawn(function()
             local prog = (qi and qi.Cur and qi.Max) and (qi.Cur .. "/" .. qi.Max) or "-"
 
             UI.RowStatus.Text = State.Status
+            if UI.MasteryMsg then UI.MasteryMsg.Text = State.MasteryMsg end
             UI.RowQuest.Text = questText
             UI.RowProgress.Text = prog
             UI.RowLevel.Text = tostring(lv)
