@@ -1,4 +1,28 @@
 --[[ LrapX | Farm-premium v0.1  (UI ใหม่) ]]
+print("[LrapX] 0/5 script compiled, starting")
+local function LrapX_Report(msg)
+    warn("[LrapX] ERROR: " .. tostring(msg))
+    pcall(function()
+        local g = Instance.new("ScreenGui")
+        g.Name = "LrapX_Error"
+        g.ResetOnSpawn = false
+        g.DisplayOrder = 1000
+        local t = Instance.new("TextLabel")
+        t.Size = UDim2.new(1, -20, 0, 220)
+        t.Position = UDim2.fromOffset(10, 10)
+        t.BackgroundColor3 = Color3.fromRGB(25, 0, 0)
+        t.TextColor3 = Color3.fromRGB(255, 130, 130)
+        t.TextWrapped = true
+        t.TextXAlignment = Enum.TextXAlignment.Left
+        t.TextYAlignment = Enum.TextYAlignment.Top
+        t.TextSize = 13
+        t.Font = Enum.Font.Code
+        t.Text = "LrapX error:\n" .. tostring(msg):sub(1, 900)
+        t.Parent = g
+        g.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+    end)
+end
+local LrapX_ok, LrapX_err = xpcall(function()
 local env = (getgenv and getgenv()) or _G
 if env.LrapX_Cleanup then pcall(env.LrapX_Cleanup) end
 
@@ -70,6 +94,7 @@ local function LoadConfig()
 end
 
 local Config = LoadConfig()
+print("[LrapX] 1/5 config loaded")
 local saveToken = 0
 local function Save()
     if not writefile then return end
@@ -133,7 +158,9 @@ for _, b in ipairs(Bosses) do b.Key = BossKey(b.Name) end
 ----------------------------------------------------------------
 -- REMOTES / STATE
 ----------------------------------------------------------------
+print("[LrapX] 2/5 waiting for Remotes (max 10s)...")
 local Remotes = RS:WaitForChild("Remotes", 10)
+print("[LrapX] 3/5 remotes done, Remotes=" .. tostring(Remotes))
 local QuestRemote = Remotes and Remotes:WaitForChild("QuestRequest", 5)
 local StatRemote = Remotes and Remotes:WaitForChild("RequestAddStat", 5)
 
@@ -1177,6 +1204,7 @@ end))
 ----------------------------------------------------------------
 -- UI  (ห่อทั้งส่วน UI ไว้ในฟังก์ชัน เพื่อไม่ให้ local ชั้นนอกสุดเกิน 200 ตัว)
 ----------------------------------------------------------------
+print("[LrapX] 4/5 logic loaded, building UI...")
 local function LrapX_BuildUI()
 local C = {
     Background = Color3.fromRGB(8, 19, 15),      -- เขียวสนเข้ม
@@ -2317,27 +2345,4 @@ end)
 
 ----------------------------------------------------------------
 -- ลากหน้าต่าง + ซ่อนด้วย RightCtrl
-----------------------------------------------------------------
-do
-    local dragging, dragStart, startPos
-    Header.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = true
-            dragStart = input.Position
-            startPos = Main.Position
-        end
-    end)
-    Track(UIS.InputChanged:Connect(function(input)
-        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
-            local d = input.Position - dragStart
-            Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + d.X, startPos.Y.Scale, startPos.Y.Offset + d.Y)
-        end
-    end))
-    Track(UIS.InputEnded:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            dragging = false
-        end
-    end))
-    Track(UIS.InputBegan:Connect(function(input, gp)
-        if not gp and input.KeyCode == Enum.KeyCode.RightControl then
-            Gui.Enable
+------------------------
