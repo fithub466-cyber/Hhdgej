@@ -970,14 +970,15 @@ end
 ----------------------------------------------------------------
 -- CANDY (อีเว้นคริสต์มาส)
 ----------------------------------------------------------------
--- รายการแลก/ราคามาจากเว็บไกด์ ยังไม่ได้ยืนยันในเกม · ราคาไม่ตรงให้แก้เลข Cost ตรงนี้ได้เลย
--- Args = พารามิเตอร์ที่ส่งให้ CommF_:InvokeServer เวลาแลก (ยังเป็นค่าเดา ต้องยืนยันด้วย Cobalt)
--- วิธีเช็ค: ไปแลกของจริง 1 ครั้งด้วยมือ แล้วดูว่า Cobalt จับ CommF_ ส่งอะไร ก็เอามาแก้ Args ตรงนี้
+-- ราคามาจากเว็บไกด์ ไม่ตรงให้แก้เลข Cost ตรงนี้ได้เลย
+-- Remote ที่ใช้แลก = ReplicatedStorage.Remotes.TestingEvent:InvokeServer("Candy", "Buy", ลำดับสินค้า, จำนวน)
+-- ถ้าสินค้าไหนแลกแล้ว Candy ไม่ลด ให้แลกด้วยมือ 1 ครั้งแล้วดู Cobalt ว่าเลขลำดับตัวที่ 3 เป็นเท่าไหร่
+-- ถ้าหาเกาะ/NPC ไม่เจออัตโนมัติ ให้ใส่พิกัดเกาะที่ CandyIslandPos ด้านล่าง เช่น Vector3.new(x, y, z)
 local CandyShop = {
-    {Name = "2x EXP 15 นาที",       Cost = 50,  Args = {"Candies", "Buy", 1}},
-    {Name = "Stats Refund",         Cost = 75,  Args = {"Candies", "Buy", 2}},
-    {Name = "Race Reroll",          Cost = 100, Args = {"Candies", "Buy", 3}},
-    {Name = "Winter Gacha 1 ครั้ง", Cost = 100, Args = {"Candies", "Buy", 4}},
+    {Name = "2x EXP 15 นาที",       Cost = 50,  Args = {"Candy", "Buy", 1, 1}},  -- ยืนยันแล้วจาก remote จริง
+    {Name = "Stats Refund",         Cost = 75,  Args = {"Candy", "Buy", 2, 1}},  -- เลขลำดับสินค้า (ตัวที่ 3) เดาตามลำดับ
+    {Name = "Race Reroll",          Cost = 100, Args = {"Candy", "Buy", 3, 1}},
+    {Name = "Winter Gacha 1 ครั้ง", Cost = 100, Args = {"Candy", "Buy", 4, 1}},
 }
 
 local CandyObj, CandyLastSearch = nil, 0
@@ -1029,34 +1030,86 @@ local function DumpValue(v, d)
 end
 
 local function GetCommF()
-    local r = Remotes and Remotes:FindFirstChild("CommF_")
-    return r
+    if not Remotes then return nil end
+    return Remotes:FindFirstChild("TestingEvent") or Remotes:WaitForChild("TestingEvent", 3)
+end
+
+-- ใส่พิกัดเกาะที่มี Magic Elf เองได้ (ถ้าหาอัตโนมัติไม่เจอ)
+local CandyIslandPos = nil -- เช่น Vector3.new(0, 100, 0)
+
+local function CandyElfMatch(name)
+    local n = name:lower():gsub("[^%a]", "")
+    return n:find("magicelf", 1, true) ~= nil or n == "elf"
 end
 
 -- หา NPC แลก Candy (Magic Elf) ในแมพ แล้วเก็บ cache ไว้
 local CandyNPC, CandyNPCSearch = nil, 0
-local function FindCandyNPC()
+local function FindCandyNPC(force)
     if CandyNPC and CandyNPC.Parent then return CandyNPC end
     CandyNPC = nil
-    if os.clock() - CandyNPCSearch < 3 then return nil end
+    if not force and os.clock() - CandyNPCSearch < 1 then return nil end
     CandyNPCSearch = os.clock()
-    local function isElf(m)
-        local n = m.Name:lower():gsub("[^%a]", "")
-        return n == "magicelf" or n:find("magicelf", 1, true) ~= nil
-    end
     local npcs = Workspace:FindFirstChild("NPCs")
     if npcs then
         for _, m in ipairs(npcs:GetDescendants()) do
-            if m:IsA("Model") and isElf(m) then CandyNPC = m return m end
+            if m:IsA("Model") and CandyElfMatch(m.Name) then CandyNPC = m return m end
         end
     end
     for _, m in ipairs(Workspace:GetDescendants()) do
-        if m:IsA("Model") and isElf(m) and not Players:GetPlayerFromCharacter(m) then
+        if m:IsA("Model") and CandyElfMatch(m.Name) and not Players:GetPlayerFromCharacter(m) then
             CandyNPC = m
             return m
         end
     end
     return nil
+end
+
+-- หาเกาะที่ NPC อยู่ (North Pole / Christmas ฯลฯ) · ถ้า NPC ยังไม่โหลด (StreamingEnabled) ต้องบินไปที่เกาะก่อน
+local function FindCandyIslandPos()
+    if CandyIslandPos then return CandyIslandPos end
+    local keys = {"northpole", "christmas", "xmas", "winter", "santa", "snowland", "elf"}
+    local function pivotOf(o)
+        local ok, cf = pcall(function() return o:GetPivot() end)
+        if ok and cf then return cf.Position end
+    end
+    local roots = {Workspace:FindFirstChild("Map"), Workspace:FindFirstChild("Islands"), Workspace:FindFirstChild("Locations"), Workspace}
+    for _, root in ipairs(roots) do
+        if root then
+            for _, o in ipairs(root:GetChildren()) do
+                if o:IsA("Model") or o:IsA("Folder") or o:IsA("BasePart") then
+                    local n = o.Name:lower():gsub("[^%a]", "")
+                    for _, k in ipairs(keys) do
+                        if n:find(k, 1, true) then
+                            local pv = pivotOf(o)
+                            if pv then return pv end
+                        end
+                    end
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- กันตัวละครตกแมพ/ถูกดึงกลับ: ตั้ง CFrame ซ้ำ ๆ ช่วงสั้น ๆ
+local function HoldAt(cf, seconds)
+    local t0 = os.clock()
+    repeat
+        local hrp = HRP()
+        if not hrp then return end
+        hrp.CFrame = cf
+        hrp.AssemblyLinearVelocity = Vector3.zero
+        task.wait(0.1)
+    until os.clock() - t0 >= seconds or not Running
+end
+
+-- ยืนหน้า NPC หันหน้าเข้าหา NPC
+local function FrontOfNPC(npc)
+    local pivot = npc:GetPivot()
+    local pos = pivot.Position
+    local dir = pivot.LookVector
+    local standPos = pos + Vector3.new(dir.X, 0, dir.Z).Unit * 4 + Vector3.new(0, 2, 0)
+    return CFrame.lookAt(standPos, Vector3.new(pos.X, standPos.Y, pos.Z))
 end
 
 local function ExchangeCandy(item)
@@ -1067,8 +1120,8 @@ local function ExchangeCandy(item)
         return
     end
     local remote = GetCommF()
-    if not remote then CandyInfo.Msg = "ไม่พบ CommF_ remote" return end
-    if not item.Args then CandyInfo.Msg = "ยังไม่ได้ตั้ง Args (จับด้วย Cobalt)" return end
+    if not remote then CandyInfo.Msg = "ไม่พบ Remotes.TestingEvent" return end
+    if not item.Args then CandyInfo.Msg = "ยังไม่ได้ตั้ง Args" return end
     if not Alive() then CandyInfo.Msg = "ตัวละครตายอยู่ รอเกิดใหม่ก่อน" return end
 
     Exchanging = true
@@ -1076,22 +1129,43 @@ local function ExchangeCandy(item)
     task.spawn(function()
         local prevCF
         local okRun, err = pcall(function()
-            local npc = FindCandyNPC()
-            if not npc then
-                CandyInfo.Msg = "ไม่พบ NPC Magic Elf ในแมพนี้ (ต้องอยู่ทะเลที่มีเกาะ North Pole)"
-                return
-            end
             local hrp = HRP()
             if not hrp then return end
-            local okPos, pos = pcall(function() return npc:GetPivot().Position end)
-            if not okPos then CandyInfo.Msg = "อ่านตำแหน่ง NPC ไม่ได้" return end
-
-            State.Collecting = true -- หยุดฟาร์ม/ลอยชั่วคราว
             prevCF = hrp.CFrame
-            CandyInfo.Msg = "วาร์ปไปหา Magic Elf..."
-            hrp.CFrame = CFrame.new(pos + Vector3.new(0, 3, 5))
-            hrp.AssemblyLinearVelocity = Vector3.zero
-            task.wait(0.8)
+            State.Collecting = true -- หยุดฟาร์ม/ลอยชั่วคราว
+
+            -- 1) NPC ยังไม่โหลด -> วาร์ปไปเกาะก่อน แล้วรอให้ NPC โหลดเข้ามา
+            local npc = FindCandyNPC(true)
+            if not npc then
+                local islandPos = FindCandyIslandPos()
+                if not islandPos then
+                    CandyInfo.Msg = "ไม่พบเกาะ/NPC Magic Elf · ใส่พิกัดที่ CandyIslandPos"
+                    return
+                end
+                CandyInfo.Msg = "วาร์ปไปเกาะ Magic Elf..."
+                pcall(function() LP:RequestStreamAroundAsync(islandPos) end)
+                local t0 = os.clock()
+                while os.clock() - t0 < 8 and Running do
+                    local h = HRP()
+                    if not h then return end
+                    h.CFrame = CFrame.new(islandPos + Vector3.new(0, 60, 0))
+                    h.AssemblyLinearVelocity = Vector3.zero
+                    task.wait(0.25)
+                    npc = FindCandyNPC(true)
+                    if npc then break end
+                end
+                if not npc then
+                    CandyInfo.Msg = "ไปถึงเกาะแล้วแต่ไม่เจอ NPC Magic Elf"
+                    return
+                end
+            end
+
+            -- 2) วาร์ปไปยืนหน้า NPC (หันเข้าหา NPC) แล้วค้างไว้ให้เซิร์ฟเวอร์เห็นว่าอยู่ใกล้
+            CandyInfo.Msg = "วาร์ปไปหน้า Magic Elf..."
+            local okCF, standCF = pcall(FrontOfNPC, npc)
+            if not okCF then CandyInfo.Msg = "อ่านตำแหน่ง NPC ไม่ได้" return end
+            pcall(function() LP:RequestStreamAroundAsync(standCF.Position) end)
+            HoldAt(standCF, 1.0)
 
             -- เผื่อ NPC ใช้ prompt / click ในการเปิดร้าน
             pcall(function()
@@ -1100,18 +1174,19 @@ local function ExchangeCandy(item)
                     if fireclickdetector and d:IsA("ClickDetector") then fireclickdetector(d) end
                 end
             end)
-            task.wait(0.4)
+            HoldAt(standCF, 0.4)
 
+            -- 3) สั่งแลก (ยืนค้างอยู่หน้า NPC ระหว่างส่ง)
             CandyInfo.Msg = "กำลังแลก: " .. item.Name
             local before = GetCandy()
             local ok, res = CallRemote(remote, table.unpack(item.Args))
             print("[LrapX] candy exchange", item.Name, ok, DumpValue(res))
-            task.wait(0.6)
+            HoldAt(standCF, 0.6)
             local after = GetCandy()
             if before and after and after < before then
                 CandyInfo.Msg = string.format("แลกสำเร็จ · %s (-%d Candy)", item.Name, before - after)
             elseif ok then
-                CandyInfo.Msg = "ส่งคำสั่งแล้วแต่ Candy ไม่ลด · Args น่าจะผิด · F9: " .. DumpValue(res):sub(1, 40)
+                CandyInfo.Msg = "ส่งคำสั่งแล้ว · F9: " .. DumpValue(res):sub(1, 40)
             else
                 CandyInfo.Msg = "แลกไม่สำเร็จ · เช็ค Args ด้วย Cobalt"
             end
@@ -1136,10 +1211,10 @@ end
 -- ดูรายการร้านแลก Candy จากเซิร์ฟเวอร์ (ผลปริ้นใน F9) เอาไว้เช็ค Args/ราคา
 local function CheckCandyShop()
     local remote = GetCommF()
-    if not remote then CandyInfo.Msg = "ไม่พบ CommF_ remote" return end
+    if not remote then CandyInfo.Msg = "ไม่พบ Remotes.TestingEvent" return end
     CandyInfo.Msg = "กำลังขอรายการร้านแลก..."
     task.spawn(function()
-        local ok, res = CallRemote(remote, "Candies", "Check")
+        local ok, res = CallRemote(remote, "Candy", "Check")
         print("[LrapX] candy shop check", ok, DumpValue(res))
         CandyInfo.Msg = ok and ("ได้รายการแล้ว ดูใน F9 · " .. DumpValue(res):sub(1, 50)) or "ขอรายการไม่สำเร็จ"
     end)
@@ -1758,8 +1833,14 @@ local PillScale = make("UIScale", {Scale = 1}, Logo)
 -- เม็ดอยู่เฉพาะช่วงตรงกลางแถบ (PadX = 22) ไม่ให้หลุดออกนอกขอบโค้งมนของแถบ
 local SnowPillLayer = make("Frame", {Name = "PillSnow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true}, Logo)
 local SnowPill = NewSnow(SnowPillLayer, {
-    Count = 14, ZMin = 0.1, ZMax = 0.9, SizeMin = 6, SizeMax = 11, VMin = 9, VMax = 26,
-    PadX = 22, Wind = 0.4, Sway = 0.3, W = PILL_W, H = LOGO_SIZE,
+    Count = 20, ZMin = 0.05, ZMax = 0.8, SizeMin = 7, SizeMax = 20, VMin = 8, VMax = 26,
+    Branch = 0.85, PadX = 14, W = PILL_W, H = LOGO_SIZE,
+})
+-- ชั้นหน้า: เม็ดเบลอใหญ่ลอยทับ เหมือนตอนขยาย
+local SnowPillFrontLayer = make("Frame", {Name = "PillSnowFront", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 30}, Logo)
+local SnowPillFront = NewSnow(SnowPillFrontLayer, {
+    Count = 4, ZMin = 0.85, ZMax = 1, SizeMin = 20, SizeMax = 28, VMin = 30, VMax = 50,
+    Soft = true, PadX = 14, W = PILL_W, H = LOGO_SIZE,
 })
 
 -- ตัวขยับหิมะทั้งหมด (หน้าต่างเต็ม = ชั้นหลัง+ชั้นหน้า · ย่ออยู่ = หิมะในแถบ)
@@ -1776,6 +1857,7 @@ do
             StepSnow(SnowFront, now, dt, wind)
         elseif Logo.Visible then
             StepSnow(SnowPill, now, dt, wind)
+            StepSnow(SnowPillFront, now, dt, wind)
         end
     end))
 end
@@ -2513,7 +2595,7 @@ do
     stroke(chk, C.Stroke, 1, 0.3)
     Hover(chk, C.Panel2, C.Off)
     chk.MouseButton1Click:Connect(CheckCandyShop)
-    label(cc, "Note", "รายการ/ราคา/Args เป็นค่าเดา ยังไม่ยืนยันในเกม · แก้ได้ที่ CandyShop", UDim2.new(1, -28, 0, 16), UDim2.new(0, 14, 1, -22), 10, C.SubText, GR)
+    label(cc, "Note", "แลกผ่าน TestingEvent · ราคา/ลำดับสินค้าแก้ได้ที่ CandyShop", UDim2.new(1, -28, 0, 16), UDim2.new(0, 14, 1, -22), 10, C.SubText, GR)
 end
 
 -- Farming
