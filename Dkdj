@@ -533,6 +533,7 @@ do
     local KeyOrder = {"Z", "X", "C", "V", "F"}
     local Profiles = {}   -- [ชื่อผล] = {Mastery, Skills = {Z = {...}}, HasM1, ScanAt}
     local dm = {mob = nil, hp = 0, acc = 0, t0 = 0}
+    local stall = {mob = nil, hp = 0, t = 0}   -- กันค้าง: สลับมาสเตอรี่แล้วเลือดมอนไม่ลด
 
     -- มาสเตอรี่ขั้นต่ำที่สกิลแต่ละปุ่มต้องใช้ ของทุกผล (คีย์ = ชื่อผลตัวพิมพ์เล็ก ไม่มีขีด/ช่องว่าง)
     --   สกิลจะถูกกดก็ต่อเมื่อ "มาสเตอรี่ของผลที่ถืออยู่ >= ค่าในตารางนี้" · ไม่เกี่ยวกับพ้อยสเตตัส
@@ -885,6 +886,8 @@ do
             end
             local tbl = UnlockFor(tool)
             sk.Need = sk.NeedData or sk.NeedGui or (tbl and tbl[k])
+            -- GUI บอกว่าไม่มีปุ่มนี้ แต่ตารางมาสบอกว่าผลนี้มีปุ่มนี้และมาสถึงแล้ว → ให้ลองกด (ไม่ถูกข้ามเพราะอ่าน GUI ผิดเฟรม)
+            if sk.Exists == false and tbl and tbl[k] and mast and mast >= tbl[k] then sk.Exists = nil end
             if mast and sk.Need then
                 -- รู้ทั้งมาสเตอรี่ของผลและมาสที่สกิลต้องใช้ → ตัดสินจากมาสเตอรี่ล้วน ๆ (ไม่ดูพ้อยสเตตัส/ไอคอนล็อก)
                 sk.Locked = mast < sk.Need
@@ -926,12 +929,88 @@ do
         end)
     end
 
+    ------------------------------------------------ Silent aim (ไม่หมุนกล้อง) + คลิก M1
+    -- เล็งสกิล/M1 ของผลไปที่มอนที่กำลังตีอยู่ โดยไม่ขยับกล้อง: ดักตอนเกมส่งตำแหน่งเป้า (Vector3/CFrame) ขึ้นเซิร์ฟเวอร์
+    -- แล้วแทนด้วยตำแหน่งมอน · ทำเฉพาะช่วงที่กำลังเล็ง (AimAt ต่ออายุทีละ ~1 วิ) · ต้องใช้ executor ที่มี hookmetamethod
+    -- ถ้าไม่มี จะหมุนกล้องไปที่มอนแป๊บเดียวแล้วคืนมุมเดิม (สำรอง)
+    local Aim = env.LrapX_Aim
+    if type(Aim) ~= "table" then Aim = {} env.LrapX_Aim = Aim end
+    Aim.mob, Aim.part, Aim.pos, Aim.untilT, Aim.logged = nil, nil, nil, 0, 0
+
+    if not env.LrapX_AimHooked and hookmetamethod and newcclosure and getnamecallmethod and checkcaller then
+        local okHook = pcall(function()
+            local oldNC
+            oldNC = hookmetamethod(game, "__namecall", newcclosure(function(self, ...)
+                if os.clock() < Aim.untilT and Aim.pos then
+                    local method = getnamecallmethod()
+                    if method == "FireServer" and not checkcaller() then
+                        local a1 = ...
+                        local ty = typeof(a1)
+                        if (ty == "Vector3" or ty == "CFrame") and typeof(self) == "Instance" then
+                            local par = self.Parent
+                            if self.Name == "RemoteEvent" or (par and par.ClassName == "Tool") then
+                                local args = table.pack(...)
+                                args[1] = (ty == "Vector3") and Aim.pos or CFrame.new(Aim.pos)
+                                if Aim.logged < 3 then
+                                    Aim.logged += 1
+                                    print("[LrapX] silent aim: แก้เป้าที่ส่งขึ้นเซิร์ฟเวอร์ · remote = " .. tostring(par and par.Name) .. "." .. tostring(self.Name))
+                                end
+                                return oldNC(self, table.unpack(args, 1, args.n))
+                            end
+                        end
+                    end
+                end
+                return oldNC(self, ...)
+            end))
+        end)
+        if okHook then env.LrapX_AimHooked = true end
+    end
+    print("[LrapX] silent aim: " .. (env.LrapX_AimHooked and "พร้อม (ไม่หมุนกล้อง)" or "executor ไม่รองรับ hook → ใช้หมุนกล้องแป๊บเดียวแทน"))
+
+    -- ตามตำแหน่งมอนที่กำลังเล็งตลอดช่วงเล็ง
+    Track(RunService.Heartbeat:Connect(function()
+        local m = Aim.mob
+        if m and os.clock() < Aim.untilT then
+            local r = m:FindFirstChild("HumanoidRootPart")
+            if r then Aim.pos, Aim.part = r.Position, r end
+        end
+    end))
+
     local function AimAt(mob)
         pcall(function()
-            local cam = Workspace.CurrentCamera
-            local mp = mob.HumanoidRootPart.Position
-            cam.CFrame = CFrame.lookAt(cam.CFrame.Position, mp)
+            local r = mob:FindFirstChild("HumanoidRootPart")
+            if not r then return end
+            local fresh = os.clock() >= Aim.untilT or Aim.mob ~= mob
+            Aim.mob, Aim.part, Aim.pos, Aim.untilT = mob, r, r.Position, os.clock() + 1.0
+            if fresh and not env.LrapX_AimHooked then
+                local cam = Workspace.CurrentCamera
+                local back = cam.CFrame
+                cam.CFrame = CFrame.lookAt(back.Position, r.Position)
+                task.delay(0.35, function() pcall(function() cam.CFrame = back end) end)
+            end
         end)
+    end
+
+    -- คลิก M1: ใช้ทั้ง Tool:Activate() และคลิกซ้ายผ่าน VirtualUser (เกมบางตัวรับแค่อย่างใดอย่างหนึ่ง)
+    local function DoM1(tool)
+        pcall(function() tool:Activate() end)
+        pcall(function()
+            local cf = Workspace.CurrentCamera.CFrame
+            VirtualUser:CaptureController()
+            VirtualUser:Button1Down(Vector2.new(0, 0), cf)            VirtualUser:Button1Up(Vector2.new(0, 0), cf)
+        end)
+    end
+
+    -- เหตุผลที่สกิลปุ่มนั้นยังไม่ถูกกด (ปริ้นใน F9 ตอนไม่มีสกิลพร้อม ไว้ไล่ปัญหา)
+    local function WhyNot(prof, k, now)
+        local sk = prof.Skills[k]
+        if not Config.MasterySkills[k] then return "ปิดในตั้งค่า" end
+        if sk.Exists == false then return "ไม่มีปุ่มนี้(GUI)" end
+        if sk.Locked then return "ล็อก(ต้องมาส " .. tostring(sk.Need) .. ")" end
+        if sk.Dead then return "ถูกข้าม" end
+        if now < sk.ReadyAt then return string.format("รอ %.1fs", sk.ReadyAt - now) end
+        if sk.GuiReady == false then return "คูลดาวน์(GUI)" end
+        return "พร้อม"
     end
 
     ------------------------------------------------ สรุปข้อมูลผลไว้โชว์ใน UI / F9
@@ -1040,6 +1119,8 @@ do
         if mob ~= lastMob then
             lastMob = mob
             State.MasteryOn = false   -- มอนตัวใหม่เริ่มที่อาวุธปกติ
+            State.MasteryBlock = 0
+            stall.mob = nil
         end
         local hum = mob:FindFirstChildOfClass("Humanoid")
         if not hum or hum.MaxHealth <= 0 then return State.MasteryOn end
@@ -1065,7 +1146,20 @@ do
         threshold = math.min(threshold, maxhp)
         State.MasteryRatio = hum.Health / maxhp
         State.MasteryThr = threshold / maxhp
-        if hum.Health <= threshold then State.MasteryOn = true end
+        -- กันค้าง: สลับเป็นมาสเตอรี่แล้วเลือดมอนไม่ลดเกิน 4 วิ → กลับไปตีอาวุธปกติให้มอนตายก่อน แล้วค่อยลองมาสเตอรี่ใหม่
+        if State.MasteryOn then
+            if stall.mob ~= mob or hum.Health < stall.hp - 0.5 then
+                stall.mob, stall.hp, stall.t = mob, hum.Health, now
+            elseif now - stall.t > 4 then
+                State.MasteryOn = false
+                State.MasteryBlock = now + 10
+                stall.mob = nil
+                print("[LrapX] mastery: เลือดมอนไม่ลด 4 วิ → กลับไปตีอาวุธปกติชั่วคราว 10 วิ")
+            end
+        else
+            stall.mob = nil
+        end
+        if not State.MasteryOn and hum.Health <= threshold and now >= (State.MasteryBlock or 0) then State.MasteryOn = true end
         return State.MasteryOn
     end
 
@@ -1080,7 +1174,8 @@ do
                     if State.Probing or (mastery and Config.MasteryWeapon == "Blox Fruit") then
                         -- ผลปีศาจ: ลูปสกิล/ลูปตรวจด้านล่างจัดการเอง
                     else
-                        pcall(function() tool:Activate() end)
+                        if State.IsFruitTool(tool) then AimAt(State.Mob) end
+                        DoM1(tool)
                     end
                 end
                 local pct = math.floor((State.MasteryRatio or 1) * 100)
@@ -1146,20 +1241,25 @@ do
                         else
                             -- ไม่เกิดดาเมจ: อาจคูลดาวน์/ล็อก/เล็งไม่โดน · ถอยเวลาแล้วลองใหม่ ถ้าเป็นซ้ำหลายครั้งข้ามสกิลนี้ไป
                             sk.Zero = (sk.Zero or 0) + 1
-                            sk.ReadyAt = os.clock() + math.min(1.5 * 2 ^ (sk.Zero - 1), 20)
-                            if sk.Zero >= 5 then
-                                sk.Dead = true
-                                print("[LrapX] mastery: ข้ามสกิล " .. best .. " ของ " .. tool.Name .. " (กด 5 ครั้งไม่เกิดดาเมจ)")
+                            sk.ReadyAt = os.clock() + math.min(1.5 * 2 ^ (sk.Zero - 1), 6)
+                            if sk.Zero == 5 then
+                                print("[LrapX] mastery: สกิล " .. best .. " ของ " .. tool.Name .. " กด 5 ครั้งแล้วยังไม่เกิดดาเมจ · ยังลองต่อทุก ~6 วิ (ไม่ข้ามถาวรแล้ว)")
                             end
                         end
                         prof.Cycle = (prof.Cycle or 0) + 1
-                    elseif prof.HasM1 ~= false then
-                        -- ไม่มีสกิลพร้อม: ตีธรรมดาของผลคั่น (ตรวจครั้งแรกว่า M1 ทำดาเมจได้จริงไหม)
-                        AimAt(mob)
+                    else
+                        -- ไม่มีสกิลพร้อม: ตีธรรมดาของผลคั่นเสมอ (ไม่เลิกตีแม้ตรวจแล้วว่า M1 ไม่ทำดาเมจ — กันยืนนิ่งค้าง)
+                        if now - (prof.WhyT or 0) > 10 then
+                            prof.WhyT = now
+                            local parts = {}
+                            for _, k in ipairs(KeyOrder) do parts[#parts + 1] = k .. ":" .. WhyNot(prof, k, now) end
+                            print("[LrapX] mastery: ไม่มีสกิลพร้อม → ตีธรรมดาคั่น | " .. table.concat(parts, " · "))
+                        end
                         local t0 = os.clock()
                         local before = mob:FindFirstChildOfClass("Humanoid") and mob:FindFirstChildOfClass("Humanoid").Health or 0
                         while os.clock() - t0 < 0.6 and State.MasteryOn and IsAliveMob(mob) and Running do
-                            pcall(function() tool:Activate() end)
+                            AimAt(mob)
+                            DoM1(tool)
                             task.wait(math.max(Config.AttackDelay, 0.05))
                         end
                         if prof.HasM1 == nil then
@@ -1167,10 +1267,8 @@ do
                             local dealt = hum and (before - hum.Health) or before
                             prof.M1Probe = (prof.M1Probe or 0) + 1
                             if dealt > 0 then prof.HasM1 = true
-                            elseif prof.M1Probe >= 3 then prof.HasM1 = false end
+                            elseif prof.M1Probe >= 3 then prof.HasM1 = false end   -- แค่แสดงผล ไม่หยุดตี
                         end
-                    else
-                        task.wait(0.2)  -- ไม่มี M1 รอสกิลคูลดาวน์
                     end
                     Summarize(tool)
                 end
@@ -1240,7 +1338,8 @@ do
                             local hum = mob:FindFirstChildOfClass("Humanoid")
                             local h0, minH, t1 = hum.Health, hum.Health, os.clock()
                             while os.clock() - t1 < 1.2 and IsAliveMob(mob) and Running do
-                                pcall(function() held:Activate() end)
+                                AimAt(mob)
+                                DoM1(held)
                                 task.wait(0.1)
                                 if hum.Health < minH then minH = hum.Health end
                             end
@@ -1897,8 +1996,7 @@ local function ExchangeCandy(item)
         CandyInfo.Msg = "Candy ไม่พอสำหรับ " .. item.Name
         return
     end
-    local remote = GetCommF()
-    if not remote then CandyInfo.Msg = "ไม่พบ Remotes.TestingEvent" return end
+    local remote = GetCommF()    if not remote then CandyInfo.Msg = "ไม่พบ Remotes.TestingEvent" return end
     if not item.Args then CandyInfo.Msg = "ยังไม่ได้ตั้ง Args" return end
     if not Alive() then CandyInfo.Msg = "ตัวละครตายอยู่ รอเกิดใหม่ก่อน" return end
 
@@ -2374,6 +2472,7 @@ local function Cleanup()
     for _, c in ipairs(Conns) do pcall(function() c:Disconnect() end) end
     pcall(ReleaseHover)
     pcall(ClearFruitESP)
+    pcall(function() if env.LrapX_Aim then env.LrapX_Aim.untilT = 0 end end)
     pcall(function() Gui:Destroy() end)
     env.LrapX_Cleanup = nil
 end
@@ -2896,8 +2995,7 @@ local function SelectPage(name, instant)
             if NavLabels[n] then NavLabels[n].TextTransparency = on and 0 or 0.28 end
         else
             TwSmooth(b, {BackgroundColor3 = on and C.Accent or C.Panel2, BackgroundTransparency = on and 0.15 or 0.45}, 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-            if NavLabels[n] then Tw(NavLabels[n], {TextTransparency = on and 0 or 0.28}, 0.25) end
-        end
+            if NavLabels[n] then Tw(NavLabels[n], {TextTransparency = on and 0 or 0.28}, 0.25) end        end
         if NavIcons[n] then NavIcons[n](on and WHITE or ICON_DIM) end
     end
     local newPg = Pages[name]
@@ -3448,7 +3546,7 @@ do
         l.TextTruncate = Enum.TextTruncate.AtEnd
         UI.FruitLabels[i] = l
     end
-    ActionRow(pg, 14, "Scan Fruit", "ตรวจผลทันที: มาสเตอรี่ สกิลที่ใช้ได้/ล็อก ต้องมาสเท่าไหร่ (รายละเอียดดูใน F9)", "Scan", function() task.spawn(State.ScanFruit) end)
+    -- ไม่มีปุ่มสแกนแล้ว: สแกนผลเองอัตโนมัติ (ตอนรันสคริป / เปลี่ยนผล / มาสเปลี่ยน / ทุก 2 วิ)
 end
 
 -- Codes
@@ -3896,8 +3994,7 @@ task.spawn(function()
             for _, c in ipairs(cl) do if Config.Redeemed[c] then nSent += 1 end end
             UI.CodesMsg.Text = nSent .. "/" .. #cl .. " ส่งแล้ว · " .. CodeInfo.Msg
             UI.CodesGame.Text = "GAME: " .. GameName
-            UI.FruitMsg.Text = "พบผล " .. FruitInfo.Count .. " ลูก · " .. FruitInfo.Msg
-            UI.RollMsg.Text = "สุ่มผล: " .. RollInfo.Msg
+            UI.FruitMsg.Text = "พบผล " .. FruitInfo.Count .. " ลูก · " .. FruitInfo.Msg            UI.RollMsg.Text = "สุ่มผล: " .. RollInfo.Msg
 
             local candy = GetCandy()
             UI.CandyCount.Text = candy and tostring(candy) or "ไม่พบค่า"
