@@ -335,18 +335,31 @@ local function QuestHas(qi, name)
     return Norm(qi.Text):find(Norm(name), 1, true) ~= nil
 end
 
+-- ผลปีศาจ = ToolTip "Blox Fruit" หรือชื่อแบบ Light-Light / Flame-Flame (สองฝั่งเหมือนกัน) กันเกมที่ ToolTip ไม่ตรง
+State.IsFruitTool = function(t)
+    if not t or not t:IsA("Tool") then return false end
+    if t.ToolTip == "Blox Fruit" then return true end
+    if t.ToolTip == "Melee" or t.ToolTip == "Sword" or t.ToolTip == "Gun" then return false end
+    local a, b = t.Name:match("^([%a]+)%-([%a]+)$")
+    return a ~= nil and a:lower() == b:lower()
+end
+local function TipMatch(t, tip)
+    if tip == "Blox Fruit" then return State.IsFruitTool(t) end
+    return t:IsA("Tool") and t.ToolTip == tip
+end
+
 local function EquipWeapon()
     local c, hum = LP.Character, Hum()
     if not c or not hum then return nil end
     -- ช่วงมาสเตอรี่ (เลือดมอนต่ำ) ใช้อาวุธมาสเตอรี่แทนอาวุธปกติ
     local tip = State.MasteryOn and Config.MasteryWeapon or Config.Weapon
     for _, t in ipairs(c:GetChildren()) do
-        if t:IsA("Tool") and t.ToolTip == tip then return t end
+        if TipMatch(t, tip) then return t end
     end
     local bp = LP:FindFirstChild("Backpack")
     if bp then
         for _, t in ipairs(bp:GetChildren()) do
-            if t:IsA("Tool") and t.ToolTip == tip then
+            if TipMatch(t, tip) then
                 hum:EquipTool(t)
                 return t
             end
@@ -541,23 +554,27 @@ do
         local c = LP.Character
         if c then
             for _, t in ipairs(c:GetChildren()) do
-                if t:IsA("Tool") and t.ToolTip == "Blox Fruit" then return t end
+                if State.IsFruitTool(t) then return t end
             end
         end
         local bp = LP:FindFirstChild("Backpack")
         if bp then
             for _, t in ipairs(bp:GetChildren()) do
-                if t:IsA("Tool") and t.ToolTip == "Blox Fruit" then return t end
+                if State.IsFruitTool(t) then return t end
             end
         end
         return nil
     end
 
     local function ToolMastery(tool)
-        local v = tool:FindFirstChild("Level") or tool:FindFirstChild("Mastery")
-        if v and v:IsA("ValueBase") and tonumber(v.Value) then return tonumber(v.Value) end
-        local a = tool:GetAttribute("Level") or tool:GetAttribute("Mastery")
-        return tonumber(a)
+        for _, nm in ipairs({"level", "mastery"}) do
+            for _, d in ipairs(tool:GetDescendants()) do
+                if d:IsA("ValueBase") and d.Name:lower() == nm and tonumber(d.Value) then return tonumber(d.Value) end
+            end
+            local a = tool:GetAttribute(nm:sub(1, 1):upper() .. nm:sub(2))
+            if tonumber(a) then return tonumber(a) end
+        end
+        return nil
     end
 
     local KeySet = {Z = true, X = true, C = true, V = true, F = true}
@@ -667,6 +684,88 @@ do
         end
     end
 
+    -- อ่านข้อมูลสกิลจากข้อมูลที่อยู่ในตัวผลเอง (Value/Attribute/โฟลเดอร์ชื่อ Z X C V F)
+    -- รองรับชื่อแบบ "Z", "ZLevel", "Z_Cooldown", "Z Damage" ฯลฯ · ถ้าไม่เจออะไรเลยก็คืนตารางว่าง (ใช้ดาเมจจริงตัดสินแทน)
+    local function ReadToolData(tool, mastery)
+        local out = {}
+        local function field(key, fname, val)
+            local f = fname:lower()
+            local e = out[key]
+            if not e then e = {} out[key] = e end
+            if f:find("unlock", 1, true) and type(val) == "boolean" then e.Locked = not val
+            elseif f:find("lock", 1, true) and type(val) == "boolean" then e.Locked = val
+            elseif f:find("enable", 1, true) and type(val) == "boolean" then e.Locked = not val
+            elseif (f:find("unlock", 1, true) or f:find("level", 1, true) or f:find("mastery", 1, true)
+                or f:find("req", 1, true) or f:find("need", 1, true)) and tonumber(val) then e.Level = tonumber(val)
+            elseif (f:find("cool", 1, true) or f == "cd") and tonumber(val) then e.Cd = tonumber(val)
+            elseif (f:find("dam", 1, true) or f:find("dmg", 1, true)) and tonumber(val) then e.Dmg = tonumber(val)
+            end
+        end
+        local function consider(name, val)
+            local k, rest = name:match("^([ZXCVF])[%s_%-]+(.+)$")
+            if not k then k, rest = name:match("^([ZXCVF])(%u.*)$") end
+            if k then field(k, rest, val) end
+        end
+        local function scan(inst)
+            for an, av in pairs(inst:GetAttributes()) do consider(an, av) end
+            if inst:IsA("ValueBase") then pcall(function() consider(inst.Name, inst.Value) end) end
+        end
+        scan(tool)
+        for _, d in ipairs(tool:GetDescendants()) do
+            scan(d)
+            -- โฟลเดอร์/Configuration ที่ชื่อเป็นปุ่มสกิล แล้วข้อมูลอยู่ข้างใน
+            local up = d.Name:upper():gsub("%s", "")
+            if KeySet[up] and not d:IsA("BasePart") then
+                for an, av in pairs(d:GetAttributes()) do field(up, an, av) end
+                for _, ch in ipairs(d:GetChildren()) do
+                    if ch:IsA("ValueBase") then pcall(function() field(up, ch.Name, ch.Value) end) end
+                end
+            end
+        end
+        for k, e in pairs(out) do
+            if e.Level and mastery and mastery < e.Level then e.Locked = true end
+            if e.Level and mastery and mastery >= e.Level and e.Locked == nil then e.Locked = false end
+        end
+        return out
+    end
+
+    local function DumpTool(tool)
+        local lines = {}
+        local function add(t) lines[#lines + 1] = t end
+        add("== TOOL " .. tool:GetFullName() .. " [ToolTip=" .. tostring(tool.ToolTip) .. "]")
+        local n = 0
+        local function node(inst, depth)
+            n += 1
+            if n > 250 then return end
+            local v = ""
+            if inst:IsA("ValueBase") then pcall(function() v = " = " .. tostring(inst.Value) end) end
+            local at = {}
+            for an, av in pairs(inst:GetAttributes()) do at[#at + 1] = an .. "=" .. tostring(av) end
+            add(string.rep("  ", depth) .. inst.Name .. " [" .. inst.ClassName .. "]" .. v .. (#at > 0 and ("  attrs{" .. table.concat(at, ", ") .. "}") or ""))
+            if not inst:IsA("BasePart") and not inst:IsA("Script") and not inst:IsA("LocalScript") and not inst:IsA("ModuleScript") then
+                for _, ch in ipairs(inst:GetChildren()) do node(ch, depth + 1) end
+            end
+        end
+        node(tool, 0)
+        local d = LP:FindFirstChild("Data")
+        if d then
+            add("== PLAYER DATA " .. d:GetFullName())
+            local m = 0
+            local function dn(inst, depth)
+                m += 1
+                if m > 150 or depth > 3 then return end
+                local v = ""
+                if inst:IsA("ValueBase") then pcall(function() v = " = " .. tostring(inst.Value) end) end
+                add(string.rep("  ", depth) .. inst.Name .. " [" .. inst.ClassName .. "]" .. v)
+                for _, ch in ipairs(inst:GetChildren()) do dn(ch, depth + 1) end
+            end
+            dn(d, 0)
+        end
+        for _, l in ipairs(lines) do print("[LrapX] " .. l) end
+        pcall(function() if writefile then writefile("LrapX_FruitDump.txt", table.concat(lines, "\n")) end end)
+        return #lines
+    end
+
     local function Rescan(tool, force)
         local prof = Profiles[tool.Name]
         if not prof then prof = {Skills = {}} Profiles[tool.Name] = prof end
@@ -682,10 +781,18 @@ do
         prof.Mastery = mast
         local frame = SkillFrame(tool)
         prof.GuiFound = frame ~= nil
+        local data = ReadToolData(tool, mast)
+        prof.DataFound = next(data) ~= nil
         for _, k in ipairs(KeyOrder) do
             local sk = prof.Skills[k]
             if not sk then sk = {Zero = 0, ReadyAt = 0} prof.Skills[k] = sk end
             sk.Exists, sk.Locked, sk.GuiReady = ReadSkill(frame, k)
+            local kd = data[k]
+            if kd then
+                if sk.Exists == nil then sk.Exists = true end
+                if kd.Locked ~= nil then sk.Locked = sk.Locked or kd.Locked end
+                if kd.Cd and kd.Cd > 0 and kd.Cd <= 60 then sk.CdEst = kd.Cd end
+            end
             -- คูลดาวน์ใน GUI ค้าง "ไม่พร้อม" นานเกินไป = อ่านไม่น่าเชื่อถือ ใช้ตัวจับเวลา/ผลดาเมจแทน
             if sk.GuiReady == false then
                 sk.NotReadySince = sk.NotReadySince or now
@@ -755,7 +862,7 @@ do
             parts[#parts + 1] = k .. ":" .. txt
             if sk.Dmg then dmgs[#dmgs + 1] = k .. "=" .. math.floor(sk.Dmg) end
         end
-        State.FruitL2 = table.concat(parts, "  ") .. (prof.GuiFound and "" or "  (หา GUI สกิลไม่เจอ · ใช้ดาเมจจริงตัดสินแทน)")
+        State.FruitL2 = table.concat(parts, "  ") .. (prof.GuiFound and "  (GUI)" or (prof.DataFound and "  (ข้อมูลในผล)" or "  (ไม่มีข้อมูลสกิล · วัดจากดาเมจจริง)"))
         State.FruitL3 = string.format("พ้อย Fruit %s/Melee %s/Sword %s · ดาเมจสกิล: %s%s", n(fruitPts), n(meleePts), n(swordPts),
             #dmgs > 0 and table.concat(dmgs, " ") or "ยังไม่ได้วัด",
             State.NormalDps and string.format(" · ปกติ ~%d/วิ", math.floor(State.NormalDps)) or "")
@@ -766,7 +873,9 @@ do
         if not tool then Summarize(nil) print("[LrapX] mastery: ไม่พบผลปีศาจ") return end
         if Alive() and tool.Parent ~= LP.Character then pcall(function() Hum():EquipTool(tool) end) task.wait(0.4) end
         local prof = Rescan(tool, true)
+        local nl = DumpTool(tool)
         DumpSkillGui(tool)
+        print("[LrapX] mastery: dump " .. nl .. " บรรทัด · บันทึกไว้ที่ไฟล์ LrapX_FruitDump.txt ใน workspace ของ executor")
         Summarize(tool)
         print("[LrapX] mastery:", State.FruitL1, "|", State.FruitL2, "|", State.FruitL3)
     end
@@ -883,7 +992,7 @@ do
                         if dmg > 0 then
                             sk.Zero = 0
                             sk.Dmg = sk.Dmg and (sk.Dmg * 0.6 + dmg * 0.4) or dmg
-                            sk.ReadyAt = os.clock() + math.max(Config.SkillDelay, 0.2)
+                            sk.ReadyAt = os.clock() + math.max(Config.SkillDelay, 0.2, sk.CdEst or 0)
                         else
                             -- ไม่เกิดดาเมจ: อาจคูลดาวน์/ล็อก/เล็งไม่โดน · ถอยเวลาแล้วลองใหม่ ถ้าเป็นซ้ำหลายครั้งข้ามสกิลนี้ไป
                             sk.Zero = (sk.Zero or 0) + 1
@@ -3638,5 +3747,4 @@ print("[LrapX] 5/5 UI ready")
 end, function(e)
     return tostring(e) .. "\n" .. debug.traceback()
 end)
-if not LrapX_ok then LrapX_Report(LrapX_err) end
 if not LrapX_ok then LrapX_Report(LrapX_err) end
