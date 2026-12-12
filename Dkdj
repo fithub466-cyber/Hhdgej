@@ -534,6 +534,74 @@ do
     local Profiles = {}   -- [ชื่อผล] = {Mastery, Skills = {Z = {...}}, HasM1, ScanAt}
     local dm = {mob = nil, hp = 0, acc = 0, t0 = 0}
 
+    -- มาสเตอรี่ขั้นต่ำที่สกิลแต่ละปุ่มต้องใช้ ของทุกผล (คีย์ = ชื่อผลตัวพิมพ์เล็ก ไม่มีขีด/ช่องว่าง)
+    --   สกิลจะถูกกดก็ต่อเมื่อ "มาสเตอรี่ของผลที่ถืออยู่ >= ค่าในตารางนี้" · ไม่เกี่ยวกับพ้อยสเตตัส
+    --   ชื่อ Tool แบบ "Light-Light" / "T-Rex-T-Rex" จับคู่ให้เองด้วย UnlockFor ด้านล่าง (ตัดขีดแล้วดูว่าชื่อซ้ำสองรอบ)
+    --   ลำดับที่เชื่อค่า: ข้อมูลในผลเอง > GUI ล็อก > ตารางนี้ · ผลที่ไม่อยู่ในตารางใช้ค่าจาก GUI/ข้อมูลในผลแทน
+    --   ปุ่มที่ผลไม่มี (เช่น Blade/Rocket/Smoke/Spin ไม่มี V) ไม่ต้องใส่ · ถ้าเกมปรับเลขมาสแล้วตารางไม่ตรง แก้ตัวเลขตรงนี้ได้เลย
+    --   ที่มา: rblxguide.com/games/blox-fruits/fruits/<ชื่อผล> (Rubber/Diamond/Eagle/Light เทียบกับ wikiwiki.jp/bloxfruits แล้วตรงกัน)
+    local SkillUnlock = {
+        -- Common
+        blade    = {Z = 1, X = 20, C = 50, F = 80},
+        bomb     = {Z = 1, X = 50, C = 75, V = 125, F = 25},
+        rocket   = {Z = 1, X = 20, C = 50, F = 75},
+        smoke    = {Z = 1, X = 20, C = 50, F = 10},
+        spike    = {Z = 1, X = 25, C = 50, V = 75},
+        spin     = {Z = 1, X = 50, C = 90, F = 25},
+        spring   = {Z = 1, X = 20, C = 50, V = 125, F = 75},
+        -- Uncommon
+        dark     = {Z = 1, X = 40, C = 80, V = 110},
+        diamond  = {Z = 1, X = 1, C = 80, V = 110},
+        eagle    = {Z = 1, X = 35, C = 80, V = 110, F = 150},
+        flame    = {Z = 1, X = 25, C = 50, V = 100, F = 10},
+        ice      = {Z = 1, X = 25, C = 50, V = 100},
+        sand     = {Z = 1, X = 40, C = 80, V = 120, F = 15},
+        -- Rare
+        ghost    = {Z = 1, X = 50, C = 100, V = 150, F = 75},
+        light    = {Z = 1, X = 40, C = 80, V = 110, F = 10},
+        magma    = {Z = 1, X = 45, C = 95, V = 140, F = 10},
+        rubber   = {Z = 25, X = 50, C = 125, V = 225, F = 80},
+        -- Legendary
+        blizzard  = {Z = 1, X = 90, C = 160, V = 250, F = 40},
+        buddha    = {Z = 1, X = 1, C = 100, V = 200},
+        creation  = {Z = 1, X = 45, C = 90, V = 130, F = 10},
+        lightning = {Z = 1, X = 90, C = 160, V = 250, F = 30},
+        love      = {Z = 1, X = 50, C = 150, V = 200, F = 100},
+        pain      = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        phoenix   = {Z = 1, X = 90, C = 160, V = 250, F = 30},
+        portal    = {Z = 1, X = 50, C = 200, V = 300, F = 100},
+        quake     = {Z = 1, X = 50, C = 100, V = 150},
+        rumble    = {Z = 1, X = 90, C = 160, V = 250, F = 30},
+        sound     = {Z = 1, X = 50, C = 100, V = 250, F = 175},
+        spider    = {Z = 1, X = 50, C = 100, V = 225, F = 15},
+        -- Mythical
+        control  = {Z = 1, X = 150, C = 250, V = 350, F = 75},
+        dough    = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        dragon   = {Z = 1, X = 150, C = 250, V = 350, F = 75},
+        gas      = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        gravity  = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        hellfire = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        kitsune  = {Z = 1, X = 50, C = 100, V = 300, F = 200},
+        magnet   = {Z = 1, X = 100, C = 225, V = 300, F = 75},
+        mammoth  = {Z = 1, X = 50, C = 100, V = 300, F = 200},
+        meme     = {Z = 1, X = 5},
+        shadow   = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        spirit   = {Z = 1, X = 150, C = 250, V = 350, F = 75},
+        trex     = {Z = 1, X = 50, C = 100, V = 300, F = 200},
+        tiger    = {Z = 1, X = 50, C = 100, V = 300, F = 200},
+        venom    = {Z = 1, X = 100, C = 200, V = 300, F = 50},
+        yeti     = {Z = 1, X = 50, C = 100, V = 300, F = 200},
+    }
+
+    -- ชื่อ Tool ตอนถือ เช่น "Light-Light" → "lightlight", "T-Rex-T-Rex" → "trextrex" · ถ้าเป็นชื่อซ้ำสองรอบให้ใช้ครึ่งแรกเป็นคีย์
+    local function UnlockFor(tool)
+        local n = tostring(tool.Name):lower():gsub("[^%a]", "")
+        if SkillUnlock[n] then return SkillUnlock[n] end
+        local h = math.floor(#n / 2)
+        if h > 0 and #n == h * 2 and n:sub(1, h) == n:sub(h + 1) then return SkillUnlock[n:sub(1, h)] end
+        return nil
+    end
+
     ------------------------------------------------ พ้อย / มาสเตอรี่ / GUI
     local function StatPts(...)
         local d = LP:FindFirstChild("Data")
@@ -815,8 +883,15 @@ do
                 sk.LockedData, sk.NeedData = kd.Locked, kd.Level
                 if kd.Cd and kd.Cd > 0 and kd.Cd <= 60 then sk.CdEst = kd.Cd end
             end
-            sk.Need = sk.NeedData or sk.NeedGui
-            sk.Locked = ((sk.LockedGui or sk.LockedData) and true) or false
+            local tbl = UnlockFor(tool)
+            sk.Need = sk.NeedData or sk.NeedGui or (tbl and tbl[k])
+            if mast and sk.Need then
+                -- รู้ทั้งมาสเตอรี่ของผลและมาสที่สกิลต้องใช้ → ตัดสินจากมาสเตอรี่ล้วน ๆ (ไม่ดูพ้อยสเตตัส/ไอคอนล็อก)
+                sk.Locked = mast < sk.Need
+            else
+                -- อ่านมาสไม่ได้ หรือไม่รู้ว่าสกิลต้องใช้เท่าไหร่ → ใช้สถานะล็อกจาก GUI/ข้อมูลในผลเหมือนเดิม
+                sk.Locked = ((sk.LockedGui or sk.LockedData) and true) or false
+            end
             -- คูลดาวน์ใน GUI ค้าง "ไม่พร้อม" นานเกินไป = อ่านไม่น่าเชื่อถือ ใช้ตัวจับเวลา/ผลดาเมจแทน
             if sk.GuiReady == false then
                 sk.NotReadySince = sk.NotReadySince or now
@@ -1050,7 +1125,9 @@ do
                     local best, bestScore
                     for _, k in ipairs(KeyOrder) do
                         local sk = prof.Skills[k]
-                        if Config.MasterySkills[k] and sk.Exists ~= false and not sk.Locked and not sk.Dead
+                        -- เช็คมาสเตอรี่อีกชั้นก่อนกดทุกครั้ง: มาสของผลที่ถืออยู่ต้อง >= มาสที่สกิลนี้ต้องใช้
+                        local masteryOk = not (prof.Mastery and sk.Need and prof.Mastery < sk.Need)
+                        if Config.MasterySkills[k] and sk.Exists ~= false and masteryOk and not sk.Locked and not sk.Dead
                             and now >= sk.ReadyAt and sk.GuiReady ~= false then
                             local score = sk.Dmg or math.huge
                             if not bestScore or score > bestScore then best, bestScore = k, score end
