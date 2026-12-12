@@ -560,17 +560,81 @@ do
         return tonumber(a)
     end
 
+    local KeySet = {Z = true, X = true, C = true, V = true, F = true}
+    local function NormName(n) return (tostring(n):lower():gsub("[^%a]", "")) end
+
+    -- หาลูกที่ชื่อเป็นปุ่มสกิล (ยอมรับชื่อมีช่องว่าง/ตัวพิมพ์เล็ก เช่น "Z", "z ", "Z_Skill")
+    local function KeyChild(container, key)
+        local direct = container:FindFirstChild(key)
+        if direct then return direct end
+        for _, ch in ipairs(container:GetChildren()) do
+            local n = ch.Name:upper():gsub("%s", "")
+            if n == key or n == key .. "SKILL" or n == "SKILL" .. key or n == key .. "_SKILL" then return ch end
+        end
+        return nil
+    end
+
+    local function CountKeys(container)
+        local n = 0
+        for k in pairs(KeySet) do
+            if KeyChild(container, k) then n += 1 end
+        end
+        return n
+    end
+
+    local function VisibleChain(o)
+        local cur = o
+        while cur and cur:IsA("GuiObject") do
+            if not cur.Visible then return false end
+            cur = cur.Parent
+        end
+        return true
+    end
+
+    -- หา Frame สกิลของผลที่ถืออยู่: 1) PlayerGui.Main.Skills[ชื่อผล] 2) ค้นทั้ง PlayerGui หา Frame ที่มีปุ่ม Z/X/C/V/F
+    --   ชื่อตรงกับผลก่อน ไม่ตรงก็เอาอันที่แสดงอยู่ตอนนี้ (ตอนถือผลสกิลบาร์จะโผล่) · จำผลที่หาเจอไว้
+    local FrameCache = {}
     local function SkillFrame(tool)
+        local cached = FrameCache[tool.Name]
+        if cached and cached.Parent and CountKeys(cached) >= 1 then return cached end
+        FrameCache[tool.Name] = nil
         local pg = LP:FindFirstChild("PlayerGui")
-        local main = pg and pg:FindFirstChild("Main")
-        local sk = main and main:FindFirstChild("Skills")
-        return sk and sk:FindFirstChild(tool.Name)
+        if not pg then return nil end
+        local want = NormName(tool.Name)
+        local wantShort = NormName(tool.Name:gsub("%-.*", ""))
+
+        local main = pg:FindFirstChild("Main")
+        local sk = main and (main:FindFirstChild("Skills"))
+        if sk then
+            for _, ch in ipairs(sk:GetChildren()) do
+                local n = NormName(ch.Name)
+                if (n == want or n == wantShort) and CountKeys(ch) >= 1 then FrameCache[tool.Name] = ch return ch end
+            end
+        end
+
+        local bestVisible, bestNamed
+        for _, d in ipairs(pg:GetDescendants()) do
+            if d:IsA("GuiObject") and CountKeys(d) >= 2 then
+                local named = false
+                local cur = d
+                while cur and cur ~= pg do
+                    local n = NormName(cur.Name)
+                    if n == want or n == wantShort then named = true break end
+                    cur = cur.Parent
+                end
+                if named and not bestNamed then bestNamed = d end
+                if not bestVisible and VisibleChain(d) then bestVisible = d end
+            end
+        end
+        local found = bestNamed or bestVisible
+        if found then FrameCache[tool.Name] = found end
+        return found
     end
 
     -- อ่านสถานะสกิลจาก GUI · คืน exists (nil = ไม่รู้), locked, guiReady (nil = อ่านคูลดาวน์ไม่ได้)
     local function ReadSkill(frame, key)
         if not frame then return nil, false, nil end
-        local f = frame:FindFirstChild(key)
+        local f = KeyChild(frame, key)
         if not f then return false, false, nil end
         if f:IsA("GuiObject") and not f.Visible then return false, false, nil end
         local locked = false
@@ -587,11 +651,19 @@ do
 
     local function DumpSkillGui(tool)
         local frame = SkillFrame(tool)
-        if not frame then print("[LrapX] mastery: ไม่พบ PlayerGui.Main.Skills." .. tool.Name) return end
-        print("[LrapX] mastery: GUI สกิลของ " .. tool.Name)
+        if not frame then
+            print("[LrapX] mastery: หา GUI สกิลของ " .. tool.Name .. " ไม่เจอ · รายชื่อ GUI ใน PlayerGui.Main:")
+            local pg = LP:FindFirstChild("PlayerGui")
+            local main = pg and pg:FindFirstChild("Main")
+            if main then
+                for _, ch in ipairs(main:GetChildren()) do print("   Main." .. ch.Name .. " [" .. ch.ClassName .. "]") end
+            end
+            return
+        end
+        print("[LrapX] mastery: เจอ GUI สกิลที่ " .. frame:GetFullName())
         for _, d in ipairs(frame:GetDescendants()) do
             local extra = d:IsA("GuiObject") and (" vis=" .. tostring(d.Visible) .. " w=" .. math.floor(d.AbsoluteSize.X)) or ""
-            print("   " .. d:GetFullName():gsub("^.-Skills%.", "") .. " [" .. d.ClassName .. "]" .. extra)
+            print("   " .. d.Name .. " [" .. d.ClassName .. "]" .. extra)
         end
     end
 
@@ -683,7 +755,7 @@ do
             parts[#parts + 1] = k .. ":" .. txt
             if sk.Dmg then dmgs[#dmgs + 1] = k .. "=" .. math.floor(sk.Dmg) end
         end
-        State.FruitL2 = table.concat(parts, "  ") .. (prof.GuiFound and "" or "  (อ่าน GUI สกิลไม่ได้)")
+        State.FruitL2 = table.concat(parts, "  ") .. (prof.GuiFound and "" or "  (หา GUI สกิลไม่เจอ · ใช้ดาเมจจริงตัดสินแทน)")
         State.FruitL3 = string.format("พ้อย Fruit %s/Melee %s/Sword %s · ดาเมจสกิล: %s%s", n(fruitPts), n(meleePts), n(swordPts),
             #dmgs > 0 and table.concat(dmgs, " ") or "ยังไม่ได้วัด",
             State.NormalDps and string.format(" · ปกติ ~%d/วิ", math.floor(State.NormalDps)) or "")
@@ -3566,4 +3638,5 @@ print("[LrapX] 5/5 UI ready")
 end, function(e)
     return tostring(e) .. "\n" .. debug.traceback()
 end)
+if not LrapX_ok then LrapX_Report(LrapX_err) end
 if not LrapX_ok then LrapX_Report(LrapX_err) end
