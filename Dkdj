@@ -1175,8 +1175,9 @@ Track(LP.Idled:Connect(function()
 end))
 
 ----------------------------------------------------------------
--- UI
+-- UI  (ห่อทั้งส่วน UI ไว้ในฟังก์ชัน เพื่อไม่ให้ local ชั้นนอกสุดเกิน 200 ตัว)
 ----------------------------------------------------------------
+local function LrapX_BuildUI()
 local C = {
     Background = Color3.fromRGB(8, 19, 15),      -- เขียวสนเข้ม
     Sidebar    = Color3.fromRGB(14, 34, 27),
@@ -2339,7 +2340,4 @@ do
     end))
     Track(UIS.InputBegan:Connect(function(input, gp)
         if not gp and input.KeyCode == Enum.KeyCode.RightControl then
-            Gui.Enabled = not Gui.Enabled
-        end
-    end))
-end
+            Gui.Enable
