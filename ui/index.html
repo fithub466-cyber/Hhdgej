@@ -188,9 +188,20 @@ button{cursor:pointer;}
 }
 .nav-btn:hover{background:rgba(var(--panel2),.72);transform:translateX(3px);}
 .nav-btn:active{transform:translateX(1px) scale(.985);}
-.nav-btn .ico{width:18px;height:18px;margin-left:14px;flex:0 0 18px;}
-.nav-btn .ico svg{width:18px;height:18px;stroke:#eccbc5;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .22s, filter .22s;}
-.nav-btn .nm{margin-left:12px;font-size:14px;letter-spacing:.3px;color:rgba(255,255,255,.72);transition:color .22s;}
+.nav-btn .ico{
+  width:28px;height:28px;margin-left:8px;flex:0 0 28px;border-radius:8px;
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07);
+  display:flex;align-items:center;justify-content:center;
+  transition:background .22s, border-color .22s, box-shadow .22s;
+}
+.nav-btn:hover .ico{background:rgba(255,255,255,.09);}
+.nav-btn .ico svg{width:17px;height:17px;stroke:#e6c6bf;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;transition:stroke .22s, filter .22s;}
+.nav-btn.active .ico{
+  background:linear-gradient(140deg, rgba(255,255,255,.22), rgba(255,255,255,.07));
+  border-color:rgba(255,255,255,.28);
+  box-shadow:0 0 14px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.25);
+}
+.nav-btn .nm{margin-left:10px;font-size:14px;letter-spacing:.3px;color:rgba(255,255,255,.72);transition:color .22s;}
 .nav-btn.active{
   background:linear-gradient(100deg, rgba(var(--accent),.94), rgba(196,28,40,.88));
   box-shadow:0 6px 20px rgba(var(--accent),.32), inset 0 1px 0 rgba(255,255,255,.16);
@@ -365,7 +376,7 @@ button{cursor:pointer;}
   transition:border-color .22s;
 }
 .dd.open .dd-pill{border-color:rgba(var(--good),.5);}
-.dd-chev{width:28px;flex:0 0 28px;text-align:center;font-size:15px;color:rgba(var(--sub),1);transition:transform .26s var(--spring);}
+.dd-chev{width:28px;flex:0 0 28px;display:flex;align-items:center;justify-content:center;color:rgba(var(--sub),1);transition:transform .26s var(--spring);}
 .dd.open .dd-chev{transform:rotate(180deg);}
 .dd-search{
   margin:2px 12px 0;height:30px;border-radius:9px;
@@ -566,7 +577,7 @@ button{cursor:pointer;}
 
 <!-- แถบย่อ -->
 <div id="pill" title="คลิกเพื่อเปิด LrapX">
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 4 20 9.5 9 20.5 4 20l-.5-5L14.5 4Z"/><path d="m12 6.5 5.5 5.5M4.5 15 9 19.5"/></svg>
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg>
   <span class="pn tsh">LrapX</span>
   <span class="pdot"></span>
   <span class="ps">ปิดอยู่</span>
@@ -603,39 +614,39 @@ button{cursor:pointer;}
       <div id="menu">
         <div class="sec-head">GENERAL</div>
         <button class="nav-btn" data-page="Statistics">
-          <span class="ico"><svg viewBox="0 0 18 18"><path d="M3 2.5v13h13"/><path d="M5 11l3-3.5 3 2.5 4.5-6"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg></span>
           <span class="nm tsh">Statistics</span>
         </button>
         <button class="nav-btn" data-page="Teleport">
-          <span class="ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="7" r="4"/><path d="M5.8 10 9 16l3.2-6"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M20 10c0 5-5.54 10.2-7.4 11.8a1 1 0 0 1-1.2 0C9.54 20.2 4 15 4 10a8 8 0 0 1 16 0"/><circle cx="12" cy="10" r="3"/></svg></span>
           <span class="nm tsh">Teleport</span>
         </button>
         <div class="sec-head">FARM</div>
         <button class="nav-btn active" data-page="Farming">
-          <span class="ico"><svg viewBox="0 0 18 18"><path d="M6 11 15 2M3.5 8.5 8.5 13.5M4.5 13.5 2.5 15.5"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/><path d="m19 21 2-2"/></svg></span>
           <span class="nm tsh">Farming</span>
         </button>
         <button class="nav-btn" data-page="Fruits">
-          <span class="ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="10.5" r="5"/><path d="M9 5.5V2.5"/><path d="M10.7 3.2a2 2 0 0 1 2.6.6" transform="rotate(-25 12 3.5)"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20.94c1.5 0 2.75 1.06 4 1.06 3 0 6-8 6-12.22A4.91 4.91 0 0 0 17 5c-2.22 0-4 1.44-5 2-1-.56-2.78-2-5-2a4.9 4.9 0 0 0-5 4.78C2 14 5 22 8 22c1.25 0 2.5-1.06 4-1.06Z"/><path d="M10 2c1 .5 2 2 2 5"/></svg></span>
           <span class="nm tsh">Fruits</span>
         </button>
         <button class="nav-btn" data-page="Auto Stats">
-          <span class="ico"><svg viewBox="0 0 18 18"><path d="M3 8.5 9 3l6 5.5M3 15 9 9.5l6 5.5"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/></svg></span>
           <span class="nm tsh">Auto Stats</span>
         </button>
         <div class="sec-head">OTHER</div>
         <button class="nav-btn" data-page="Codes">
-          <span class="ico"><svg viewBox="0 0 18 18"><rect x="3" y="7" width="12" height="8" rx="1"/><path d="M9 7v8M2 5.5h14v2H2zM6 3.5a1.6 1.6 0 0 1 3 0M12 3.5a1.6 1.6 0 0 0-3 0"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7"/><path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5"/></svg></span>
           <span class="nm tsh">Codes</span>
         </button>
         <button class="nav-btn" data-page="Settings">
-          <span class="ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.2"/><circle cx="9" cy="9" r="5"/><path d="M9 2.5v1.6M9 13.9v1.6M2.5 9h1.6M13.9 9h1.6M4.4 4.4l1.1 1.1M12.5 12.5l1.1 1.1M13.6 4.4l-1.1 1.1M5.5 12.5l-1.1 1.1"/></svg></span>
+          <span class="ico"><svg viewBox="0 0 24 24"><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></svg></span>
           <span class="nm tsh">Settings</span>
         </button>
       </div>
       <div class="profile">
         <div class="avatar">
-          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#96c0aa" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d9b8b0" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
         </div>
         <div class="dn tsh">Player</div>
         <div class="un tsh-sub">@player</div>
@@ -673,28 +684,28 @@ button{cursor:pointer;}
           <div class="candy-row" style="border-top:none;">
             <span class="nm tsh">2x EXP 15 นาที</span>
             <span class="cost tsh-sub">50</span>
-            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M8 12 3.5 9v6z"/><path d="M16 12l4.5-3v6z"/></svg></span>
             <span class="stt">พร้อมแลก</span>
             <button class="btn-candy">แลก ›</button>
           </div>
           <div class="candy-row">
             <span class="nm tsh">Stats Refund</span>
             <span class="cost tsh-sub">75</span>
-            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M8 12 3.5 9v6z"/><path d="M16 12l4.5-3v6z"/></svg></span>
             <span class="stt">พร้อมแลก</span>
             <button class="btn-candy">แลก ›</button>
           </div>
           <div class="candy-row">
             <span class="nm tsh">Race Reroll</span>
             <span class="cost tsh-sub">100</span>
-            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M8 12 3.5 9v6z"/><path d="M16 12l4.5-3v6z"/></svg></span>
             <span class="stt">Candy ไม่พอ</span>
             <button class="btn-candy">แลก ›</button>
           </div>
           <div class="candy-row">
             <span class="nm tsh">Winter Gacha 1 ครั้ง</span>
             <span class="cost tsh-sub">100</span>
-            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M8 12 3.5 9v6z"/><path d="M16 12l4.5-3v6z"/></svg></span>
             <span class="stt">Candy ไม่พอ</span>
             <button class="btn-candy">แลก ›</button>
           </div>
@@ -737,7 +748,7 @@ button{cursor:pointer;}
           <div class="dd-head">
             <div class="txt"><div class="t tsh">Quest Selector</div><div class="d tsh-sub">เลือกเควส/มอนที่จะฟาร์ม</div></div>
             <div class="dd-pill tsh" id="quest-pill">Auto (ตามเลเวล)</div>
-            <div class="dd-chev">▾</div>
+            <div class="dd-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
           </div>
           <input class="dd-search" id="quest-search" placeholder="ค้นหา..." autocomplete="off">
           <div class="dd-list" id="quest-list"></div>
@@ -896,7 +907,7 @@ button{cursor:pointer;}
             <div class="txt"><div class="t tsh">Event NPC</div><div class="d tsh-sub">เลือก NPC อีเว้น/ภารกิจสุ่ม แล้วกด Go</div></div>
             <div class="dd-pill tsh" id="npc-pill">เลือก NPC...</div>
             <button class="btn-red" style="height:28px;min-width:56px;margin-left:10px;" id="npc-go">Go</button>
-            <div class="dd-chev">▾</div>
+            <div class="dd-chev"><svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></div>
           </div>
           <input class="dd-search" id="npc-search" placeholder="ค้นหา..." autocomplete="off">
           <div class="dd-list" id="npc-list"></div>
@@ -971,7 +982,10 @@ function toast(msg, icon){
   const box = document.getElementById('toasts');
   const t = document.createElement('div');
   t.className = 'toast';
-  t.innerHTML = `<span class="ti">${icon || '✓'}</span><span>${msg}</span>`;
+  const glyph = icon === '!'
+    ? '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 8v5"/><path d="M12 17h.01"/></svg>'
+    : '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  t.innerHTML = `<span class="ti">${glyph}</span><span>${msg}</span>`;
   box.appendChild(t);
   setTimeout(()=>{ t.classList.add('out'); setTimeout(()=>t.remove(), 320); }, 2600);
 }

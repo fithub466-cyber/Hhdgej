@@ -3001,14 +3001,20 @@ local function SelectPage(name, instant)
     for n, b in pairs(NavBtns) do
         local on = (n == name)
         local gs = b:FindFirstChildOfClass("UIStroke")   -- v2: วงเรืองแสงของแท็บ
+        local tile = b:FindFirstChild("IconTile")        -- v3: แผ่นรองไอคอน
+        local ts = tile and tile:FindFirstChildOfClass("UIStroke")
         if instant then   -- ตอนเปิดสคริปต์: ตั้งค่าเลย ไม่ต้อง tween
             b.BackgroundColor3 = on and C.Accent or C.Panel2
             b.BackgroundTransparency = on and 0.15 or 0.45
             if gs then gs.Transparency = on and 0.55 or 1 end
+            if tile then tile.BackgroundTransparency = on and 0.86 or 0.94 end
+            if ts then ts.Transparency = on and 0.78 or 0.92 end
             if NavLabels[n] then NavLabels[n].TextTransparency = on and 0 or 0.28 end
         else
             TwSmooth(b, {BackgroundColor3 = on and C.Accent or C.Panel2, BackgroundTransparency = on and 0.15 or 0.45}, 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
             if gs then Tw(gs, {Transparency = on and 0.55 or 1}, 0.25) end
+            if tile then Tw(tile, {BackgroundTransparency = on and 0.86 or 0.94}, 0.25) end
+            if ts then Tw(ts, {Transparency = on and 0.78 or 0.92}, 0.25) end
             if NavLabels[n] then Tw(NavLabels[n], {TextTransparency = on and 0 or 0.28}, 0.25) end
         end
         if NavIcons[n] then NavIcons[n](on and WHITE or ICON_DIM) end
@@ -3080,8 +3086,12 @@ do
             }, Menu)
             corner(b, 8)
             stroke(b, C.Accent, 1.6, 1)   -- v2: วงเรืองแสงแดงตอนแท็บถูกเลือก (เริ่มซ่อน)
+            -- v3: แผ่นรองไอคอนมุมมน (icon tile) ให้ไอคอนดูเป็นระบบเดียวกัน
+            local tile = make("Frame", {Name = "IconTile", Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(8, 5), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.94, BorderSizePixel = 0}, b)
+            corner(tile, 8)
+            stroke(tile, Color3.new(1, 1, 1), 1, 0.92)
             NavBtns[item] = b
-            NavIcons[item] = MakeIcon(b, NavIconKind[item] or "bars", 18, 14, 10)
+            NavIcons[item] = MakeIcon(b, NavIconKind[item] or "bars", 18, 13, 10)
             NavLabels[item] = label(b, "TabName", item, UDim2.new(1, -52, 1, 0), UDim2.fromOffset(44, 0), 14, C.Text, GS)
             b.MouseButton1Click:Connect(function() SelectPage(item) end)
             b.MouseEnter:Connect(function()
