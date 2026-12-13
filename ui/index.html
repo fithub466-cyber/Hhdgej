@@ -12,18 +12,18 @@
    ============================================================ */
 @property --ang{syntax:'<angle>';initial-value:135deg;inherits:false;}
 :root{
-  --bg:6, 16, 12;
-  --panel:13, 25, 20;
-  --panel2:20, 38, 31;
-  --text:252, 244, 228;
-  --sub:140, 186, 163;
-  --stroke:58, 100, 79;
-  --accent:214, 50, 62;
+  --bg:12, 4, 8;
+  --panel:24, 9, 13;
+  --panel2:41, 15, 21;
+  --text:255, 244, 238;
+  --sub:238, 185, 172;
+  --stroke:122, 42, 48;
+  --accent:232, 38, 55;
   --accent2:245, 198, 100;
-  --off:42, 64, 55;
+  --off:74, 30, 36;
   --good:104, 230, 146;
   --spring:cubic-bezier(.22,1,.36,1);
-  --glass:rgba(12,26,20,.72);
+  --glass:rgba(22,8,11,.72);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;}
@@ -40,13 +40,13 @@ body{
 .aurora{position:fixed;inset:0;overflow:hidden;z-index:0;}
 .blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform;}
 .b1{width:720px;height:720px;left:-160px;top:-220px;
-  background:radial-gradient(circle at 40% 40%, rgba(34,110,78,.55), transparent 65%);
+  background:radial-gradient(circle at 40% 40%, rgba(150,26,42,.5), transparent 65%);
   animation:drift1 26s ease-in-out infinite alternate;}
 .b2{width:640px;height:640px;right:-180px;top:-120px;
-  background:radial-gradient(circle at 60% 40%, rgba(150,35,48,.34), transparent 65%);
+  background:radial-gradient(circle at 60% 40%, rgba(212,140,52,.28), transparent 65%);
   animation:drift2 32s ease-in-out infinite alternate;}
 .b3{width:760px;height:520px;left:22%;bottom:-260px;
-  background:radial-gradient(circle at 50% 50%, rgba(185,145,62,.22), transparent 65%);
+  background:radial-gradient(circle at 50% 50%, rgba(120,18,52,.3), transparent 65%);
   animation:drift3 38s ease-in-out infinite alternate;}
 @keyframes drift1{to{transform:translate(120px,80px) scale(1.15);}}
 @keyframes drift2{to{transform:translate(-100px,120px) scale(1.1);}}
@@ -59,7 +59,7 @@ body::after{
 
 /* ---------- ตัวอักษรขาวไล่เฉด (StyleText) ---------- */
 .tsh{
-  background:linear-gradient(180deg,#fff 42%, #c2c2c2);
+  background:linear-gradient(180deg,#fff 42%, #cdb8b2);
   -webkit-background-clip:text; background-clip:text; color:transparent;
 }
 .tsh-sub{opacity:.62;}
@@ -77,14 +77,14 @@ button{cursor:pointer;}
   height:min(500px, calc(100vh - 30px));
   padding:1.2px;border-radius:19px;
   background:linear-gradient(135deg,
-    rgba(104,230,146,.55), rgba(214,50,62,.45) 30%,
-    rgba(245,198,100,.5) 60%, rgba(104,230,146,.5) 100%);
+    rgba(255,86,96,.55), rgba(232,38,55,.5) 30%,
+    rgba(245,198,100,.55) 60%, rgba(255,86,96,.5) 100%);
   background-size:280% 280%;
   animation:borderFlow 14s linear infinite;
   box-shadow:
     0 44px 110px rgba(0,0,0,.62),
-    0 0 90px rgba(104,230,146,.07),
-    0 0 24px rgba(214,50,62,.06);
+    0 0 90px rgba(232,38,55,.1),
+    0 0 24px rgba(245,198,100,.07);
   transition:width .5s var(--spring), height .5s var(--spring), opacity .35s, transform .35s;
 }
 @keyframes borderFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -93,7 +93,7 @@ button{cursor:pointer;}
 #window{
   width:100%;height:100%;border-radius:17.8px;overflow:hidden;
   background:
-    linear-gradient(135deg, rgba(30,74,57,.55) 0%, rgba(11,28,22,.86) 55%, rgba(5,12,9,.94) 100%);
+    linear-gradient(135deg, rgba(72,20,28,.55) 0%, rgba(28,8,13,.88) 55%, rgba(10,3,6,.94) 100%);
   backdrop-filter: blur(26px) saturate(1.25);
   -webkit-backdrop-filter: blur(26px) saturate(1.25);
   display:flex;flex-direction:column;position:relative;
@@ -102,7 +102,7 @@ button{cursor:pointer;}
 /* ---------- แถบหัว ---------- */
 #topbar{
   height:56px;flex:0 0 56px;position:relative;overflow:hidden;
-  background:linear-gradient(90deg, rgba(38,92,72,.85) 0%, rgba(21,52,42,.85) 45%, rgba(12,31,25,.9) 100%);
+  background:linear-gradient(90deg, rgba(76,18,28,.88) 0%, rgba(46,11,18,.88) 45%, rgba(22,5,10,.92) 100%);
   backdrop-filter: blur(10px);
 }
 #topbar::after{ /* แสงกวาดผ่าน */
@@ -120,18 +120,18 @@ button{cursor:pointer;}
 }
 .logo-box::before{ /* วงแหวนเรืองแสงรอบโลโก้ */
   content:"";position:absolute;inset:-3px;border-radius:50%;
-  background:conic-gradient(from 0deg, rgba(245,198,100,.55), rgba(214,50,62,.45), rgba(104,230,146,.5), rgba(245,198,100,.55));
+  background:conic-gradient(from 0deg, rgba(245,198,100,.55), rgba(232,38,55,.5), rgba(255,120,110,.45), rgba(245,198,100,.55));
   filter:blur(7px);opacity:.75;animation:spin 10s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
-.logo-box svg{position:relative;z-index:2;}
+.logo-box .logo-img{position:relative;z-index:2;width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));}
 .hub-title{font-size:21px;font-weight:700;letter-spacing:.5px;margin-left:10px;line-height:24px;}
 .hub-sub{font-size:12px;color:rgba(var(--sub),1);margin-left:9px;align-self:flex-end;margin-bottom:12px;}
 .ver-badge{
-  font-size:10px;font-weight:700;background:linear-gradient(135deg, rgb(var(--good)), rgb(70,190,120));
-  color:rgb(6,28,18);padding:2.5px 9px;border-radius:8px;align-self:flex-end;
+  font-size:10px;font-weight:700;background:linear-gradient(135deg, rgb(var(--accent2)), rgb(224,166,66));
+  color:rgb(48,12,16);padding:2.5px 9px;border-radius:8px;align-self:flex-end;
   margin:0 0 11px 9px;letter-spacing:.4px;position:relative;
-  box-shadow:0 0 14px rgba(var(--good),.4), inset 0 1px 0 rgba(255,255,255,.35);
+  box-shadow:0 0 14px rgba(var(--accent2),.4), inset 0 1px 0 rgba(255,255,255,.35);
 }
 .crumb{
   position:absolute;left:254px;top:0;bottom:0;display:flex;align-items:center;
@@ -149,7 +149,7 @@ button{cursor:pointer;}
 .light.r{background:radial-gradient(circle at 32% 30%, #ff9d95, rgb(235,80,72));box-shadow:0 0 10px rgba(255,95,87,.55);}
 #topline{
   position:absolute;left:0;right:0;bottom:0;height:2px;z-index:5;
-  background:linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent2)) 50%, rgb(46,160,96));
+  background:linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent2)) 55%, rgb(255,218,186));
   background-size:200% 100%;animation:toplineFlow 6s linear infinite;opacity:.9;
 }
 @keyframes toplineFlow{to{background-position:-200% 0}}
@@ -160,17 +160,17 @@ button{cursor:pointer;}
 /* ---------- Sidebar ---------- */
 #sidebar{
   width:232px;flex:0 0 232px;position:relative;display:flex;flex-direction:column;
-  background:linear-gradient(180deg, rgba(24,58,45,.55), rgba(8,22,17,.65));
+  background:linear-gradient(180deg, rgba(46,13,19,.6), rgba(14,4,8,.72));
   border-right:1px solid rgba(var(--stroke),.35);
 }
 #search{
   margin:10px 8px 0;height:34px;flex:0 0 34px;
-  background:rgba(8,20,15,.55);border:1px solid rgba(var(--stroke),.55);
+  background:rgba(16,5,9,.6);border:1px solid rgba(var(--stroke),.55);
   border-radius:10px;color:rgb(var(--text));font-size:13px;
   padding:0 11px;outline:none;font-family:inherit;
   transition:border-color .2s, box-shadow .2s, background .2s;
 }
-#search:focus{border-color:rgba(var(--good),.65);box-shadow:0 0 0 3px rgba(var(--good),.14);background:rgba(8,20,15,.8);}
+#search:focus{border-color:rgba(var(--accent2),.65);box-shadow:0 0 0 3px rgba(var(--accent2),.14);background:rgba(16,5,9,.85);}
 #search::placeholder{color:rgba(var(--sub),.8);}
 #menu{flex:1;overflow-y:auto;padding:10px 8px 0;display:flex;flex-direction:column;gap:5px;}
 .sec-head{
@@ -189,10 +189,10 @@ button{cursor:pointer;}
 .nav-btn:hover{background:rgba(var(--panel2),.72);transform:translateX(3px);}
 .nav-btn:active{transform:translateX(1px) scale(.985);}
 .nav-btn .ico{width:18px;height:18px;margin-left:14px;flex:0 0 18px;}
-.nav-btn .ico svg{width:18px;height:18px;stroke:#cfd5d2;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .22s, filter .22s;}
+.nav-btn .ico svg{width:18px;height:18px;stroke:#eccbc5;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .22s, filter .22s;}
 .nav-btn .nm{margin-left:12px;font-size:14px;letter-spacing:.3px;color:rgba(255,255,255,.72);transition:color .22s;}
 .nav-btn.active{
-  background:linear-gradient(100deg, rgba(var(--accent),.92), rgba(178,42,52,.82));
+  background:linear-gradient(100deg, rgba(var(--accent),.94), rgba(196,28,40,.88));
   box-shadow:0 6px 20px rgba(var(--accent),.32), inset 0 1px 0 rgba(255,255,255,.16);
   transform:none;
 }
@@ -206,13 +206,13 @@ button{cursor:pointer;}
 /* โปรไฟล์ */
 .profile{
   margin:0 8px 8px;height:62px;flex:0 0 62px;position:relative;
-  background:rgba(8,20,15,.5);border:1px solid rgba(var(--stroke),.5);
+  background:rgba(16,5,9,.55);border:1px solid rgba(var(--stroke),.5);
   border-radius:12px;transition:border-color .25s, box-shadow .25s;
 }
 .profile:hover{border-color:rgba(var(--good),.45);box-shadow:0 0 18px rgba(var(--good),.1);}
 .avatar{
   position:absolute;left:10px;top:12px;width:38px;height:38px;border-radius:50%;
-  background:linear-gradient(140deg, rgb(var(--panel2)), rgb(9,21,16));
+  background:linear-gradient(140deg, rgb(var(--panel2)), rgb(12,4,7));
   overflow:hidden;display:flex;align-items:center;justify-content:center;
   border:1px solid rgba(var(--stroke),.7);
 }
@@ -235,14 +235,14 @@ button{cursor:pointer;}
 .heading{position:relative;min-height:46px;}
 .heading h1{
   font-size:24px;font-weight:700;line-height:30px;
-  background:linear-gradient(180deg,#fff 45%, #d8d8d8);
+  background:linear-gradient(180deg,#fff 45%, #ecc3ba);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(0 2px 10px rgba(0,0,0,.35));
 }
 .heading .sub{font-size:12px;color:rgba(var(--sub),1);margin-top:1px;}
 .live-pill{
   position:absolute;right:0;top:2px;height:26px;padding:0 12px 0 10px;
-  background:rgba(10,28,20,.72);border:1px solid rgba(var(--good),.45);
+  background:rgba(18,6,9,.75);border:1px solid rgba(var(--good),.45);
   border-radius:13px;display:flex;align-items:center;gap:8px;
   font-size:12px;font-weight:700;letter-spacing:1px;color:rgb(var(--good));
   box-shadow:0 0 16px rgba(var(--good),.18);
@@ -256,7 +256,7 @@ button{cursor:pointer;}
 
 /* ---------- การ์ด ---------- */
 .card{
-  background:linear-gradient(180deg, rgba(30,62,50,.5), rgba(11,24,19,.66));
+  background:linear-gradient(180deg, rgba(62,18,25,.55), rgba(20,6,10,.72));
   backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
   border:1px solid rgba(var(--stroke),.5);
   border-radius:12px;position:relative;
@@ -302,7 +302,7 @@ button{cursor:pointer;}
 /* ---------- Stepper ---------- */
 .stepper{
   width:150px;height:30px;flex:0 0 150px;border-radius:9px;
-  background:rgba(8,20,15,.55);border:1px solid rgba(var(--stroke),.55);
+  background:rgba(16,5,9,.6);border:1px solid rgba(var(--stroke),.55);
   display:flex;align-items:center;overflow:hidden;
 }
 .stepper button{
@@ -359,7 +359,7 @@ button{cursor:pointer;}
 .dd-head{height:56px;display:flex;align-items:center;padding:0 14px;cursor:pointer;}
 .dd-pill{
   width:190px;height:28px;flex:0 0 190px;border-radius:9px;margin-left:auto;
-  background:rgba(8,20,15,.55);border:1px solid rgba(var(--stroke),.55);
+  background:rgba(16,5,9,.6);border:1px solid rgba(var(--stroke),.55);
   font-size:12px;display:flex;align-items:center;padding:0 10px;
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   transition:border-color .22s;
@@ -369,7 +369,7 @@ button{cursor:pointer;}
 .dd.open .dd-chev{transform:rotate(180deg);}
 .dd-search{
   margin:2px 12px 0;height:30px;border-radius:9px;
-  background:rgba(8,20,15,.55);border:1px solid rgba(var(--stroke),.55);
+  background:rgba(16,5,9,.6);border:1px solid rgba(var(--stroke),.55);
   color:rgb(var(--text));font-size:12px;padding:0 10px;outline:none;font-family:inherit;
 }
 .dd-search::placeholder{color:rgba(var(--sub),.8);}
@@ -385,7 +385,7 @@ button{cursor:pointer;}
 .dd-item.sel{background:rgba(var(--accent),.2);}
 .dd-item .badge{
   margin-left:7px;height:20px;min-width:80px;padding:0 6px;border-radius:6px;
-  background:rgba(10,24,18,.9);font-size:10px;font-weight:700;
+  background:rgba(16,5,9,.9);font-size:10px;font-weight:700;
   display:flex;align-items:center;justify-content:center;
 }
 .dd-item .txt{margin-left:10px;font-size:13px;color:rgba(255,255,255,.7);}
@@ -394,7 +394,7 @@ button{cursor:pointer;}
 /* ---------- ปุ่ม ---------- */
 .btn-red{
   height:30px;min-width:64px;padding:0 15px;border:none;border-radius:9px;cursor:pointer;
-  background:linear-gradient(140deg, rgb(var(--accent)), rgb(186,42,52));
+  background:linear-gradient(140deg, rgb(var(--accent)), rgb(196,28,40));
   color:#fff;font-size:13px;font-weight:700;font-family:inherit;position:relative;overflow:hidden;
   box-shadow:0 5px 16px rgba(var(--accent),.32), inset 0 1px 0 rgba(255,255,255,.22);
   transition:transform .18s var(--spring), box-shadow .18s, filter .18s;
@@ -417,11 +417,11 @@ button{cursor:pointer;}
 .btn-ghost:active{transform:scale(.95);}
 .input-box{
   width:170px;height:30px;border-radius:9px;
-  background:rgba(8,20,15,.55);border:1px solid rgba(var(--stroke),.55);
+  background:rgba(16,5,9,.6);border:1px solid rgba(var(--stroke),.55);
   color:rgb(var(--text));font-size:12px;padding:0 10px;outline:none;font-family:inherit;
   transition:border-color .2s, box-shadow .2s;
 }
-.input-box:focus{border-color:rgba(var(--good),.55);box-shadow:0 0 0 3px rgba(var(--good),.13);}
+.input-box:focus{border-color:rgba(var(--accent2),.55);box-shadow:0 0 0 3px rgba(var(--accent2),.13);}
 .input-box::placeholder{color:rgba(var(--sub),.8);}
 
 /* ---------- Statistics ---------- */
@@ -443,12 +443,12 @@ button{cursor:pointer;}
 .candy-row .stt{width:130px;text-align:right;font-size:12px;font-weight:700;color:rgba(var(--sub),1);}
 .btn-candy{
   height:26px;width:78px;border-radius:13px;border:1px solid rgba(var(--accent2),.55);
-  background:linear-gradient(140deg, rgb(var(--accent)), rgb(186,42,52));
+  background:linear-gradient(140deg, rgb(var(--accent)), rgb(196,28,40));
   color:#fff;font-size:13px;font-weight:700;cursor:pointer;margin-left:14px;font-family:inherit;
   box-shadow:0 4px 12px rgba(var(--accent),.3);
   transition:transform .18s var(--spring), background .18s, color .18s, box-shadow .18s;
 }
-.btn-candy:hover{transform:translateY(-1.5px);background:linear-gradient(140deg, rgb(var(--accent2)), rgb(225,170,70));color:rgb(8,30,22);box-shadow:0 8px 18px rgba(var(--accent2),.35);}
+.btn-candy:hover{transform:translateY(-1.5px);background:linear-gradient(140deg, rgb(var(--accent2)), rgb(225,170,70));color:rgb(48,12,16);box-shadow:0 8px 18px rgba(var(--accent2),.35);}
 .btn-candy:active{transform:scale(.94);}
 
 /* ---------- Islands ---------- */
@@ -465,7 +465,7 @@ button{cursor:pointer;}
 .island .l{font-size:10px;color:rgba(var(--sub),1);display:block;margin-top:1px;}
 .island::after{ /* จุดวาร์ปเรืองแสง */
   content:"";position:absolute;right:9px;top:50%;width:5px;height:5px;border-radius:50%;
-  transform:translateY(-50%);background:rgba(var(--good),.75);box-shadow:0 0 8px rgba(var(--good),.8);
+  transform:translateY(-50%);background:rgba(var(--accent2),.8);box-shadow:0 0 8px rgba(var(--accent2),.85);
 }
 
 .note{font-size:12px;color:rgba(var(--sub),1);padding:0 14px;display:flex;align-items:center;min-height:50px;}
@@ -479,7 +479,7 @@ button{cursor:pointer;}
 #confirm.show{background:rgba(2,8,5,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);visibility:visible;}
 .c\boxed{
   width:340px;height:196px;border-radius:16px;position:relative;
-  background:linear-gradient(180deg, rgba(30,66,53,.96), rgba(10,24,19,.98));
+  background:linear-gradient(180deg, rgba(62,18,25,.96), rgba(16,4,8,.98));
   border:1px solid rgba(var(--stroke),.8);
   box-shadow:0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(var(--accent),.12);
   transform:scale(.9) translateY(8px);opacity:0;
@@ -504,13 +504,13 @@ button{cursor:pointer;}
 .cbox .bts button:hover{transform:translateY(-2px);filter:brightness(1.1);}
 .cbox .bts button:active{transform:scale(.95);}
 .cbox .cancel{background:rgba(var(--panel2),.95);color:#fff;border:1px solid rgba(var(--stroke),.8)!important;}
-.cbox .ok{background:linear-gradient(140deg, rgb(214,50,62), rgb(178,38,48));color:#fff;box-shadow:0 8px 22px rgba(var(--accent),.4);}
+.cbox .ok{background:linear-gradient(140deg, rgb(232,38,55), rgb(184,26,38));color:#fff;box-shadow:0 8px 22px rgba(var(--accent),.4);}
 
 /* ---------- แถบย่อ / ปุ่มรันใหม่ ---------- */
 #pill{
   position:fixed;left:50%;top:10px;transform:translateX(-50%) translateY(-8px);
   width:330px;height:40px;border-radius:20px;cursor:pointer;z-index:300;
-  background:linear-gradient(90deg, rgba(38,92,72,.95), rgba(12,31,25,.95));
+  background:linear-gradient(90deg, rgba(72,17,26,.95), rgba(18,4,9,.95));
   border:1px solid rgba(var(--stroke),.9);
   display:none;align-items:center;padding:0 14px;gap:10px;
   box-shadow:0 16px 40px rgba(0,0,0,.55), 0 0 24px rgba(104,230,146,.1);
@@ -525,7 +525,7 @@ button{cursor:pointer;}
 #rerun{
   position:fixed;left:50%;top:50%;transform:translate(-50%,-50%) scale(.94);z-index:400;display:none;
   padding:15px 30px;border-radius:14px;cursor:pointer;font-family:inherit;
-  background:linear-gradient(140deg, rgb(var(--accent)), rgb(178,38,48));
+  background:linear-gradient(140deg, rgb(var(--accent)), rgb(196,28,40));
   color:#fff;font-size:15px;font-weight:700;border:none;
   box-shadow:0 22px 60px rgba(0,0,0,.55), 0 0 40px rgba(var(--accent),.3);
   transition:transform .25s var(--spring), filter .2s;
@@ -537,7 +537,7 @@ button{cursor:pointer;}
 #toasts{position:fixed;top:18px;right:18px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
 .toast{
   min-width:210px;max-width:320px;padding:11px 15px;border-radius:11px;
-  background:rgba(14,32,25,.92);border:1px solid rgba(var(--stroke),.7);
+  background:rgba(30,9,13,.93);border:1px solid rgba(var(--stroke),.7);
   backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
   color:rgb(var(--text));font-size:12.5px;display:flex;align-items:center;gap:9px;
   box-shadow:0 14px 36px rgba(0,0,0,.45), 0 0 18px rgba(104,230,146,.08);
@@ -581,11 +581,7 @@ button{cursor:pointer;}
     <canvas id="snow-canvas"></canvas>
     <div class="topbar-left">
       <div class="logo-box">
-        <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
-          <circle cx="24" cy="24" r="21" stroke="#f2c05e" stroke-width="2" opacity=".85"/>
-          <path d="M24 8v32M10.3 16l27.4 16M10.3 32l27.4-16" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".85"/>
-          <path d="M24 14l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6-5.7-3.5-5.7 3.5 1.5-6.6-5.1-4.4 6.7-.6L24 14Z" fill="#c62a36" stroke="#f2c05e" stroke-width="1.2"/>
-        </svg>
+        <img src="assets/lrapx-icon.png" alt="LrapX" class="logo-img">
       </div>
       <div class="hub-title tsh">LrapX</div>
       <div class="hub-sub tsh-sub">Farm-premium</div>

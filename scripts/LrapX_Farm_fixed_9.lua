@@ -2158,16 +2158,16 @@ end))
 print("[LrapX] 4/5 logic loaded, building UI...")
 local function LrapX_BuildUI()
 local C = {
-    Background = Color3.fromRGB(6, 16, 12),      -- เขียวสนเข้มลึก (v2)
-    Sidebar    = Color3.fromRGB(11, 27, 21),
-    Panel      = Color3.fromRGB(13, 25, 20),
-    Panel2     = Color3.fromRGB(20, 38, 31),
-    Text       = Color3.fromRGB(252, 244, 228),  -- ขาวครีมอุ่น
-    SubText    = Color3.fromRGB(140, 186, 163),  -- เขียวมินต์อ่อน
-    Stroke     = Color3.fromRGB(58, 100, 79),
-    Accent     = Color3.fromRGB(214, 50, 62),    -- แดงคริสต์มาส (เข้มขึ้น)
-    Accent2    = Color3.fromRGB(245, 198, 100),  -- ทองอุ่น
-    Off        = Color3.fromRGB(42, 64, 55),
+    Background = Color3.fromRGB(12, 4, 8),       -- แดง-ดำจักรวาลตามโลโก้ (v3)
+    Sidebar    = Color3.fromRGB(18, 6, 10),
+    Panel      = Color3.fromRGB(24, 9, 13),
+    Panel2     = Color3.fromRGB(41, 15, 21),
+    Text       = Color3.fromRGB(255, 244, 238),  -- ครีมอุ่น
+    SubText    = Color3.fromRGB(238, 185, 172),  -- ชมพูครีม
+    Stroke     = Color3.fromRGB(122, 42, 48),
+    Accent     = Color3.fromRGB(232, 38, 55),    -- แดงโลโก้
+    Accent2    = Color3.fromRGB(245, 198, 100),  -- ทองคริสต์มาส
+    Off        = Color3.fromRGB(74, 30, 36),
     Good       = Color3.fromRGB(104, 230, 146),
 }
 -- ฟอนต์ทั้ง UI เปลี่ยนที่นี่ที่เดียว: ตัวอังกฤษเป็น serif แบบในรูป · ภาษาไทยจะใช้ฟอนต์ไทย fallback ของ Roblox เอง
@@ -2499,9 +2499,9 @@ stroke(Main, C.Stroke, 1, 0.15)
 stroke(Main, C.Good, 2, 0.9)   -- วงเรืองแสงเขียวจาง ๆ รอบหน้าต่าง (v2)
 -- พื้นหลังไล่เฉดเขียวสน เฉียงจากซ้ายบนไปขวาล่าง (v2: คอนทราสต์ลึกขึ้น)
 make("UIGradient", {Rotation = 55, Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(30, 74, 57)),
-    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(11, 28, 22)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(5, 12, 9)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(72, 20, 28)),
+    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(28, 8, 13)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 3, 6)),
 })}, Main)
 local MainScale = make("UIScale", {Scale = 1}, Main)   -- ใช้ตอนย่อ/ขยาย (ย่อเข้าหาแถบด้านบนตรงกลาง)
 
@@ -2624,9 +2624,9 @@ end
 local Header = make("Frame", {Name = "TopBar", Size = UDim2.new(1, 0, 0, TOP), BackgroundTransparency = 1, BorderSizePixel = 0}, Main)
 local HeaderBG = make("Frame", {Name = "TopBarBG", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 0.1, BorderSizePixel = 0}, Header)
 make("UIGradient", {Rotation = 0, Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 92, 72)),
-    ColorSequenceKeypoint.new(0.45, Color3.fromRGB(21, 52, 42)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(12, 31, 25)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(76, 18, 28)),
+    ColorSequenceKeypoint.new(0.45, Color3.fromRGB(46, 11, 18)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(22, 5, 10)),
 })}, HeaderBG)
 
 -- หิมะตก: เฉพาะแถวหัวข้อ (ชื่อ + ทั้งแถว) ไม่ตกที่แท็บ/ฟังก์ชันในแท็บ
@@ -2646,11 +2646,11 @@ Grad(label(HeaderLeft, "HubTitle", "LrapX", UDim2.fromOffset(120, 24), UDim2.fro
 label(HeaderLeft, "HubSubtitle", "Farm-premium", UDim2.fromOffset(SideW - 112, 18), UDim2.fromOffset(62, 30), SideW < 210 and 11 or 12, C.SubText)
 local Badge = make("TextLabel", {
     Name = "VersionBadge", Size = UDim2.fromOffset(36, 16), Position = UDim2.fromOffset(SideW - 46, 31),
-    BackgroundColor3 = C.Good, Text = "v0.1", TextColor3 = Color3.fromRGB(8, 30, 22),
+    BackgroundColor3 = C.Accent2, Text = "v0.1", TextColor3 = Color3.fromRGB(48, 12, 16),
     TextSize = 10, Font = GB, BorderSizePixel = 0,
 }, HeaderLeft)
 corner(Badge, 8)
-stroke(Badge, C.Good, 1.2, 0.55)   -- v2: ป้ายเวอร์ชันเรืองแสงเขียว
+stroke(Badge, C.Accent2, 1.2, 0.55)   -- v2: ป้ายเวอร์ชันเรืองแสงทอง
 
 local HeaderRight = make("Frame", {
     Name = "TopBarRight", Size = UDim2.new(1, -SideW, 1, 0), Position = UDim2.fromOffset(SideW, 0),
@@ -2659,7 +2659,7 @@ local HeaderRight = make("Frame", {
 local Crumb = label(HeaderRight, "Crumb", "LrapX  ›  Farming", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(22, 0), 16, C.Text, GB)
 local TopLine = make("Frame", {Name = "TopLine", Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.2, BorderSizePixel = 0}, Header)
 local TopLineGrad = make("UIGradient", {Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, C.Accent), ColorSequenceKeypoint.new(0.5, C.Accent2), ColorSequenceKeypoint.new(1, Color3.fromRGB(46, 160, 96)),
+    ColorSequenceKeypoint.new(0, C.Accent), ColorSequenceKeypoint.new(0.5, C.Accent2), ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 218, 186)),
 })}, TopLine)
 -- v2: แสงใต้แถบหัวไล่เลื่อนช้า ๆ ตลอดเวลา (แดง -> ทอง -> เขียว)
 task.spawn(function()
@@ -2869,7 +2869,7 @@ local CBox = make("Frame", {
     BackgroundColor3 = WHITE, BorderSizePixel = 0, Active = true, ZIndex = 51,
 }, Confirm)
 corner(CBox, 14)
-make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(30, 66, 53), Color3.fromRGB(12, 27, 22))}, CBox)
+make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(62, 18, 25), Color3.fromRGB(16, 4, 8))}, CBox)
 stroke(CBox, C.Stroke, 1, 0.15)
 local CScale = make("UIScale", {Scale = 0.92}, CBox)
 
@@ -2935,7 +2935,7 @@ RedDot.MouseButton1Click:Connect(ShowConfirm)
 
 -- Sidebar
 local Sidebar = make("Frame", {Name = "Sidebar", Size = UDim2.new(0, SideW, 1, 0), BackgroundColor3 = WHITE, BackgroundTransparency = 0.12, BorderSizePixel = 0}, Body)
-make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(24, 58, 45), Color3.fromRGB(8, 22, 17))}, Sidebar)
+make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(46, 13, 19), Color3.fromRGB(14, 4, 8))}, Sidebar)
 local Search = make("TextBox", {
     Name = "SearchBox", Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 10),
     BackgroundColor3 = C.Panel, BackgroundTransparency = 0.1, BorderSizePixel = 0,
@@ -3106,7 +3106,7 @@ local function Card(parent, h, order)
     local f = make("Frame", {Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = WHITE, BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = order or 0}, parent)
     corner(f, 12)   -- v2: มุมมนขึ้น
     stroke(f, C.Stroke, 1, 0.3)
-    make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(30, 62, 50), Color3.fromRGB(11, 24, 19))}, f)
+    make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(62, 18, 25), Color3.fromRGB(20, 6, 10))}, f)
     -- v2: ไฮไลต์เส้นบางด้านบนการ์ด (ให้ดูมีมิติแบบ glass)
     make("Frame", {Size = UDim2.new(1, -28, 0, 1), Position = UDim2.fromOffset(14, 0), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.93, BorderSizePixel = 0}, f)
     return f
