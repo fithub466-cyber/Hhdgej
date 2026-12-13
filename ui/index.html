@@ -38,7 +38,7 @@ body{
 
 /* ---------- พื้นหลัง Aurora ---------- */
 .aurora{position:fixed;inset:0;overflow:hidden;z-index:0;}
-.blob{position:absolute;border-radius:50%;filter:blur(90px);opacity:.5;will-change:transform;}
+.blob{position:absolute;border-radius:50%;opacity:.45;will-change:transform;}
 .b1{width:720px;height:720px;left:-160px;top:-220px;
   background:radial-gradient(circle at 40% 40%, rgba(150,26,42,.5), transparent 65%);
   animation:drift1 26s ease-in-out infinite alternate;}
@@ -80,11 +80,7 @@ button{cursor:pointer;}
     rgba(255,86,96,.55), rgba(232,38,55,.5) 30%,
     rgba(245,198,100,.55) 60%, rgba(255,86,96,.5) 100%);
   background-size:280% 280%;
-  animation:borderFlow 14s linear infinite;
-  box-shadow:
-    0 44px 110px rgba(0,0,0,.62),
-    0 0 90px rgba(232,38,55,.1),
-    0 0 24px rgba(245,198,100,.07);
+  box-shadow:0 30px 70px rgba(0,0,0,.55), 0 0 50px rgba(232,38,55,.08);
   transition:width .5s var(--spring), height .5s var(--spring), opacity .35s, transform .35s;
 }
 @keyframes borderFlow{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
@@ -93,9 +89,7 @@ button{cursor:pointer;}
 #window{
   width:100%;height:100%;border-radius:17.8px;overflow:hidden;
   background:
-    linear-gradient(135deg, rgba(72,20,28,.55) 0%, rgba(28,8,13,.88) 55%, rgba(10,3,6,.94) 100%);
-  backdrop-filter: blur(26px) saturate(1.25);
-  -webkit-backdrop-filter: blur(26px) saturate(1.25);
+    linear-gradient(135deg, rgba(72,20,28,.74) 0%, rgba(28,8,13,.93) 55%, rgba(10,3,6,.96) 100%);
   display:flex;flex-direction:column;position:relative;
 }
 
@@ -103,15 +97,14 @@ button{cursor:pointer;}
 #topbar{
   height:56px;flex:0 0 56px;position:relative;overflow:hidden;
   background:linear-gradient(90deg, rgba(76,18,28,.88) 0%, rgba(46,11,18,.88) 45%, rgba(22,5,10,.92) 100%);
-  backdrop-filter: blur(10px);
 }
 #topbar::after{ /* แสงกวาดผ่าน */
-  content:"";position:absolute;top:0;bottom:0;width:34%;
+  content:"";position:absolute;top:0;bottom:0;width:34%;left:-42%;
   background:linear-gradient(100deg,transparent,rgba(255,255,255,.075),transparent);
-  transform:skewX(-18deg);animation:sheen 9s ease-in-out infinite;
-  pointer-events:none;
+  animation:sheen 9s ease-in-out infinite;
+  pointer-events:none;will-change:transform;
 }
-@keyframes sheen{0%,58%{left:-42%}100%{left:112%}}
+@keyframes sheen{0%,58%{transform:skewX(-18deg) translateX(0)}100%{transform:skewX(-18deg) translateX(453%)}}
 #snow-canvas{position:absolute;inset:0;pointer-events:none;}
 .topbar-left{position:absolute;left:0;top:0;bottom:0;width:232px;display:flex;align-items:center;z-index:3;}
 .logo-box{
@@ -240,7 +233,7 @@ button{cursor:pointer;}
   transition:opacity .3s ease, transform .38s var(--spring);
 }
 .page.show{opacity:1;transform:none;pointer-events:auto;}
-@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px);}to{opacity:1;transform:none;filter:blur(0);}}
+@keyframes rise{from{opacity:0;transform:translateY(16px);}to{opacity:1;transform:none;}}
 .page.show .heading,.page.show .card,.page.show .stat-grid{animation:rise .55s var(--spring) both;}
 
 .heading{position:relative;min-height:46px;}
@@ -268,10 +261,9 @@ button{cursor:pointer;}
 /* ---------- การ์ด ---------- */
 .card{
   background:linear-gradient(180deg, rgba(62,18,25,.55), rgba(20,6,10,.72));
-  backdrop-filter: blur(12px);-webkit-backdrop-filter: blur(12px);
   border:1px solid rgba(var(--stroke),.5);
   border-radius:12px;position:relative;
-  box-shadow:0 10px 28px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.055);
+  box-shadow:0 6px 18px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.055);
   transition:transform .28s var(--spring), box-shadow .28s, border-color .28s;
 }
 .card::before{ /* ไฮไลต์เส้นขอบบน */
@@ -281,7 +273,7 @@ button{cursor:pointer;}
 .card:hover{
   transform:translateY(-2px);
   border-color:rgba(var(--stroke),.9);
-  box-shadow:0 18px 40px rgba(0,0,0,.38), 0 0 26px rgba(104,230,146,.07), inset 0 1px 0 rgba(255,255,255,.08);
+  box-shadow:0 12px 26px rgba(0,0,0,.32), inset 0 1px 0 rgba(255,255,255,.08);
 }
 .card-title{font-size:11px;font-weight:700;letter-spacing:1.1px;color:rgba(var(--sub),1);}
 
@@ -487,7 +479,7 @@ button{cursor:pointer;}
   background:rgba(0,0,0,0);visibility:hidden;
   transition:background .25s, visibility .25s;
 }
-#confirm.show{background:rgba(2,8,5,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);visibility:visible;}
+#confirm.show{background:rgba(2,8,5,.72);visibility:visible;}
 .c\boxed{
   width:340px;height:196px;border-radius:16px;position:relative;
   background:linear-gradient(180deg, rgba(62,18,25,.96), rgba(16,4,8,.98));
@@ -548,8 +540,7 @@ button{cursor:pointer;}
 #toasts{position:fixed;top:18px;right:18px;z-index:500;display:flex;flex-direction:column;gap:8px;pointer-events:none;}
 .toast{
   min-width:210px;max-width:320px;padding:11px 15px;border-radius:11px;
-  background:rgba(30,9,13,.93);border:1px solid rgba(var(--stroke),.7);
-  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:rgba(30,9,13,.97);border:1px solid rgba(var(--stroke),.7);
   color:rgb(var(--text));font-size:12.5px;display:flex;align-items:center;gap:9px;
   box-shadow:0 14px 36px rgba(0,0,0,.45), 0 0 18px rgba(104,230,146,.08);
   animation:toastIn .4s var(--spring) both;
@@ -628,6 +619,11 @@ button{cursor:pointer;}
 .chip.forced-off .lb{color:rgba(255,255,255,.65);}
 .chip.just-on{animation:chipPop .5s var(--spring);}
 @keyframes chipPop{0%{transform:scale(.92);}55%{transform:scale(1.04);}100%{transform:scale(1);}}
+
+/* glass blur เฉพาะจอใหญ่ (มือถือไม่ต้อง — กันแลค) */
+@media (min-width:1024px){
+  #window{backdrop-filter:blur(26px) saturate(1.25);-webkit-backdrop-filter:blur(26px) saturate(1.25);}
+}
 </style>
 </head>
 <body>
@@ -1090,14 +1086,15 @@ document.addEventListener('pointerdown', e=>{
   }
   function init(){
     resize(); flakes = [];
-    for(let i=0;i<20;i++) flakes.push(mkFlake(false));
-    for(let i=0;i<4;i++) flakes.push(mkFlake(true));
+    const lite = matchMedia('(max-width: 768px)').matches || (navigator.hardwareConcurrency || 8) <= 4;
+    const nBack = lite ? 10 : 18, nFront = lite ? 2 : 4;
+    for(let i=0;i<nBack;i++) flakes.push(mkFlake(false));
+    for(let i=0;i<nFront;i++) flakes.push(mkFlake(true));
   }
   function drawFlake(f){
     const d = f.size, th = Math.max(1, d/12);
-    ctx.lineWidth = th; ctx.lineCap = 'round';
+    ctx.lineWidth = f.front ? th * 1.8 : th; ctx.lineCap = 'round';
     ctx.strokeStyle = `rgba(240,248,255,${f.front ? .16 : (0.62 - f.z*0.42 + 0.2)})`;
-    if(f.front){ ctx.shadowColor = 'rgba(190,225,255,.55)'; ctx.shadowBlur = 10; }
     for(const rot of [0,60,120]){
       const a = rot*Math.PI/180;
       ctx.beginPath();
@@ -1105,7 +1102,7 @@ document.addEventListener('pointerdown', e=>{
       ctx.lineTo(Math.cos(a)*d/2, Math.sin(a)*d/2);
       ctx.stroke();
     }
-    if(f.branch && d > 9){
+    if(f.branch && d > 12){
       const rb = d*.34, bl = d*.17, ang = 52*Math.PI/180;
       for(let k=0;k<6;k++){
         const a = k*60*Math.PI/180;
@@ -1118,10 +1115,13 @@ document.addEventListener('pointerdown', e=>{
       }
     }
     if(d >= 9){ ctx.beginPath(); ctx.arc(0,0,th*1.1,0,7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); }
-    ctx.shadowBlur = 0;
   }
   let t0 = performance.now();
   function frame(now){
+    // ไม่ต้องวาดตอนซ่อน/เปิดอย่างอื่น — กันแลคเปล่า ๆ
+    if(document.hidden || document.getElementById('win-wrap').classList.contains('hidden')){
+      t0 = now; requestAnimationFrame(frame); return;
+    }
     const dt = Math.min(.05, (now-t0)/1000); t0 = now;
     const t = now/1000;
     ctx.clearRect(0,0,W,H);
@@ -1136,7 +1136,6 @@ document.addEventListener('pointerdown', e=>{
       f.rot = (f.rot + f.spin*dt) % 360;
       ctx.save();
       ctx.translate(f.x+sx, f.y); ctx.rotate(f.rot*Math.PI/180);
-      if(f.front) ctx.filter = 'blur(1.4px)';
       drawFlake(f);
       ctx.restore();
     }
@@ -1152,9 +1151,9 @@ const navBtns = document.querySelectorAll('.nav-btn');
 const crumb = document.getElementById('crumb-text');
 function stagger(page){
   const els = page.querySelectorAll('.heading, .card, .stat-grid');
+  els.forEach(el=>{ el.style.animation = 'none'; });
+  void page.offsetWidth;   // reflow ครั้งเดียว (ไม่ใช่ทีละการ์ด — กันแลค)
   els.forEach((el, i)=>{
-    el.style.animation = 'none';
-    void el.offsetWidth;
     el.style.animation = `rise .55s var(--spring) ${Math.min(i*0.055, .55)}s both`;
   });
 }
