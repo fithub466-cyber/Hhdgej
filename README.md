@@ -32,6 +32,13 @@ ui/
 (Statistics, Farming, Codes, Fruits, Teleport, Auto Stats, Settings) พร้อม Toggle, Stepper,
 Segmented, ChipGroup, Dropdown, แถบย่อ และหน้าต่างยืนยันปิด
 
+เวอร์ชัน v2 ยกระดับเอฟเฟกต์: ขอบหน้าต่างไล่สีเคลื่อนที่, พื้นหลัง Aurora + film grain,
+การ์ดกระจก (glass) เงาหลายชั้น, ปุ่ม Ripple + แสงกวาด, Toggle เรืองแสง, ตัวเลขสถิติ
+นับขึ้นแบบ count-up, stagger reveal ตอนสลับแท็บ, Toast แจ้งเตือน และหิมะเรืองแสง
+
+ดีไซน์ v2 นี้ถูกยิงเข้าสคริปต์หลัก `scripts/LrapX_Farm_fixed_9.lua` แล้ว (โทนสีใหม่,
+การ์ดขอบไฮไลต์, วงเรืองแสงแท็บ/สวิตช์/ป้ายเวอร์ชัน, แสงใต้แถบหัวไล่เลื่อน, เฟด+สเกลตอนเปิด UI)
+
 ## หมายเหตุ
 
 - ชื่อไฟล์เดิมใน repo คือ `Dkdj` และ `Gft` (ไม่มีนามสกุล) — เปลี่ยนเป็น `.lua` และย้ายเข้า `scripts/`
