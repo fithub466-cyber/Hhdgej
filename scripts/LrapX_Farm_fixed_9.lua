@@ -2977,6 +2977,7 @@ end)
 local Content = make("Frame", {Name = "ContentArea", Size = UDim2.new(1, -SideW, 1, 0), Position = UDim2.fromOffset(SideW, 0), BackgroundTransparency = 1, BorderSizePixel = 0}, Body)
 
 local Pages, NavBtns, NavHeads, NavIcons, NavLabels = {}, {}, {}, {}, {}
+local WakeToggles = {}   -- [page] = { {Wake=fn, Set=fn}, ... } · ใช้ตอนสลับแท็บ (v4)
 local ICON_DIM = Color3.fromRGB(205, 210, 207)
 local NavIconKind = {Statistics = "bars", Teleport = "pin", Farming = "sword", Fruits = "fruit", ["Auto Stats"] = "up", Codes = "gift", Settings = "gear"}
 local CurrentPage = "Farming"
@@ -3023,6 +3024,9 @@ local function SelectPage(name, instant)
     if instant then
         for n, p in pairs(Pages) do p.Visible = (n == name) end
         Crumb.Text = "LrapX  ›  " .. name
+        for i, rec in ipairs(WakeToggles[newPg] or {}) do   -- v4: ปลุกสวิตช์ตอนเปิดครั้งแรก
+            rec.Wake(0.5 + (i - 1) * 0.1)
+        end
         return
     end
     if prev == name or not newPg then return end
@@ -3048,6 +3052,10 @@ local function SelectPage(name, instant)
         newPg.Visible = true
         FadeTree(newPg, true, 0.28)
         TwSmooth(newPg, {Position = UDim2.fromOffset(0, 0)}, 0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
+        -- v4: สวิตช์ที่เปิดอยู่ค่อย ๆ สว่างขึ้นทีละปุ่ม (สายตาเท่านั้น ไม่กระทบฟังก์ชัน)
+        for i, rec in ipairs(WakeToggles[newPg] or {}) do
+            rec.Wake(0.22 + (i - 1) * 0.1)
+        end
     end
     local anyOld = false
     for n, p in pairs(Pages) do
@@ -3154,7 +3162,25 @@ local function Toggle(parent, order, title, desc, value, cb)
         if cb then cb(v) end
     end
     track.MouseButton1Click:Connect(function() set(not value) end)
-    return {Set = set}
+    local api = {Set = set}
+    -- v4: เอฟเฟกต์ "ตื่นเครื่อง" — ดับก่อนแล้วค่อย ๆ สว่างขึ้น (สายตาเท่านั้น ไม่เรียก cb)
+    function api.Wake(delay)
+        if not value or not track.Parent then return end
+        track.BackgroundColor3 = C.Off
+        knob.Position = UDim2.fromOffset(3, 3)
+        trackGlow.Transparency = 1
+        task.delay(delay or 0, function()
+            if value and track.Parent then
+                Tw(track, {BackgroundColor3 = C.Accent}, 0.22)
+                Tw(knob, {Position = UDim2.fromOffset(23, 3)}, 0.22)
+                Tw(trackGlow, {Transparency = 0.55}, 0.22)
+            end
+        end)
+    end
+    local list = WakeToggles[parent]
+    if not list then list = {} WakeToggles[parent] = list end
+    list[#list + 1] = api
+    return api
 end
 
 local function Stepper(parent, order, title, desc, min, max, step, get, set, fmt)

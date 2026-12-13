@@ -612,6 +612,22 @@ button{cursor:pointer;}
 .scan-main{font-size:12.5px;font-weight:600;line-height:1.5;}
 .scan .tsh-sub{font-size:11.5px;line-height:1.55;}
 .candy-count{font-size:22px;font-weight:700;}
+
+/* ---- เอฟเฟกต์ "ตื่นเครื่อง": สวิตช์/chip ดับก่อนแล้วค่อย ๆ สว่างขึ้น (สายตาเท่านั้น ไม่แตะค่าจริง) ---- */
+.switch.forced-off{background:rgba(var(--off),.95);box-shadow:inset 0 1px 3px rgba(0,0,0,.35);}
+.switch.forced-off::after{left:3px;width:18px;transition:none;}
+.switch.just-on{animation:onFlash .55s ease-out;}
+@keyframes onFlash{
+  0%{box-shadow:0 0 0 rgba(var(--accent),0), inset 0 1px 0 rgba(255,255,255,.22);}
+  35%{box-shadow:0 0 18px rgba(var(--accent),.65), inset 0 1px 0 rgba(255,255,255,.22);}
+  100%{box-shadow:0 0 16px rgba(var(--accent),.5), inset 0 1px 0 rgba(255,255,255,.22);}
+}
+.seg .pill.jump{transition:none;}
+.chip.forced-off{background:rgba(var(--panel2),.72);border-color:rgba(var(--stroke),.6);box-shadow:none;}
+.chip.forced-off .dot{background:rgb(var(--off));box-shadow:none;}
+.chip.forced-off .lb{color:rgba(255,255,255,.65);}
+.chip.just-on{animation:chipPop .5s var(--spring);}
+@keyframes chipPop{0%{transform:scale(.92);}55%{transform:scale(1.04);}100%{transform:scale(1);}}
 </style>
 </head>
 <body>
@@ -1142,18 +1158,84 @@ function stagger(page){
     el.style.animation = `rise .55s var(--spring) ${Math.min(i*0.055, .55)}s both`;
   });
 }
-function selectPage(name, btn){
-  pages.forEach(p => {
-    const on = p.dataset.page === name;
-    p.classList.toggle('show', on);
-    if(on) stagger(p);
+
+/* ================= ระบบ "ตื่นเครื่อง" (wake) — เสถียร + พรีเมี่ยม =================
+   เข้าแท็บ -> สวิตช์/chip ที่เปิดอยู่จะ "ดับก่อน แล้วค่อย ๆ สว่างขึ้น" ทีละชิ้น
+   เป็นแอนิเมชันสายตาล้วน ๆ ไม่แตะค่า config จริง และยกเลิกได้ทันทีเมื่อสลับแท็บซ้ำ */
+let wakeTimers = [];
+function clearWake(){ wakeTimers.forEach(t => clearTimeout(t)); wakeTimers = []; }
+function wakePage(page){
+  clearWake();
+  // เสถียร: ปิด dropdown ค้าง + เลื่อนกลับบนสุด
+  page.querySelectorAll('.dd.open').forEach(dd=>{
+    dd.classList.remove('open');
+    dd.style.height = '56px';
+    const s = dd.querySelector('.dd-search'); if(s) s.value = '';
   });
+  page.scrollTop = 0;
+
+  // สวิตช์: ดับทันที -> สว่างทีละปุ่ม (ไม่แตะสถานะจริง)
+  const sws = [...page.querySelectorAll('.switch.on')];
+  sws.forEach(sw=>{
+    sw.style.transition = 'none';
+    sw.style.animation = 'none';
+    sw.classList.add('forced-off');
+  });
+  sws.forEach((sw,i)=>{
+    wakeTimers.push(setTimeout(()=>{
+      sw.style.transition = '';
+      sw.style.animation = '';
+      sw.classList.remove('forced-off');
+      sw.classList.add('just-on');
+      wakeTimers.push(setTimeout(()=>sw.classList.remove('just-on'), 600));
+    }, 240 + i*110));
+  });
+
+  // segmented: pill วิ่งจากตัวเลือกแรกกลับมาที่ตัวเลือกปัจจุบัน
+  const segs = [...page.querySelectorAll('.seg')];
+  segs.forEach((seg,si)=>{
+    const pill = seg.querySelector('.pill');
+    const btns = [...seg.querySelectorAll('button')];
+    const cur = btns.findIndex(b=>b.classList.contains('on'));
+    if(!pill || cur < 1) return;
+    pill.classList.add('jump');
+    pill.style.left = 'calc(0% + 3px)';
+    pill.style.width = `calc(${100/btns.length}% - 6px)`;
+    wakeTimers.push(setTimeout(()=>{
+      pill.classList.remove('jump');
+      pill.style.left = `calc(${cur*(100/btns.length)}% + 3px)`;
+    }, 320 + si*120));
+  });
+
+  // chips ที่เลือกอยู่: ค่อย ๆ pop ขึ้นทีละเม็ด
+  const chips = [...page.querySelectorAll('.chip.on')];
+  chips.forEach((c,i)=>{
+    c.style.transition = 'none';
+    c.classList.add('forced-off');
+    wakeTimers.push(setTimeout(()=>{
+      c.style.transition = '';
+      c.classList.remove('forced-off');
+      c.classList.add('just-on');
+      wakeTimers.push(setTimeout(()=>c.classList.remove('just-on'), 550));
+    }, 360 + i*90));
+  });
+}
+function selectPage(name, btn){
+  const target = [...pages].find(p => p.dataset.page === name);
+  if(!target || (target.classList.contains('show') && !target.dataset.first)) return; // กันกดซ้ำ
+  pages.forEach(p => p.classList.toggle('show', p === target));
   navBtns.forEach(b => b.classList.toggle('active', b === btn));
+  stagger(target);
+  wakePage(target);
   crumb.style.opacity = 0;
   setTimeout(()=>{ crumb.innerHTML = 'LrapX&nbsp;&nbsp;›&nbsp;&nbsp;' + name; crumb.style.opacity = 1; }, 110);
 }
 navBtns.forEach(b => b.addEventListener('click', ()=> selectPage(b.dataset.page, b)));
-stagger(document.querySelector('.page.show'));
+(function(){
+  const firstPage = document.querySelector('.page.show');
+  stagger(firstPage);
+  setTimeout(()=>wakePage(firstPage), 260);
+})();
 
 document.getElementById('search').addEventListener('input', e=>{
   const q = e.target.value.toLowerCase();
