@@ -1,0 +1,1098 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LrapX | Farm-premium v0.1 — UI</title>
+<style>
+/* ===== ธีมสีจาก LrapX (C table ในสคริปต์) ===== */
+:root{
+  --bg:8, 19, 15;
+  --panel:15, 28, 23;
+  --panel2:23, 42, 34;
+  --text:252, 244, 228;
+  --sub:150, 192, 170;
+  --stroke:54, 92, 73;
+  --accent:198, 42, 54;   /* แดงคริสต์มาส */
+  --accent2:242, 192, 94; /* ทอง */
+  --off:46, 70, 60;
+  --good:98, 224, 140;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;}
+body{
+  background:
+    radial-gradient(1200px 700px at 70% -10%, rgba(34,78,61,.25), transparent 60%),
+    radial-gradient(900px 600px at 10% 110%, rgba(198,42,54,.10), transparent 55%),
+    rgb(var(--bg));
+  font-family: Merriweather, Georgia, "Noto Sans Thai", "Leelawadee UI", Tahoma, serif;
+  color: rgb(var(--text));
+  display:flex; align-items:center; justify-content:center;
+  overflow:hidden;
+}
+/* ตัวอักษรขาวไล่เฉดดำด้านล่าง (StyleText ในสคริปต์) */
+.tsh{
+  background:linear-gradient(180deg,#fff 42%, #b9b9b9);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.tsh-sub{opacity:.62;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:rgba(var(--stroke),.9);border-radius:3px;}
+::-webkit-scrollbar-track{background:transparent;}
+
+/* ===== หน้าต่างหลัก ===== */
+#window{
+  width:min(1060px, calc(100vw - 30px));
+  height:min(500px, calc(100vh - 30px));
+  background:linear-gradient(135deg, rgb(34,78,61) 0%, rgb(14,33,26) 55%, rgb(7,15,12) 100%);
+  border:1px solid rgba(var(--stroke), .85);
+  border-radius:14px;
+  overflow:hidden;
+  position:relative;
+  display:flex; flex-direction:column;
+  box-shadow:0 30px 80px rgba(0,0,0,.55), 0 0 0 1px rgba(255,255,255,.03) inset;
+  transition:width .45s cubic-bezier(.22,1,.36,1), height .45s cubic-bezier(.22,1,.36,1), opacity .3s, transform .3s;
+}
+#window.large{width:min(1200px, calc(100vw - 20px));height:min(580px, calc(100vh - 20px));}
+#window.hidden{opacity:0;transform:scale(.96);pointer-events:none;}
+
+/* ===== แถบหัว (TopBar) ===== */
+#topbar{
+  height:56px; flex:0 0 56px; position:relative; overflow:hidden;
+  background:linear-gradient(90deg, rgb(38,88,69) 0%, rgb(23,55,44) 45%, rgb(14,34,28) 100%);
+}
+#snow-canvas{position:absolute;inset:0;pointer-events:none;}
+.topbar-left{position:absolute;left:0;top:0;bottom:0;width:232px;display:flex;align-items:center;}
+.logo-box{
+  width:44px;height:44px;margin-left:10px;flex:0 0 44px;
+  display:flex;align-items:center;justify-content:center;
+}
+.hub-title{font-size:21px;font-weight:700;letter-spacing:.5px;margin-left:8px;line-height:24px;}
+.hub-sub{font-size:12px;color:rgba(var(--sub),1);margin-left:8px;align-self:flex-end;margin-bottom:12px;}
+.ver-badge{
+  font-size:10px;font-weight:700; background:rgb(var(--good)); color:rgb(8,30,22);
+  padding:2px 8px;border-radius:8px;align-self:flex-end;margin:0 0 11px 8px;letter-spacing:.4px;
+}
+.crumb{
+  position:absolute;left:254px;top:0;bottom:0;display:flex;align-items:center;
+  font-size:16px;font-weight:700;letter-spacing:.4px;
+  transition:opacity .22s;
+}
+.lights{position:absolute;right:16px;top:50%;transform:translateY(-50%);display:flex;gap:8px;z-index:40;}
+.light{width:14px;height:14px;border-radius:50%;cursor:pointer;border:none;transition:filter .15s, transform .15s;}
+.light:hover{filter:brightness(1.25);transform:scale(1.12);}
+.light.g{background:rgb(63,214,114);}
+.light.y{background:rgb(255,189,68);}
+.light.r{background:rgb(255,95,87);}
+#topline{
+  position:absolute;left:0;right:0;bottom:0;height:2px;
+  background:linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent2)) 50%, rgb(46,160,96));
+  opacity:.8;
+}
+
+/* ===== ตัวหน้าต่าง ===== */
+#body{flex:1;display:flex;min-height:0;}
+
+/* ===== Sidebar ===== */
+#sidebar{
+  width:232px;flex:0 0 232px;position:relative;
+  background:linear-gradient(180deg, rgb(28,66,52), rgb(10,25,20));
+  display:flex;flex-direction:column;
+}
+#search{
+  margin:10px 8px 0;height:34px;flex:0 0 34px;
+  background:rgba(var(--panel),.9);border:1px solid rgba(var(--stroke),.7);
+  border-radius:9px;color:rgb(var(--text));font-size:13px;
+  padding:0 10px;outline:none;font-family:inherit;
+}
+#search::placeholder{color:rgba(var(--sub),.9);}
+#menu{flex:1;overflow-y:auto;padding:10px 8px 0;display:flex;flex-direction:column;gap:5px;}
+.sec-head{
+  font-size:10px;font-weight:700;letter-spacing:1.2px;color:rgb(var(--accent2));
+  padding:6px 8px 2px;height:24px;display:flex;align-items:center;
+}
+.nav-btn{
+  height:38px;border:none;border-radius:8px;cursor:pointer;
+  background:rgba(var(--panel2),.55);
+  display:flex;align-items:center;gap:0;position:relative;
+  transition:background .18s;
+  font-family:inherit;
+}
+.nav-btn:hover{background:rgba(var(--panel2),.75);}
+.nav-btn.active{background:rgba(var(--accent),.85);}
+.nav-btn .ico{width:18px;height:18px;margin-left:14px;flex:0 0 18px;}
+.nav-btn .ico svg{width:18px;height:18px;stroke:#cfd5d2;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;transition:stroke .2s;}
+.nav-btn.active .ico svg{stroke:#fff;}
+.nav-btn .nm{margin-left:12px;font-size:14px;letter-spacing:.3px;}
+.nav-btn .nm{color:rgba(255,255,255,.72);}
+.nav-btn.active .nm{color:#fff;}
+
+/* การ์ดโปรไฟล์ล่างซ้าย */
+.profile{
+  margin:0 8px 8px;height:62px;flex:0 0 62px;
+  background:rgba(var(--panel),.9);border:1px solid rgba(var(--stroke),.6);
+  border-radius:10px;position:relative;
+}
+.avatar{
+  position:absolute;left:10px;top:12px;width:38px;height:38px;border-radius:50%;
+  background:rgb(var(--panel2));overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+}
+.profile .dn{position:absolute;left:56px;top:8px;font-size:13px;font-weight:700;}
+.profile .un{position:absolute;left:56px;top:25px;font-size:11px;color:rgba(var(--sub),1);}
+.profile .lv{position:absolute;left:56px;top:41px;font-size:11px;font-weight:700;color:rgb(var(--accent));}
+
+/* ===== Content ===== */
+#content{flex:1;min-width:0;position:relative;}
+.page{
+  position:absolute;inset:0;overflow-y:auto;
+  padding:16px 18px;display:flex;flex-direction:column;gap:12px;
+  opacity:0;transform:translateY(14px);pointer-events:none;
+  transition:opacity .28s ease, transform .34s cubic-bezier(.22,1,.36,1);
+}
+.page.show{opacity:1;transform:none;pointer-events:auto;}
+
+/* หัวข้อหน้า */
+.heading{position:relative;min-height:46px;}
+.heading h1{font-size:24px;font-weight:700;line-height:30px;}
+.heading .sub{font-size:12px;color:rgba(var(--sub),1);margin-top:1px;}
+.live-pill{
+  position:absolute;right:0;top:2px;height:26px;padding:0 12px 0 10px;
+  background:rgba(var(--panel),.9);border:1px solid rgba(var(--good),.5);
+  border-radius:13px;display:flex;align-items:center;gap:8px;
+  font-size:12px;font-weight:700;letter-spacing:1px;color:rgb(var(--good));
+}
+.live-dot{width:8px;height:8px;border-radius:50%;background:rgb(var(--good));animation:blink 1.8s ease-in-out infinite;}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.35}}
+
+/* การ์ด */
+.card{
+  background:linear-gradient(180deg, rgba(32,66,53,.92), rgba(14,29,24,.92));
+  border:1px solid rgba(var(--stroke),.65);
+  border-radius:9px;position:relative;
+}
+.card-title{font-size:11px;font-weight:700;letter-spacing:1.1px;color:rgba(var(--sub),1);}
+.divider{height:1px;background:rgba(var(--stroke),.5);margin:0 14px;}
+
+/* Toggle */
+.row{display:flex;align-items:center;padding:9px 14px;min-height:58px;}
+.row .txt{flex:1;min-width:0;}
+.row .txt .t{font-size:15px;font-weight:700;letter-spacing:.2px;}
+.row .txt .d{font-size:12px;color:rgba(var(--sub),1);margin-top:1px;}
+.switch{
+  width:44px;height:24px;border-radius:12px;border:none;cursor:pointer;flex:0 0 44px;
+  background:rgb(var(--off));position:relative;transition:background .2s;
+}
+.switch::after{
+  content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;
+  background:#fff;transition:left .2s;
+}
+.switch.on{background:rgb(var(--accent));}
+.switch.on::after{left:23px;}
+
+/* Stepper */
+.stepper{
+  width:150px;height:30px;flex:0 0 150px;border-radius:8px;
+  background:rgba(var(--panel2),.95);border:1px solid rgba(var(--stroke),.6);
+  display:flex;align-items:center;
+}
+.stepper button{
+  width:30px;height:30px;background:none;border:none;cursor:pointer;
+  color:rgb(var(--accent));font-size:18px;font-weight:700;font-family:inherit;
+}
+.stepper .val{flex:1;text-align:center;font-size:13px;}
+
+/* Segmented */
+.seg-wrap{padding:0 14px 14px;}
+.seg{
+  height:32px;border-radius:9px;background:rgba(var(--panel2),.95);
+  border:1px solid rgba(var(--stroke),.6);position:relative;display:flex;overflow:hidden;
+}
+.seg .pill{
+  position:absolute;top:3px;bottom:3px;border-radius:7px;
+  background:linear-gradient(90deg, rgb(var(--accent)), rgb(var(--accent2)));
+  transition:left .22s cubic-bezier(.22,1,.36,1), width .22s;
+}
+.seg button{
+  flex:1;background:none;border:none;cursor:pointer;position:relative;z-index:2;
+  color:#fff;font-size:13px;font-family:inherit;opacity:.6;transition:opacity .2s;
+}
+.seg button.on{opacity:1;}
+
+/* ChipGroup */
+.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:6px 14px 14px;}
+.chip{
+  height:34px;border-radius:8px;background:rgba(var(--panel2),1);
+  border:1px solid rgba(var(--stroke),.7);cursor:pointer;
+  display:flex;align-items:center;gap:0;position:relative;
+  transition:background .18s, border-color .18s;font-family:inherit;
+}
+.chip .dot{width:8px;height:8px;border-radius:50%;background:rgb(var(--off));margin-left:12px;transition:background .18s;}
+.chip .lb{margin-left:8px;font-size:13px;color:rgba(255,255,255,.65);transition:color .18s;}
+.chip.on{background:rgba(var(--accent),.2);border-color:rgba(var(--accent),1);border-width:1.6px;}
+.chip.on .dot{background:rgb(var(--accent));}
+.chip.on .lb{color:#fff;}
+.counter{font-size:12px;font-weight:700;color:rgb(var(--accent));}
+
+/* Dropdown */
+.dd{overflow:hidden;transition:height .22s cubic-bezier(.22,1,.36,1);height:56px;}
+.dd-head{height:56px;display:flex;align-items:center;padding:0 14px;cursor:pointer;}
+.dd-pill{
+  width:190px;height:28px;flex:0 0 190px;border-radius:8px;margin-left:auto;
+  background:rgba(var(--panel2),.95);border:1px solid rgba(var(--stroke),.6);
+  font-size:12px;display:flex;align-items:center;padding:0 10px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.dd-chev{width:28px;flex:0 0 28px;text-align:center;font-size:15px;color:rgba(var(--sub),1);transition:transform .2s;}
+.dd.open .dd-chev{transform:rotate(180deg);}
+.dd-search{
+  margin:2px 12px 0;height:30px;border-radius:8px;
+  background:rgba(var(--panel2),.95);border:1px solid rgba(var(--stroke),.6);
+  color:rgb(var(--text));font-size:12px;padding:0 10px;outline:none;font-family:inherit;
+}
+.dd-search::placeholder{color:rgba(var(--sub),.9);}
+.dd-list{margin:4px 8px 8px;max-height:208px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;}
+.dd-item{
+  height:34px;border-radius:8px;cursor:pointer;display:flex;align-items:center;
+  background:transparent;border:none;width:calc(100% - 6px);font-family:inherit;text-align:left;
+  transition:background .12s;position:relative;
+}
+.dd-item:hover{background:rgba(var(--panel2),.55);}
+.dd-item .bar{width:3px;height:18px;border-radius:2px;background:rgb(var(--accent));margin-left:4px;visibility:hidden;}
+.dd-item.sel .bar{visibility:visible;}
+.dd-item.sel{background:rgba(var(--accent),.22);}
+.dd-item .badge{
+  margin-left:7px;height:20px;min-width:80px;padding:0 6px;border-radius:6px;
+  background:rgba(var(--panel),.95);font-size:10px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.dd-item .txt{margin-left:10px;font-size:13px;color:rgba(255,255,255,.7);}
+.dd-item.sel .txt{color:#fff;}
+
+/* ปุ่มแอคชัน / อินพุต */
+.btn-red{
+  height:30px;min-width:64px;padding:0 14px;border:none;border-radius:8px;cursor:pointer;
+  background:rgb(var(--accent));color:#fff;font-size:13px;font-weight:700;font-family:inherit;
+  transition:background .15s;
+}
+.btn-red:hover{background:rgb(var(--accent2));color:rgb(8,30,22);}
+.btn-ghost{
+  height:22px;padding:0 12px;border-radius:7px;cursor:pointer;
+  background:rgba(var(--panel2),.95);border:1px solid rgba(var(--stroke),.7);
+  color:rgba(var(--sub),1);font-size:11px;font-family:inherit;transition:background .15s;
+}
+.btn-ghost:hover{background:rgba(var(--off),.9);color:#fff;}
+.input-box{
+  width:170px;height:30px;border-radius:8px;
+  background:rgba(var(--panel2),.95);border:1px solid rgba(var(--stroke),.6);
+  color:rgb(var(--text));font-size:12px;padding:0 10px;outline:none;font-family:inherit;
+}
+.input-box::placeholder{color:rgba(var(--sub),.9);}
+
+/* Statistics grid */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.stat-card{height:92px;padding:10px 12px;}
+.stat-card .k{font-size:10px;font-weight:700;letter-spacing:1px;color:rgba(var(--sub),1);}
+.stat-card .v{font-size:22px;font-weight:700;margin-top:6px;line-height:34px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.stat-card .v.small{font-size:15px;}
+
+/* status card rows */
+.st-row{display:flex;align-items:center;height:28px;margin:0 14px;border-top:1px solid rgba(var(--stroke),.45);}
+.st-row:first-of-type{border-top:none;}
+.st-row .k{width:100px;font-size:13px;color:rgba(var(--sub),1);}
+.st-row .v{font-size:13px;}
+
+/* candy */
+.candy-row{display:flex;align-items:center;height:30px;margin:0 14px;border-top:1px solid rgba(var(--stroke),.45);}
+.candy-row .nm{font-size:14px;font-weight:700;}
+.candy-row .cost{width:34px;text-align:right;font-size:13px;color:rgba(var(--sub),1);margin-left:auto;}
+.candy-row .ic{width:16px;height:16px;margin:0 8px 0 16px;}
+.candy-row .stt{width:130px;text-align:right;font-size:12px;font-weight:700;color:rgba(var(--sub),1);}
+.btn-candy{
+  height:26px;width:78px;border-radius:13px;border:1px solid rgba(var(--accent2),.55);
+  background:rgb(var(--accent));color:#fff;font-size:13px;font-weight:700;cursor:pointer;
+  margin-left:14px;font-family:inherit;transition:background .15s;
+}
+.btn-candy:hover{background:rgb(var(--accent2));color:rgb(8,30,22);}
+
+/* islands */
+.island-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:4px 14px 14px;}
+.island{
+  height:46px;border-radius:8px;background:rgba(var(--panel2),.95);
+  border:1px solid rgba(var(--stroke),.7);cursor:pointer;text-align:left;
+  padding:5px 10px;font-family:inherit;transition:background .15s;
+}
+.island:hover{background:rgba(var(--off),.9);}
+.island:active{background:rgb(var(--accent));}
+.island .n{font-size:13px;color:#fff;display:block;}
+.island .l{font-size:10px;color:rgba(var(--sub),1);display:block;margin-top:1px;}
+
+/* note */
+.note{font-size:12px;color:rgba(var(--sub),1);padding:0 14px;display:flex;align-items:center;min-height:50px;}
+
+/* ===== Modal ยืนยันปิด ===== */
+#confirm{
+  position:absolute;inset:0;z-index:200;display:flex;align-items:center;justify-content:center;
+  background:rgba(0,0,0,0);visibility:hidden;transition:background .2s, visibility .2s;
+}
+#confirm.show{background:rgba(0,0,0,.45);visibility:visible;}
+.c\boxed{
+  width:340px;height:196px;border-radius:14px;position:relative;
+  background:linear-gradient(180deg, rgb(30,66,53), rgb(12,27,22));
+  border:1px solid rgba(var(--stroke),.85);
+  transform:scale(.92);opacity:0;transition:transform .2s, opacity .2s;
+}
+#confirm.show .c\boxed{transform:scale(1);opacity:1;}
+.cbox .ic{
+  position:absolute;left:50%;top:20px;transform:translateX(-50%);
+  width:46px;height:46px;border-radius:50%;
+  background:rgba(var(--accent),.15);border:1px solid rgba(var(--accent),.55);
+  color:rgb(var(--accent));font-size:26px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;
+}
+.cbox .t{position:absolute;left:20px;right:20px;top:76px;text-align:center;font-size:18px;font-weight:700;}
+.cbox .d{position:absolute;left:20px;right:20px;top:104px;text-align:center;font-size:12px;color:rgba(var(--sub),1);line-height:17px;}
+.cbox .bts{position:absolute;left:20px;right:20px;top:146px;display:flex;gap:10px;}
+.cbox .bts button{width:145px;height:38px;border-radius:9px;font-size:14px;font-weight:700;cursor:pointer;font-family:inherit;border:none;}
+.cbox .cancel{background:rgba(var(--panel2),.95);color:#fff;border:1px solid rgba(var(--stroke),.8)!important;}
+.cbox .cancel:hover{background:rgba(var(--off),.95);}
+.cbox .ok{background:rgb(214,50,60);color:#fff;}
+.cbox .ok:hover{background:rgb(255,125,116);}
+
+/* ===== แถบย่อ (Pill) ===== */
+#pill{
+  position:fixed;left:50%;top:10px;transform:translateX(-50%) translateY(-8px);
+  width:330px;height:40px;border-radius:20px;cursor:pointer;z-index:300;
+  background:linear-gradient(90deg, rgb(38,88,69), rgb(14,34,28));
+  border:1px solid rgba(var(--stroke),.9);
+  display:none;align-items:center;padding:0 14px;gap:10px;
+  box-shadow:0 12px 30px rgba(0,0,0,.5);
+  opacity:0;transition:opacity .3s, transform .3s;
+}
+#pill.show{display:flex;opacity:1;transform:translateX(-50%) translateY(0);}
+#pill .pdot{width:8px;height:8px;border-radius:50%;background:rgb(var(--off));}
+#pill .pn{font-size:13px;font-weight:700;}
+#pill .ps{font-size:11px;color:rgba(var(--sub),1);}
+#pill .pm{margin-left:auto;font-size:11px;font-weight:700;color:rgb(var(--accent2));}
+
+/* ===== ปุ่มรันใหม่ (ตอนปิดสคริปต์) ===== */
+#rerun{
+  position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:400;display:none;
+  padding:14px 26px;border-radius:12px;cursor:pointer;font-family:inherit;
+  background:rgb(var(--accent));color:#fff;font-size:15px;font-weight:700;border:none;
+  box-shadow:0 16px 40px rgba(0,0,0,.5);
+}
+#rerun.show{display:block;}
+</style>
+</head>
+<body>
+
+<!-- แถบย่อ -->
+<div id="pill" title="คลิกเพื่อเปิด LrapX">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.6" stroke-linecap="round"><path d="M14.5 4 20 9.5 9 20.5 4 20l-.5-5L14.5 4Z"/><path d="m12 6.5 5.5 5.5M4.5 15 9 19.5"/></svg>
+  <span class="pn tsh">LrapX</span>
+  <span class="pdot"></span>
+  <span class="ps">ปิดอยู่</span>
+  <span class="pm">0 / ชม.</span>
+</div>
+
+<!-- ปุ่มรันใหม่ -->
+<button id="rerun">▶ รัน LrapX ใหม่</button>
+
+<div id="window">
+  <!-- ===== TopBar ===== -->
+  <div id="topbar">
+    <canvas id="snow-canvas"></canvas>
+    <div class="topbar-left">
+      <div class="logo-box">
+        <svg width="40" height="40" viewBox="0 0 48 48" fill="none">
+          <circle cx="24" cy="24" r="21" stroke="#f2c05e" stroke-width="2" opacity=".8"/>
+          <path d="M24 8v32M10.3 16l27.4 16M10.3 32l27.4-16" stroke="#fff" stroke-width="1.7" stroke-linecap="round" opacity=".85"/>
+          <path d="M24 14l2.6 6.2 6.7.6-5.1 4.4 1.5 6.6-5.7-3.5-5.7 3.5 1.5-6.6-5.1-4.4 6.7-.6L24 14Z" fill="#c62a36" stroke="#f2c05e" stroke-width="1.2"/>
+        </svg>
+      </div>
+      <div class="hub-title tsh">LrapX</div>
+      <div class="hub-sub tsh-sub">Farm-premium</div>
+      <div class="ver-badge">v0.1</div>
+    </div>
+    <div class="crumb"><span class="tsh" id="crumb-text">LrapX&nbsp;&nbsp;›&nbsp;&nbsp;Farming</span></div>
+    <div class="lights">
+      <button class="light g" id="dot-green" title="ขยาย/ย่อขนาด"></button>
+      <button class="light y" id="dot-yellow" title="ย่อเป็นแถบ"></button>
+      <button class="light r" id="dot-red" title="ปิดสคริปต์"></button>
+    </div>
+    <div id="topline"></div>
+  </div>
+
+  <!-- ===== Body ===== -->
+  <div id="body">
+    <!-- Sidebar -->
+    <div id="sidebar">
+      <input id="search" type="text" placeholder="Search menu..." autocomplete="off">
+      <div id="menu">
+        <div class="sec-head">GENERAL</div>
+        <button class="nav-btn" data-page="Statistics">
+          <span class="ico"><svg viewBox="0 0 18 18"><path d="M3 2.5v13h13"/><path d="M5 11l3-3.5 3 2.5 4.5-6"/></svg></span>
+          <span class="nm tsh">Statistics</span>
+        </button>
+        <button class="nav-btn" data-page="Teleport">
+          <span class="ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="7" r="4"/><path d="M5.8 10 9 16l3.2-6"/></svg></span>
+          <span class="nm tsh">Teleport</span>
+        </button>
+        <div class="sec-head">FARM</div>
+        <button class="nav-btn active" data-page="Farming">
+          <span class="ico"><svg viewBox="0 0 18 18"><path d="M6 11 15 2M3.5 8.5 8.5 13.5M4.5 13.5 2.5 15.5"/></svg></span>
+          <span class="nm tsh">Farming</span>
+        </button>
+        <button class="nav-btn" data-page="Fruits">
+          <span class="ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="10.5" r="5"/><path d="M9 5.5V2.5"/><path d="M10.7 3.2a2 2 0 0 1 2.6.6" transform="rotate(-25 12 3.5)"/></svg></span>
+          <span class="nm tsh">Fruits</span>
+        </button>
+        <button class="nav-btn" data-page="Auto Stats">
+          <span class="ico"><svg viewBox="0 0 18 18"><path d="M3 8.5 9 3l6 5.5M3 15 9 9.5l6 5.5"/></svg></span>
+          <span class="nm tsh">Auto Stats</span>
+        </button>
+        <div class="sec-head">OTHER</div>
+        <button class="nav-btn" data-page="Codes">
+          <span class="ico"><svg viewBox="0 0 18 18"><rect x="3" y="7" width="12" height="8" rx="1"/><path d="M9 7v8M2 5.5h14v2H2zM6 3.5a1.6 1.6 0 0 1 3 0M12 3.5a1.6 1.6 0 0 0-3 0"/></svg></span>
+          <span class="nm tsh">Codes</span>
+        </button>
+        <button class="nav-btn" data-page="Settings">
+          <span class="ico"><svg viewBox="0 0 18 18"><circle cx="9" cy="9" r="2.2"/><circle cx="9" cy="9" r="5"/><path d="M9 2.5v1.6M9 13.9v1.6M2.5 9h1.6M13.9 9h1.6M4.4 4.4l1.1 1.1M12.5 12.5l1.1 1.1M13.6 4.4l-1.1 1.1M5.5 12.5l-1.1 1.1"/></svg></span>
+          <span class="nm tsh">Settings</span>
+        </button>
+      </div>
+      <div class="profile">
+        <div class="avatar">
+          <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#96c0aa" stroke-width="1.6"><circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c1.2-3.5 4-5 7-5s5.8 1.5 7 5"/></svg>
+        </div>
+        <div class="dn tsh">Player</div>
+        <div class="un tsh-sub">@player</div>
+        <div class="lv">Lv. 1</div>
+      </div>
+    </div>
+
+    <!-- Content -->
+    <div id="content">
+
+      <!-- ================= Statistics ================= -->
+      <div class="page" data-page="Statistics">
+        <div class="heading">
+          <h1 class="tsh">Statistics</h1>
+          <div class="sub tsh-sub">ภาพรวมการฟาร์มแบบเรียลไทม์</div>
+          <div class="live-pill"><span class="live-dot"></span>LIVE</div>
+        </div>
+        <div class="stat-grid">
+          <div class="card stat-card"><div class="k">LEVEL</div><div class="v tsh">247</div></div>
+          <div class="card stat-card"><div class="k">STATUS</div><div class="v small tsh" id="stat-status">ปิดอยู่</div></div>
+          <div class="card stat-card"><div class="k">SESSION</div><div class="v tsh">1:23:45</div></div>
+          <div class="card stat-card"><div class="k">QUEST</div><div class="v small tsh">-</div></div>
+          <div class="card stat-card"><div class="k">PROGRESS</div><div class="v tsh">-</div></div>
+          <div class="card stat-card"><div class="k">BOSS</div><div class="v small tsh">-</div></div>
+          <div class="card stat-card"><div class="k">BELI</div><div class="v tsh">1,204,500</div></div>
+          <div class="card stat-card"><div class="k">BELI / ชม.</div><div class="v tsh">84,200</div></div>
+          <div class="card stat-card"><div class="k">EARNED (SESSION)</div><div class="v tsh">156,300</div></div>
+        </div>
+        <div class="card" style="padding:14px 0 12px;">
+          <div style="display:flex;align-items:center;padding:0 14px;">
+            <div class="card-title">CHRISTMAS CANDY</div>
+            <div class="tsh" style="margin-left:auto;font-size:24px;font-weight:700;">12</div>
+          </div>
+          <div style="height:8px;"></div>
+          <div class="candy-row" style="border-top:none;">
+            <span class="nm tsh">2x EXP 15 นาที</span>
+            <span class="cost tsh-sub">50</span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="stt">พร้อมแลก</span>
+            <button class="btn-candy">แลก ›</button>
+          </div>
+          <div class="candy-row">
+            <span class="nm tsh">Stats Refund</span>
+            <span class="cost tsh-sub">75</span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="stt">พร้อมแลก</span>
+            <button class="btn-candy">แลก ›</button>
+          </div>
+          <div class="candy-row">
+            <span class="nm tsh">Race Reroll</span>
+            <span class="cost tsh-sub">100</span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="stt">Candy ไม่พอ</span>
+            <button class="btn-candy">แลก ›</button>
+          </div>
+          <div class="candy-row">
+            <span class="nm tsh">Winter Gacha 1 ครั้ง</span>
+            <span class="cost tsh-sub">100</span>
+            <span class="ic"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="1.3"><circle cx="8" cy="8" r="3.4"/><path d="M4.4 8 1.6 5.8v4.4zM11.6 8l2.8-2.2v4.4z"/></svg></span>
+            <span class="stt">Candy ไม่พอ</span>
+            <button class="btn-candy">แลก ›</button>
+          </div>
+          <div style="display:flex;align-items:center;padding:12px 14px 2px;border-top:1px solid rgba(var(--stroke),.45);margin-top:6px;">
+            <span class="tsh" style="font-size:12px;" id="candy-msg">-</span>
+            <button class="btn-ghost" style="margin-left:auto;">เช็ครายการร้าน</button>
+          </div>
+          <div class="tsh-sub" style="font-size:10px;padding:8px 14px 0;">แลกผ่าน TestingEvent · ราคา/ลำดับสินค้าแก้ได้ที่ CandyShop</div>
+        </div>
+      </div>
+
+      <!-- ================= Farming ================= -->
+      <div class="page show" data-page="Farming">
+        <div class="heading">
+          <h1 class="tsh">Farming</h1>
+          <div class="sub tsh-sub">ตั้งค่าและควบคุมออโต้ฟาร์ม</div>
+        </div>
+        <div class="card" style="padding:12px 0 14px;">
+          <div style="display:flex;align-items:center;padding:0 14px 8px;">
+            <div class="card-title">LIVE STATUS</div>
+            <span class="live-dot" id="farm-dot" style="margin-left:auto;background:rgb(var(--off));animation:none;"></span>
+          </div>
+          <div class="st-row"><span class="k">Status</span><span class="v tsh" id="row-status">ปิดอยู่</span></div>
+          <div class="st-row"><span class="k">Quest</span><span class="v tsh">-</span></div>
+          <div class="st-row"><span class="k">Progress</span><span class="v tsh">-</span></div>
+          <div class="st-row"><span class="k">Level</span><span class="v tsh">247</span></div>
+          <div class="st-row"><span class="k">Boss</span><span class="v tsh">-</span></div>
+        </div>
+
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Auto Farm</div><div class="d tsh-sub">ฟาร์มตามเควสอัตโนมัติ (เริ่มปิดทุกครั้งที่รันสคริปต์)</div></div>
+          <button class="switch" id="sw-autofarm"></button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Boss Priority</div><div class="d tsh-sub">ถ้าบอสเกาะนี้เกิด ให้รับเควสบอสก่อน แล้วกลับมาฟาร์มมอน</div></div>
+          <button class="switch on" id="sw-boss"></button>
+        </div>
+
+        <div class="card dd" id="dd-quest">
+          <div class="dd-head">
+            <div class="txt"><div class="t tsh">Quest Selector</div><div class="d tsh-sub">เลือกเควส/มอนที่จะฟาร์ม</div></div>
+            <div class="dd-pill tsh" id="quest-pill">Auto (ตามเลเวล)</div>
+            <div class="dd-chev">▾</div>
+          </div>
+          <input class="dd-search" id="quest-search" placeholder="ค้นหา..." autocomplete="off">
+          <div class="dd-list" id="quest-list"></div>
+        </div>
+
+        <div class="card" style="padding:9px 0 0;">
+          <div class="row" style="min-height:auto;padding-bottom:6px;">
+            <div class="txt"><div class="t tsh">Weapon</div><div class="d tsh-sub">อาวุธที่ใช้ตี (ตรงกับ ToolTip ของไอเท็ม)</div></div>
+          </div>
+          <div class="seg-wrap">
+            <div class="seg" data-seg="weapon" data-options="Melee|Sword|Gun|Blox Fruit"></div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:8px 0 10px;">
+          <div style="padding:0 14px;"><div class="card-title">MASTERY STATUS</div>
+          <div class="tsh" style="font-size:13px;margin-top:8px;" id="mastery-msg">ปิดอยู่</div></div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Mastery Farm</div><div class="d tsh-sub">ตีด้วย Weapon ปกติจนเลือดมอนต่ำ แล้วสลับไปอาวุธมาสเตอรี่ (ต้องเปิด Auto Farm ด้วย)</div></div>
+          <button class="switch" id="sw-mastery"></button>
+        </div>
+        <div class="card" style="padding:9px 0 0;">
+          <div class="row" style="min-height:auto;padding-bottom:6px;">
+            <div class="txt"><div class="t tsh">Mastery Weapon</div><div class="d tsh-sub">Blox Fruit = ใช้สกิล · Sword = ดาบตีปกติ · Melee = หมัดตีปกติ</div></div>
+          </div>
+          <div class="seg-wrap">
+            <div class="seg" data-seg="mweapon" data-options="Blox Fruit|Sword|Melee"></div>
+          </div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Switch at HP</div><div class="d tsh-sub">สลับไปอาวุธมาสเตอรี่เมื่อเลือดมอนเหลือไม่เกิน · 10-80%</div></div>
+          <div class="stepper" data-step="hp" data-min="10" data-max="80" data-stepv="5" data-val="35" data-fmt="%">
+            <button data-d="-1">−</button><div class="val tsh">35%</div><button data-d="1">+</button>
+          </div>
+        </div>
+        <div class="card" style="padding:9px 0 0;">
+          <div style="display:flex;align-items:center;padding:0 14px;">
+            <div class="txt"><div class="t tsh">Fruit Skills</div><div class="d tsh-sub">สกิลผลปีศาจที่จะกด (สกิลที่ล็อก/ไม่มีจะถูกข้ามเอง)</div></div>
+            <div class="counter" id="skill-count">4 เลือก</div>
+          </div>
+          <div class="chips" id="skill-chips">
+            <button class="chip on"><span class="dot"></span><span class="lb tsh">Z</span></button>
+            <button class="chip on"><span class="dot"></span><span class="lb tsh">X</span></button>
+            <button class="chip on"><span class="dot"></span><span class="lb tsh">C</span></button>
+            <button class="chip on"><span class="dot"></span><span class="lb tsh">V</span></button>
+            <button class="chip"><span class="dot"></span><span class="lb tsh">F</span></button>
+          </div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Skill Delay</div><div class="d tsh-sub">เว้นระหว่างการกดสกิลแต่ละปุ่ม · 0.1-1 วินาที</div></div>
+          <div class="stepper" data-step="delay" data-min="0.1" data-max="1" data-stepv="0.1" data-val="0.3" data-fmt="s">
+            <button data-d="-1">−</button><div class="val tsh">0.3s</div><button data-d="1">+</button>
+          </div>
+        </div>
+        <div class="card" style="padding:8px 0 10px;">
+          <div style="padding:0 14px 4px;"><div class="card-title">FRUIT SCAN</div></div>
+          <div style="padding:0 14px;display:flex;flex-direction:column;gap:2px;font-size:12px;">
+            <div class="tsh" style="font-size:13px;">Light-Light · Mastery 320 · M1 ✓</div>
+            <div class="tsh-sub">สกิล: Z ✓ (M1) · X ✓ (M1) · C ✓ (10) · V ✓ (100) · F ✗ (ล็อก)</div>
+            <div class="tsh-sub">ดาเมจวัดได้: Z 4,820 · X 6,140 · C 8,930 · V 15,200</div>
+            <div class="tsh-sub">พ้อย: 0 ค้าง · พร้อมใช้ทุกสกิล</div>
+            <div class="tsh-sub">สแกนล่าสุด: 2 วินาทีที่แล้ว</div>
+            <div class="tsh-sub">-</div><div class="tsh-sub">-</div><div class="tsh-sub">-</div>
+            <div class="tsh-sub">-</div><div class="tsh-sub">-</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= Codes ================= -->
+      <div class="page" data-page="Codes">
+        <div class="heading">
+          <h1 class="tsh">Codes</h1>
+          <div class="sub tsh-sub">ใส่โค้ดรางวัลอัตโนมัติ (เฉพาะเกมที่เล่นอยู่)</div>
+        </div>
+        <div class="card" style="padding:8px 0 10px;">
+          <div style="padding:0 14px;"><div class="card-title">STATUS</div>
+          <div class="tsh-sub" style="font-size:12px;margin-top:8px;">GAME: Blox Fruits</div>
+          <div class="tsh" style="font-size:13px;margin-top:4px;">พร้อมสแกน</div></div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Auto Redeem</div><div class="d tsh-sub">ส่งโค้ดที่ยังไม่เคยส่งให้อัตโนมัติทุกครั้งที่รันสคริปต์</div></div>
+          <button class="switch on"></button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Scan Game</div><div class="d tsh-sub">สแกนหาโค้ดในโมดูลของเกมนี้ แล้วส่งให้อัตโนมัติ</div></div>
+          <button class="btn-red">Scan</button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Redeem All</div><div class="d tsh-sub">ส่งทุกโค้ดในลิสต์ใหม่อีกรอบ</div></div>
+          <button class="btn-red">Redeem</button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Add Code</div><div class="d tsh-sub">พิมพ์โค้ดเอง กด Add แล้วส่งทันที</div></div>
+          <input class="input-box" placeholder="ใส่โค้ดที่นี่...">
+          <button class="btn-red" style="margin-left:12px;">Add</button>
+        </div>
+      </div>
+
+      <!-- ================= Fruits ================= -->
+      <div class="page" data-page="Fruits">
+        <div class="heading">
+          <h1 class="tsh">Fruits</h1>
+          <div class="sub tsh-sub">ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล</div>
+        </div>
+        <div class="card" style="padding:8px 0 10px;">
+          <div style="padding:0 14px;"><div class="card-title">STATUS</div>
+          <div class="tsh" style="font-size:13px;margin-top:8px;">ไม่พบผลในแมพ</div>
+          <div class="tsh-sub" style="font-size:12px;margin-top:4px;">พร้อมสุ่ม</div></div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Fruit ESP</div><div class="d tsh-sub">แสดงชื่อ ระยะ และไฮไลต์ผลที่เกิดในแมพ</div></div>
+          <button class="switch on"></button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Auto Collect</div><div class="d tsh-sub">ผลเกิดแล้ววาร์ปไปเก็บอัตโนมัติ (หยุดฟาร์มชั่วคราว)</div></div>
+          <button class="switch"></button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Collect Now</div><div class="d tsh-sub">วาร์ปไปเก็บผลที่ใกล้สุดทันที</div></div>
+          <button class="btn-red">Go</button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Auto Roll</div><div class="d tsh-sub">สุ่มผลปีศาจซ้ำตามเวลา (อาจเสียเงินในเกม)</div></div>
+          <button class="switch"></button>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Roll Interval</div><div class="d tsh-sub">เว้นกี่วินาทีต่อการสุ่ม · 5-300</div></div>
+          <div class="stepper" data-step="roll" data-min="5" data-max="300" data-stepv="5" data-val="30" data-fmt="s">
+            <button data-d="-1">−</button><div class="val tsh">30s</div><button data-d="1">+</button>
+          </div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Roll Now</div><div class="d tsh-sub">สุ่มผลปีศาจ 1 ครั้ง</div></div>
+          <button class="btn-red">Roll</button>
+        </div>
+      </div>
+
+      <!-- ================= Teleport ================= -->
+      <div class="page" data-page="Teleport">
+        <div class="heading">
+          <h1 class="tsh">Teleport</h1>
+          <div class="sub tsh-sub">วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น</div>
+        </div>
+        <div class="card" style="padding:8px 0 10px;">
+          <div style="padding:0 14px;"><div class="card-title">STATUS</div>
+          <div class="tsh" style="font-size:13px;margin-top:8px;" id="tp-msg">พร้อมวาร์ป</div>
+          <div class="tsh-sub" style="font-size:12px;margin-top:4px;">ต้องปิด Auto Farm ก่อนจึงวาร์ปได้</div></div>
+        </div>
+        <div class="card" style="padding:12px 0 0;">
+          <div style="padding:0 14px 4px;"><div class="card-title">ISLANDS&nbsp;&nbsp;·&nbsp;&nbsp;แตะชื่อเกาะเพื่อวาร์ป</div></div>
+          <div class="island-grid" id="island-grid"></div>
+        </div>
+        <div class="card dd" id="dd-npc">
+          <div class="dd-head">
+            <div class="txt"><div class="t tsh">Event NPC</div><div class="d tsh-sub">เลือก NPC อีเว้น/ภารกิจสุ่ม แล้วกด Go</div></div>
+            <div class="dd-pill tsh" id="npc-pill">เลือก NPC...</div>
+            <button class="btn-red" style="height:28px;min-width:56px;margin-left:10px;" id="npc-go">Go</button>
+            <div class="dd-chev">▾</div>
+          </div>
+          <input class="dd-search" id="npc-search" placeholder="ค้นหา..." autocomplete="off">
+          <div class="dd-list" id="npc-list"></div>
+        </div>
+      </div>
+
+      <!-- ================= Auto Stats ================= -->
+      <div class="page" data-page="Auto Stats">
+        <div class="heading">
+          <h1 class="tsh">Auto Stats</h1>
+          <div class="sub tsh-sub">เลือกได้หลายสถานะพร้อมกัน บันทึกอัตโนมัติ</div>
+        </div>
+        <div class="card" style="padding:9px 0 0;">
+          <div style="display:flex;align-items:center;padding:0 14px;">
+            <div class="txt"><div class="t tsh">Stats</div><div class="d tsh-sub">แต้มจะถูกอัพให้ทุกสถานะที่เลือก</div></div>
+            <div class="counter" id="stats-count">0 เลือก</div>
+          </div>
+          <div class="chips" id="stats-chips">
+            <button class="chip"><span class="dot"></span><span class="lb tsh">Melee</span></button>
+            <button class="chip"><span class="dot"></span><span class="lb tsh">Defense</span></button>
+            <button class="chip"><span class="dot"></span><span class="lb tsh">Sword</span></button>
+            <button class="chip"><span class="dot"></span><span class="lb tsh">Gun</span></button>
+            <button class="chip"><span class="dot"></span><span class="lb tsh">Blox Fruit</span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= Settings ================= -->
+      <div class="page" data-page="Settings">
+        <div class="heading">
+          <h1 class="tsh">Settings</h1>
+          <div class="sub tsh-sub">ปรับค่าการลอยและความเร็วการโจมตี</div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Hover Height</div><div class="d tsh-sub">ความสูงเหนือหัวมอน (studs) · 3-20</div></div>
+          <div class="stepper" data-step="hover" data-min="3" data-max="20" data-stepv="1" data-val="10" data-fmt=" studs">
+            <button data-d="-1">−</button><div class="val tsh">10 studs</div><button data-d="1">+</button>
+          </div>
+        </div>
+        <div class="card row">
+          <div class="txt"><div class="t tsh">Attack Delay</div><div class="d tsh-sub">ระยะห่างระหว่างการโจมตี · 0.05-0.5 วินาที</div></div>
+          <div class="stepper" data-step="atk" data-min="0.05" data-max="0.5" data-stepv="0.05" data-val="0.1" data-fmt="s">
+            <button data-d="-1">−</button><div class="val tsh">0.10s</div><button data-d="1">+</button>
+          </div>
+        </div>
+        <div class="card note">RightCtrl = ซ่อน/แสดง&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;ปุ่มเขียว = ขยาย&nbsp;&nbsp;ปุ่มเหลือง = ย่อเป็นแถบ&nbsp;&nbsp;ปุ่มแดง = ปิดสคริปต์</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ===== Modal ยืนยันปิด ===== -->
+  <div id="confirm">
+    <div class="cbox">
+      <div class="ic">!</div>
+      <div class="t tsh">ปิดสคริปต์ LrapX?</div>
+      <div class="d">ฟาร์มทั้งหมดจะหยุด และ UI จะถูกลบออก<br>ต้องรันสคริปต์ใหม่ถ้าจะกลับมาใช้</div>
+      <div class="bts">
+        <button class="cancel" id="c-cancel">ยกเลิก</button>
+        <button class="ok" id="c-ok">ปิดสคริปต์</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ================= หิมะในแถบหัว (วาดเกล็ด 6 แฉกแบบสคริปต์) ================= */
+(function(){
+  const cv = document.getElementById('snow-canvas');
+  const ctx = cv.getContext('2d');
+  const bar = document.getElementById('topbar');
+  let W, H, flakes = [];
+  function resize(){
+    W = cv.width = bar.clientWidth; H = cv.height = bar.clientHeight;
+  }
+  function mkFlake(front){
+    return {
+      x: Math.random()*W, y: Math.random()*H,
+      z: front ? .85+Math.random()*.15 : .05+Math.random()*.75,
+      size: front ? 22+Math.random()*8 : 7+Math.random()*13,
+      vy: front ? 30+Math.random()*20 : 8+Math.random()*18,
+      spin: (Math.random()-.5)*40, rot: Math.random()*360,
+      p1: Math.random()*7, p2: Math.random()*7,
+      a1: 4+Math.random()*7, a2: 3+Math.random()*5,
+      front: front, branch: Math.random() < .85,
+    };
+  }
+  function init(){
+    resize();
+    flakes = [];
+    for(let i=0;i<20;i++) flakes.push(mkFlake(false));
+    for(let i=0;i<4;i++) flakes.push(mkFlake(true));
+  }
+  function bar6(f){
+    // เกล็ด 6 แฉก: 3 เส้นไขว้ + กิ่งแตก
+    const d = f.size, th = Math.max(1, d/12);
+    ctx.lineWidth = th; ctx.lineCap = 'round';
+    ctx.strokeStyle = `rgba(240,248,255,${f.front ? .18 : (0.62 - f.z*0.42 + 0.2)})`;
+    for(const rot of [0,60,120]){
+      const a = rot*Math.PI/180;
+      ctx.beginPath();
+      ctx.moveTo(-Math.cos(a)*d/2, -Math.sin(a)*d/2);
+      ctx.lineTo(Math.cos(a)*d/2, Math.sin(a)*d/2);
+      ctx.stroke();
+    }
+    if(f.branch && d > 9){
+      const rb = d*.34, bl = d*.17, ang = 52*Math.PI/180;
+      for(let k=0;k<6;k++){
+        const a = k*60*Math.PI/180;
+        const bx = Math.cos(a)*rb, by = Math.sin(a)*rb;
+        for(const s of [-1,1]){
+          const ba = a + s*ang;
+          ctx.beginPath();
+          ctx.moveTo(bx, by);
+          ctx.lineTo(bx+Math.cos(ba)*bl, by+Math.sin(ba)*bl);
+          ctx.stroke();
+        }
+      }
+    }
+    if(d >= 9){ ctx.beginPath(); ctx.arc(0,0,th*1.1,0,7); ctx.fillStyle = ctx.strokeStyle; ctx.fill(); }
+  }
+  let t0 = performance.now();
+  function frame(now){
+    const dt = Math.min(.05, (now-t0)/1000); t0 = now;
+    const t = now/1000;
+    ctx.clearRect(0,0,W,H);
+    const gust = 1 + .6*Math.sin(t*.45+2);
+    const wind = (Math.sin(t*.09)*70 + Math.sin(t*.31)*8) * gust;
+    for(const f of flakes){
+      f.y += f.vy*(1+.18*Math.sin(t*1.1+f.p2))*dt;
+      f.x += wind*(.25+.9*f.z)*dt;
+      if(f.y > H+f.size){ f.y = -f.size; f.x = Math.random()*W; }
+      if(f.x > W+f.size) f.x = -f.size; else if(f.x < -f.size) f.x = W+f.size;
+      const sx = (Math.sin(t*(1/f.p1*0.3+.4)+f.p1)*f.a1 + Math.sin(t*.7+f.p2)*f.a2)*.35;
+      f.rot = (f.rot + f.spin*dt) % 360;
+      ctx.save();
+      ctx.translate(f.x+sx, f.y);
+      ctx.rotate(f.rot*Math.PI/180);
+      if(f.front) ctx.filter = 'blur(1.4px)';
+      bar6(f);
+      ctx.restore();
+    }
+    requestAnimationFrame(frame);
+  }
+  window.addEventListener('resize', ()=>{ resize(); });
+  init();
+  requestAnimationFrame(frame);
+})();
+
+/* ================= แท็บ / เมนู ================= */
+const pages = document.querySelectorAll('.page');
+const navBtns = document.querySelectorAll('.nav-btn');
+const crumb = document.getElementById('crumb-text');
+function selectPage(name, btn){
+  pages.forEach(p => p.classList.toggle('show', p.dataset.page === name));
+  navBtns.forEach(b => b.classList.toggle('active', b === btn));
+  crumb.style.opacity = 0;
+  setTimeout(()=>{ crumb.innerHTML = 'LrapX&nbsp;&nbsp;›&nbsp;&nbsp;' + name; crumb.style.opacity = 1; }, 110);
+}
+navBtns.forEach(b => b.addEventListener('click', ()=> selectPage(b.dataset.page, b)));
+
+/* ค้นหาใน sidebar */
+document.getElementById('search').addEventListener('input', e=>{
+  const q = e.target.value.toLowerCase();
+  navBtns.forEach(b=>{
+    b.style.display = (q === '' || b.dataset.page.toLowerCase().includes(q)) ? '' : 'none';
+  });
+  document.querySelectorAll('.sec-head').forEach(h=> h.style.display = q === '' ? '' : 'none');
+});
+
+/* ================= Toggle ================= */
+document.querySelectorAll('.switch').forEach(sw=>{
+  sw.addEventListener('click', ()=>{
+    sw.classList.toggle('on');
+    if(sw.id === 'sw-autofarm'){
+      const on = sw.classList.contains('on');
+      document.getElementById('row-status').textContent = on ? 'กำลังฟาร์ม...' : 'ปิดอยู่';
+      document.getElementById('stat-status').textContent = on ? 'กำลังฟาร์ม...' : 'ปิดอยู่';
+      const d = document.getElementById('farm-dot');
+      d.style.background = on ? 'rgb(var(--good))' : 'rgb(var(--off))';
+    }
+    if(sw.id === 'sw-mastery'){
+      document.getElementById('mastery-msg').textContent = sw.classList.contains('on') ? 'รอผลปีศาจ...' : 'ปิดอยู่';
+    }
+  });
+});
+
+/* ================= Stepper ================= */
+document.querySelectorAll('.stepper').forEach(st=>{
+  const min = parseFloat(st.dataset.min), max = parseFloat(st.dataset.max),
+        stepv = parseFloat(st.dataset.stepv), fmt = st.dataset.fmt || '';
+  let val = parseFloat(st.dataset.val);
+  const valEl = st.querySelector('.val');
+  const render = ()=>{
+    let txt;
+    if(fmt === 's') txt = val.toFixed(stepv < .1 ? 2 : 1) + 's';
+    else if(fmt === '%') txt = val + '%';
+    else txt = val + fmt;
+    valEl.textContent = txt;
+  };
+  st.querySelectorAll('button').forEach(b=>{
+    b.addEventListener('click', ()=>{
+      val = Math.round((val + parseFloat(b.dataset.d)*stepv)*100)/100;
+      val = Math.min(max, Math.max(min, val));
+      render();
+    });
+  });
+  render();
+});
+
+/* ================= Segmented ================= */
+document.querySelectorAll('.seg').forEach(seg=>{
+  const opts = seg.dataset.options.split('|');
+  let cur = seg.dataset.seg === 'weapon' ? 'Melee' : 'Blox Fruit';
+  const pill = document.createElement('div'); pill.className = 'pill'; seg.appendChild(pill);
+  const btns = opts.map(o=>{
+    const b = document.createElement('button'); b.textContent = o;
+    b.addEventListener('click', ()=>{ cur = o; refresh(); });
+    seg.appendChild(b); return b;
+  });
+  function refresh(){
+    const i = opts.indexOf(cur);
+    pill.style.left = `calc(${i*(100/opts.length)}% + 3px)`;
+    pill.style.width = `calc(${100/opts.length}% - 6px)`;
+    btns.forEach((b,j)=> b.classList.toggle('on', j === i));
+  }
+  refresh();
+});
+
+/* ================= ChipGroup ================= */
+function bindChips(listId, counterId){
+  const list = document.getElementById(listId);
+  const counter = document.getElementById(counterId);
+  const chips = list.querySelectorAll('.chip');
+  function count(){
+    const n = list.querySelectorAll('.chip.on').length;
+    if(counter) counter.textContent = n + ' เลือก';
+  }
+  chips.forEach(c=>{
+    c.addEventListener('click', ()=>{ c.classList.toggle('on'); count(); });
+  });
+  count();
+}
+bindChips('skill-chips','skill-count');
+bindChips('stats-chips','stats-count');
+
+/* ================= Quest dropdown ================= */
+const QUESTS = [
+  ['Auto (ตามเลเวล)','AUTO'],
+  ['Bandit','Lv 1-9'],['Monkey','Lv 10-14'],['Gorilla','Lv 15-29'],
+  ['Pirate','Lv 30-39'],['Brute','Lv 40-59'],['Desert Bandit','Lv 60-74'],
+  ['Desert Officer','Lv 75-89'],['Snow Bandit','Lv 90-99'],['Snowman','Lv 100-119'],
+  ['Chief Petty Officer','Lv 120-149'],['Sky Bandit','Lv 150-174'],['Dark Master','Lv 175-189'],
+  ['Prisoner','Lv 190-249'],['Toga Warrior','Lv 250-299'],['Military Soldier','Lv 300-374'],
+  ['Fishman Warrior','Lv 375-449'],["God's Guard",'Lv 450-624'],['Galley Pirate','Lv 625-700'],
+];
+function buildDropdown(ddId, listId, pillId, searchId, items, onPick, startSel){
+  const dd = document.getElementById(ddId);
+  const list = document.getElementById(listId);
+  const pill = document.getElementById(pillId);
+  const search = document.getElementById(searchId);
+  let selected = startSel || null;
+  function render(q){
+    list.innerHTML = '';
+    items.forEach(([txt, badge])=>{
+      if(q && !(txt.toLowerCase().includes(q) || badge.toLowerCase().includes(q))) return;
+      const it = document.createElement('button');
+      it.className = 'dd-item' + (txt === selected ? ' sel' : '');
+      it.innerHTML = `<span class="bar"></span><span class="badge tsh">${badge}</span><span class="txt tsh">${txt}</span>`;
+      it.addEventListener('click', ()=>{
+        selected = txt; pill.textContent = txt;
+        if(onPick) onPick(txt);
+        close();
+      });
+      list.appendChild(it);
+    });
+  }
+  function open(){ dd.classList.add('open'); dd.style.height = dd.scrollHeight + 'px'; render(search.value.toLowerCase()); }
+  function close(){ dd.classList.remove('open'); dd.style.height = '56px'; search.value = ''; }
+  dd.querySelector('.dd-head').addEventListener('click', e=>{
+    if(e.target.closest('.btn-red')) return;
+    dd.classList.contains('open') ? close() : open();
+  });
+  search.addEventListener('input', ()=>{ render(search.value.toLowerCase()); dd.style.height = dd.scrollHeight + 'px'; });
+  render('');
+}
+buildDropdown('dd-quest','quest-list','quest-pill','quest-search', QUESTS, null, 'Auto (ตามเลเวล)');
+
+/* ================= Islands ================= */
+const ISLANDS = [
+  ['Pirate Starter','Lv 1-9'],['Marine Starter','Lv 1-9'],['Middle Town','Town'],
+  ['Jungle','Lv 10-29'],['Pirate Village','Lv 30-59'],['Desert','Lv 60-89'],
+  ['Frozen Village','Lv 90-119'],['Marine Fortress','Lv 120-149'],['Skylands','Lv 150-189'],
+  ['Prison','Lv 190-249'],['Colosseum','Lv 250-299'],['Magma Village','Lv 300-374'],
+  ['Underwater City','Lv 375-449'],['Upper Skylands','Lv 450-624'],['Fountain City','Lv 625-700'],
+];
+const grid = document.getElementById('island-grid');
+ISLANDS.forEach(([n,l])=>{
+  const b = document.createElement('button');
+  b.className = 'island';
+  b.innerHTML = `<span class="n tsh">${n}</span><span class="l tsh-sub">${l}</span>`;
+  b.addEventListener('click', ()=>{
+    const tp = document.getElementById('tp-msg');
+    if(document.getElementById('sw-autofarm').classList.contains('on')){
+      tp.textContent = 'ปิด Auto Farm ก่อนวาร์ป ไม่งั้นจะถูกดึงกลับ';
+    }else{
+      tp.textContent = 'วาร์ปไป: ' + n;
+    }
+  });
+  grid.appendChild(b);
+});
+
+/* ================= Event NPC dropdown ================= */
+const NPCS = [
+  ['Magic Elf · ตัวแลก Candy (อีเว้นคริสต์มาส)','EVENT'],
+  ['Santa · NPC อีเว้นคริสต์มาส','EVENT'],
+  ['Elf · NPC อีเว้นคริสต์มาส','EVENT'],
+  ['Snowman · NPC อีเว้นหิมะ','EVENT'],
+  ['Reindeer · NPC อีเว้นคริสต์มาส','EVENT'],
+  ['Candy · NPC ที่เกี่ยวกับ Candy','EVENT'],
+  ['Gift · NPC แจกของขวัญ/ภารกิจอีเว้น','EVENT'],
+  ['Mission · NPC ภารกิจสุ่ม','EVENT'],
+];
+buildDropdown('dd-npc','npc-list','npc-pill','npc-search', NPCS, null, 'เลือก NPC...');
+document.getElementById('npc-go').addEventListener('click', e=>{
+  e.stopPropagation();
+  const tp = document.getElementById('tp-msg');
+  const sel = document.getElementById('npc-pill').textContent;
+  tp.textContent = sel.startsWith('เลือก') ? 'เลือกรายการก่อนกด Go' : 'วาร์ปไป: ' + sel;
+});
+
+/* ================= ไฟจราจร ================= */
+const win = document.getElementById('window');
+document.getElementById('dot-green').addEventListener('click', ()=> win.classList.toggle('large'));
+document.getElementById('dot-yellow').addEventListener('click', ()=>{
+  win.classList.add('hidden');
+  document.getElementById('pill').classList.add('show');
+});
+document.getElementById('pill').addEventListener('click', ()=>{
+  document.getElementById('pill').classList.remove('show');
+  win.classList.remove('hidden');
+});
+
+/* Modal ยืนยัน */
+const confirmBox = document.getElementById('confirm');
+document.getElementById('dot-red').addEventListener('click', ()=> confirmBox.classList.add('show'));
+document.getElementById('c-cancel').addEventListener('click', ()=> confirmBox.classList.remove('show'));
+confirmBox.addEventListener('click', e=>{ if(e.target === confirmBox) confirmBox.classList.remove('show'); });
+document.getElementById('c-ok').addEventListener('click', ()=>{
+  confirmBox.classList.remove('show');
+  win.classList.add('hidden');
+  document.getElementById('pill').classList.remove('show');
+  document.getElementById('rerun').classList.add('show');
+});
+document.getElementById('rerun').addEventListener('click', ()=>{
+  document.getElementById('rerun').classList.remove('show');
+  win.classList.remove('hidden');
+});
+
+/* RightCtrl = ซ่อน/แสดง (ตามสคริปต์) */
+document.addEventListener('keydown', e=>{
+  if(e.code === 'ControlRight' && !confirmBox.classList.contains('show')){
+    win.classList.toggle('hidden');
+    document.getElementById('pill').classList.toggle('show', win.classList.contains('hidden'));
+  }
+  if(e.key === 'Escape') confirmBox.classList.remove('show');
+});
+</script>
+</body>
+</html>
