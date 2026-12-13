@@ -119,12 +119,12 @@ button{cursor:pointer;}
   display:flex;align-items:center;justify-content:center;
 }
 .logo-box::before{ /* วงแหวนเรืองแสงรอบโลโก้ */
-  content:"";position:absolute;inset:-3px;border-radius:50%;
+  content:"";position:absolute;inset:-3px;border-radius:12px;
   background:conic-gradient(from 0deg, rgba(245,198,100,.55), rgba(232,38,55,.5), rgba(255,120,110,.45), rgba(245,198,100,.55));
   filter:blur(7px);opacity:.75;animation:spin 10s linear infinite;
 }
 @keyframes spin{to{transform:rotate(360deg)}}
-.logo-box .logo-img{position:relative;z-index:2;width:44px;height:44px;object-fit:contain;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));}
+.logo-box .logo-img{position:relative;z-index:2;width:44px;height:44px;object-fit:contain;border-radius:9px;filter:drop-shadow(0 2px 8px rgba(0,0,0,.45));}
 .hub-title{font-size:21px;font-weight:700;letter-spacing:.5px;margin-left:10px;line-height:24px;}
 .hub-sub{font-size:12px;color:rgba(var(--sub),1);margin-left:9px;align-self:flex-end;margin-bottom:12px;}
 .ver-badge{
@@ -568,6 +568,50 @@ button{cursor:pointer;}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;}
 }
+
+/* ============================================================
+   ระบบตัวอักษร (typography scale) — ลำดับชั้นชัด ไม่รกตา
+   Display 24 / Title 14.5 / Value 13 / Body 12.5 / Note 11.5 / Caption 10
+   ============================================================ */
+.tsh{
+  background:linear-gradient(180deg,#fff 55%, #dccdc8);
+  -webkit-background-clip:text; background-clip:text; color:transparent;
+}
+.tsh-sub{opacity:.72;}
+.heading h1{font-size:24px;font-weight:700;line-height:1.15;letter-spacing:.2px;}
+.heading .sub{font-size:12px;font-weight:400;line-height:1.5;margin-top:3px;}
+.card-title{font-size:10px;font-weight:700;letter-spacing:1.5px;line-height:1;color:rgba(var(--sub),.8);}
+.row .txt .t{font-size:14.5px;font-weight:700;line-height:1.3;letter-spacing:.1px;}
+.row .txt .d{font-size:11.5px;font-weight:400;line-height:1.5;margin-top:3px;color:rgba(var(--sub),.8);}
+.st-row .k{font-size:12px;font-weight:500;}
+.st-row .v{font-size:13px;font-weight:600;letter-spacing:.1px;}
+.stat-card .k{font-size:9.5px;font-weight:700;letter-spacing:1.4px;color:rgba(var(--sub),.8);}
+.stat-card .v{font-size:21px;font-weight:700;line-height:1.3;}
+.stat-card .v.small{font-size:13.5px;font-weight:600;}
+.candy-row .nm{font-size:13px;font-weight:600;}
+.candy-row .cost{font-size:11.5px;}
+.candy-row .stt{font-size:11px;}
+.island .n{font-size:12.5px;font-weight:600;}
+.island .l{font-size:9.5px;font-weight:500;letter-spacing:.3px;}
+.dd-item .txt{font-size:12.5px;}
+.dd-item .badge{font-size:9.5px;letter-spacing:.3px;}
+.btn-red{font-size:12.5px;letter-spacing:.2px;}
+.btn-ghost{font-size:10.5px;}
+.seg button{font-size:12.5px;}
+.chip .lb{font-size:12.5px;}
+.stepper .val{font-size:12.5px;font-weight:600;}
+.counter{font-size:11px;font-weight:700;letter-spacing:.3px;}
+.live-pill{font-size:10px;letter-spacing:1.2px;}
+.sec-head{font-size:9.5px;letter-spacing:1.6px;}
+.note{font-size:11.5px;line-height:1.6;}
+.line-val{font-size:13px;font-weight:600;line-height:1.45;}
+.line-note{font-size:11.5px;font-weight:400;line-height:1.5;color:rgba(var(--sub),.85);margin-top:5px;}
+.line-msg{font-size:11.5px;font-weight:500;line-height:1.5;}
+.line-hint{font-size:10px;line-height:1.5;color:rgba(var(--sub),.72);}
+.scan{display:flex;flex-direction:column;gap:3px;}
+.scan-main{font-size:12.5px;font-weight:600;line-height:1.5;}
+.scan .tsh-sub{font-size:11.5px;line-height:1.55;}
+.candy-count{font-size:22px;font-weight:700;}
 </style>
 </head>
 <body>
@@ -678,7 +722,7 @@ button{cursor:pointer;}
         <div class="card" style="padding:14px 0 12px;">
           <div style="display:flex;align-items:center;padding:0 14px;">
             <div class="card-title">CHRISTMAS CANDY</div>
-            <div class="tsh" style="margin-left:auto;font-size:24px;font-weight:700;">12</div>
+            <div class="tsh candy-count" style="margin-left:auto;">12</div>
           </div>
           <div style="height:8px;"></div>
           <div class="candy-row" style="border-top:none;">
@@ -710,10 +754,10 @@ button{cursor:pointer;}
             <button class="btn-candy">แลก ›</button>
           </div>
           <div style="display:flex;align-items:center;padding:12px 14px 2px;border-top:1px solid rgba(var(--stroke),.35);margin-top:6px;">
-            <span class="tsh" style="font-size:12px;" id="candy-msg">-</span>
+            <span class="line-msg" id="candy-msg">-</span>
             <button class="btn-ghost" style="margin-left:auto;" data-toast="เช็ครายการร้านแล้ว (demo)">เช็ครายการร้าน</button>
           </div>
-          <div class="tsh-sub" style="font-size:10px;padding:8px 14px 0;">แลกผ่าน TestingEvent · ราคา/ลำดับสินค้าแก้ได้ที่ CandyShop</div>
+          <div class="line-hint" style="padding:8px 14px 0;">แลกผ่าน TestingEvent · ราคา/ลำดับสินค้าแก้ได้ที่ CandyShop</div>
         </div>
       </div>
 
@@ -765,7 +809,7 @@ button{cursor:pointer;}
 
         <div class="card" style="padding:8px 0 10px;">
           <div style="padding:0 14px;"><div class="card-title">MASTERY STATUS</div>
-          <div class="tsh" style="font-size:13px;margin-top:8px;" id="mastery-msg">ปิดอยู่</div></div>
+          <div class="line-val" id="mastery-msg">ปิดอยู่</div></div>
         </div>
         <div class="card row">
           <div class="txt"><div class="t tsh">Mastery Farm</div><div class="d tsh-sub">ตีด้วย Weapon ปกติจนเลือดมอนต่ำ แล้วสลับไปอาวุธมาสเตอรี่ (ต้องเปิด Auto Farm ด้วย)</div></div>
@@ -806,8 +850,8 @@ button{cursor:pointer;}
         </div>
         <div class="card" style="padding:8px 0 10px;">
           <div style="padding:0 14px 4px;"><div class="card-title">FRUIT SCAN</div></div>
-          <div style="padding:0 14px;display:flex;flex-direction:column;gap:2px;font-size:12px;">
-            <div class="tsh" style="font-size:13px;">Light-Light · Mastery 320 · M1 ✓</div>
+          <div class="scan" style="padding:0 14px;">
+            <div class="scan-main">Light-Light · Mastery 320 · M1 ✓</div>
             <div class="tsh-sub">สกิล: Z ✓ (M1) · X ✓ (M1) · C ✓ (10) · V ✓ (100) · F ✗ (ล็อก)</div>
             <div class="tsh-sub">ดาเมจวัดได้: Z 4,820 · X 6,140 · C 8,930 · V 15,200</div>
             <div class="tsh-sub">พ้อย: 0 ค้าง · พร้อมใช้ทุกสกิล</div>
@@ -826,8 +870,8 @@ button{cursor:pointer;}
         </div>
         <div class="card" style="padding:8px 0 10px;">
           <div style="padding:0 14px;"><div class="card-title">STATUS</div>
-          <div class="tsh-sub" style="font-size:12px;margin-top:8px;">GAME: Blox Fruits</div>
-          <div class="tsh" style="font-size:13px;margin-top:4px;">พร้อมสแกน</div></div>
+          <div class="line-note">GAME: Blox Fruits</div>
+          <div class="line-val">พร้อมสแกน</div></div>
         </div>
         <div class="card row">
           <div class="txt"><div class="t tsh">Auto Redeem</div><div class="d tsh-sub">ส่งโค้ดที่ยังไม่เคยส่งให้อัตโนมัติทุกครั้งที่รันสคริปต์</div></div>
@@ -856,8 +900,8 @@ button{cursor:pointer;}
         </div>
         <div class="card" style="padding:8px 0 10px;">
           <div style="padding:0 14px;"><div class="card-title">STATUS</div>
-          <div class="tsh" style="font-size:13px;margin-top:8px;">ไม่พบผลในแมพ</div>
-          <div class="tsh-sub" style="font-size:12px;margin-top:4px;">พร้อมสุ่ม</div></div>
+          <div class="line-val">ไม่พบผลในแมพ</div>
+          <div class="line-note">พร้อมสุ่ม</div></div>
         </div>
         <div class="card row">
           <div class="txt"><div class="t tsh">Fruit ESP</div><div class="d tsh-sub">แสดงชื่อ ระยะ และไฮไลต์ผลที่เกิดในแมพ</div></div>
@@ -895,8 +939,8 @@ button{cursor:pointer;}
         </div>
         <div class="card" style="padding:8px 0 10px;">
           <div style="padding:0 14px;"><div class="card-title">STATUS</div>
-          <div class="tsh" style="font-size:13px;margin-top:8px;" id="tp-msg">พร้อมวาร์ป</div>
-          <div class="tsh-sub" style="font-size:12px;margin-top:4px;">ต้องปิด Auto Farm ก่อนจึงวาร์ปได้</div></div>
+          <div class="line-val" id="tp-msg">พร้อมวาร์ป</div>
+          <div class="line-note">ต้องปิด Auto Farm ก่อนจึงวาร์ปได้</div></div>
         </div>
         <div class="card" style="padding:12px 0 0;">
           <div style="padding:0 14px 4px;"><div class="card-title">ISLANDS&nbsp;&nbsp;·&nbsp;&nbsp;แตะชื่อเกาะเพื่อวาร์ป</div></div>
