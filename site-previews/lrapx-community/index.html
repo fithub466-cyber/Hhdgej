@@ -1027,7 +1027,13 @@
   /* ข้อความ error ที่ Discord/OAuth ส่งกลับมา เช่น ?error=oauth_state */
   var oauthError = /[?&]error=([^&#]+)/.exec(location.search);
   if(oauthError && gateErr){
-    gateErr.textContent = 'เข้าสู่ระบบ Discord ไม่สำเร็จ (รหัส: ' + decodeURIComponent(oauthError[1]) + ') — กรุณาลองใหม่อีกครั้ง';
+    var errCode = decodeURIComponent(oauthError[1]);
+    var errText = errCode === 'oauth_state'
+      ? 'เซสชันการเข้าสู่ระบบหมดอายุหรือถูกยกเลิก — กรุณากด "เข้าสู่ระบบด้วย Discord" อีกครั้ง'
+      : (errCode === 'access_denied' ? 'คุณยกเลิกการอนุญาตในหน้า Discord — กดปุ่มเพื่อลองใหม่อีกครั้ง'
+        : (errCode === 'server_config' ? 'เซิร์ฟเวอร์ยังตั้งค่า Discord OAuth ไม่ครบ — แจ้งผู้ดูแลระบบ'
+          : 'เข้าสู่ระบบ Discord ไม่สำเร็จ (รหัส: ' + errCode + ') — กรุณาลองใหม่อีกครั้ง'));
+    gateErr.textContent = errText;
     gateErr.classList.add('on');
   }
 
@@ -1122,6 +1128,14 @@
     syncCard();
   }
 
+  /* ออกจากระบบ: ล้างเซสชันฝั่งเซิร์ฟเวอร์ (cookie) ด้วยถ้าเปิดบนโดเมนจริง */
+  function logoutDiscord(){
+    if(isLive && window.fetch){
+      fetch('/api/logout', { method: 'POST', credentials: 'include' }).catch(function(){});
+    }
+    disconnectDiscord();
+  }
+
   function go(n, instant){
     current = Math.max(1, Math.min(3, n));
     if(current === 2 && discordConnected) current = 3;   // ผ่าน gate แล้ว
@@ -1191,7 +1205,7 @@
 
   $('#startBtn').addEventListener('click', function(){ go(2); });
   $('#backTo1').addEventListener('click', function(){ go(1); });
-  $('#backTo2').addEventListener('click', function(){ disconnectDiscord(); go(2); });
+  $('#backTo2').addEventListener('click', function(){ logoutDiscord(); go(2); });
 
   $$('[data-goto]').forEach(function(el){
     el.addEventListener('click', function(){ go(Number(el.getAttribute('data-goto'))); });
@@ -1244,7 +1258,7 @@
       .then(function(d){
         if(d && d.user){
           connectDiscord(d.user, false);
-          if(current === 1) go(3, true);
+          if(current === 1 || current === 2) go(3, true);
         }
       })
       .catch(function(){ /* เปิดออฟไลน์/คนละโดเมน — ใช้โหมดตัวอย่างได้ตามปกติ */ });
@@ -1426,7 +1440,7 @@
   /* เริ่มใหม่ */
   $('#againBtn').addEventListener('click', function(){
     submitted = false; submitting = false;
-    disconnectDiscord();
+    logoutDiscord();
     applyForm.reset();
     $$('input', applyForm).forEach(function(i){ i.disabled = false; });
     $$('.fld.bad', applyForm).forEach(function(f){ f.classList.remove('bad'); });

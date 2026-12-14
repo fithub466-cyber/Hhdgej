@@ -1,6 +1,20 @@
-// probe: verify serverless functions work on this static project
-module.exports = (req, res) => {
-  res.setHeader('Content-Type', 'application/json; charset=utf-8');
-  res.setHeader('Cache-Control', 'no-store');
-  res.status(200).json({ ok: true, pong: true, host: req.headers.host || null, hasSecret: !!process.env.DISCORD_CLIENT_SECRET });
+'use strict';
+/* GET /api/ping — health probe (booleans only, no secret values) */
+const lib = require('./_lib');
+
+module.exports = function(req, res){
+  lib.json(res, 200, {
+    ok: true,
+    service: 'lrapx-community',
+    time: new Date().toISOString(),
+    configured: {
+      clientId: !!lib.clientId(),
+      clientSecret: !!lib.clientSecret(),
+      redirectUri: !!lib.redirectUri(),
+      sessionSecret: !!lib.sessionSecret(),
+      botToken: !!lib.env('DISCORD_BOT_TOKEN'),
+      guildId: !!lib.env('DISCORD_GUILD_ID'),
+      memberRoleId: !!lib.env('DISCORD_MEMBER_ROLE_ID')
+    }
+  });
 };
