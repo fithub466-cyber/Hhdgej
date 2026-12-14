@@ -89,7 +89,7 @@ module.exports = async function(req, res){
 
     const member = await mr.json().catch(function(){ return null; });
     if(member && Array.isArray(member.roles) && member.roles.indexOf(role) >= 0){
-      return lib.json(res, 400, { error: 'บัญชีนี้สมัครสมาชิกไว้แล้ว — ได้รับยศ LrapX Member เรียบร้อยแล้ว' });
+      return lib.json(res, 200, { ok: true, alreadyMember: true, cardId: 'LRX-' + String(s.u.id).slice(-8) });
     }
 
     const pr = await fetch('https://discord.com/api/v10/guilds/' + encodeURIComponent(guild) + '/members/' + uid + '/roles/' + encodeURIComponent(role), { method: 'PUT', headers: H });
