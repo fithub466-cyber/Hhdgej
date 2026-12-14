@@ -159,4 +159,5 @@ os.makedirs(os.path.join(OUT, 'assets'))
 io.open(os.path.join(OUT, 'index.html'), 'w', encoding='utf-8').write(s)
 for f in FONTS + ['logo-lrapx.png']:
     shutil.copy2(os.path.join(ASSETS, f), os.path.join(OUT, 'assets', f))
+shutil.copy2(os.path.join(os.path.dirname(SRC), 'lrapx-card-emblem.png'), OUT)
 print('written deploy-render:', sum(os.path.getsize(os.path.join(dp, f)) for dp, _, fs in os.walk(OUT) for f in fs), 'bytes')
