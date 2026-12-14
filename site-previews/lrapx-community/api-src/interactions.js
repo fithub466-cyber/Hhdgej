@@ -227,7 +227,7 @@ function hasManageChannels(member){
 }
 async function createChannel(guildId, body){
   const now = Date.now();
-  const wait = Math.max(0, 1200 - (now - createChannel.lastCreateAt));
+  const wait = Math.max(0, 500 - (now - createChannel.lastCreateAt));
   if(wait) await new Promise(function(resolve){ setTimeout(resolve, wait); });
   createChannel.lastCreateAt = Date.now();
   return discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', {
