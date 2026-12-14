@@ -1007,7 +1007,7 @@
   /* บนโดเมนจริงของเว็บ: ลิงก์ OAuth ใช้ relative path + เปิดในแท็บเดียวกัน, ซ่อนปุ่มโหมดตัวอย่าง */
   if(authBtn){
     authBtn.setAttribute('href', apiBase + '/api/auth/discord');
-    if(!isLive) authBtn.setAttribute('target', '_blank');
+    authBtn.removeAttribute('target');
   }
   if(demoAuth) demoAuth.style.display = 'none';
   if(gateErr) gateErr.textContent = '';
