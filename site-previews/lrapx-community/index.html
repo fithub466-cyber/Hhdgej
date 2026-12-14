@@ -390,8 +390,14 @@
   .mc-front .mc-field b{color:#19191d}
   .mc-front .mc-chip.locked{color:#a51322;border-color:rgba(190,18,36,.24);background:rgba(225,27,46,.055)}
   .mc-front .mc-flip-hint{color:rgba(35,35,39,.58)}
-  .mc-back{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 0%,rgba(232,44,75,.25),transparent 42%),
-      linear-gradient(145deg,#0d0b12 0%,#1c0b15 55%,#09080d 100%)}
+  .mc-back{transform:rotateY(180deg);color:#17171a;background-color:#f0f0f1;
+    background-image:linear-gradient(115deg,rgba(250,250,251,.96),rgba(238,238,240,.92)),repeating-linear-gradient(135deg,rgba(20,20,24,.025) 0 1px,transparent 1px 8px);
+    border-color:rgba(220,28,47,.34);box-shadow:0 28px 68px rgba(0,0,0,.42),0 10px 32px rgba(190,18,36,.13),inset 0 1px 0 rgba(255,255,255,.9)}
+  .mc-back::before{content:"";position:absolute;inset:0 0 0 auto;width:42%;pointer-events:none;opacity:.82;
+    background:linear-gradient(135deg,transparent 0 33%,rgba(190,18,36,.08) 33.2% 34%,transparent 34.2% 47%,rgba(24,24,28,.075) 47.2% 48%,transparent 48.2%),
+      linear-gradient(135deg,transparent 0 62%,rgba(190,18,36,.12) 62.2% 63%,transparent 63.2%)}
+  .mc-back .mc-grid{opacity:.1;background-image:linear-gradient(118deg,transparent 0 46%,rgba(190,18,36,.12) 46.2%,transparent 46.6%),
+      linear-gradient(rgba(25,25,29,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(25,25,29,.025) 1px,transparent 1px)}
   .mc-front::after{content:"";position:absolute;z-index:8;inset:-45% auto -45% -55%;width:34%;pointer-events:none;
     transform:translate3d(-150%,0,0) skewX(-20deg);will-change:transform,opacity;
     background:linear-gradient(90deg,transparent,rgba(255,255,255,.035) 28%,rgba(255,224,230,.24) 50%,rgba(255,255,255,.055) 71%,transparent);
@@ -455,17 +461,18 @@
   .mc-flip-hint svg{width:12px;height:12px;flex:none}
   .mc-back-content{position:relative;z-index:1;height:100%;display:flex;flex-direction:column;justify-content:space-between}
   .mc-back-mark{display:flex;align-items:center;gap:14px;margin-top:14px}
-  .mc-back-seal{width:112px;height:112px;flex:none;border-radius:50%;display:grid;place-items:center;
-    border:1px solid rgba(255,112,135,.46);background:radial-gradient(circle,rgba(255,64,92,.15),rgba(255,64,92,.02) 68%);
-    box-shadow:0 0 0 8px rgba(255,74,100,.035),0 0 42px rgba(255,48,77,.12);font-family:'Oxanium','Chakra Petch',sans-serif;
-    font-size:27px;font-weight:800;letter-spacing:.1em;color:#ffe7eb;text-shadow:0 0 22px rgba(255,69,97,.35)}
-  .mc-back-copy b{display:block;font-family:'Chakra Petch',sans-serif;font-size:clamp(21px,3vw,30px);line-height:1.1;color:#fff0f3}
-  .mc-back-copy small{display:block;margin-top:7px;color:#e28d9c;font-size:10px;line-height:1.6;letter-spacing:.05em}
-  .mc-back-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:13px 0;border-top:1px solid rgba(255,105,128,.2);border-bottom:1px solid rgba(255,105,128,.2)}
-  .mc-back-meta span{font-family:'Oxanium','Chakra Petch',sans-serif;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#9f6975}
-  .mc-back-meta b{display:block;margin-top:4px;font-size:11px;letter-spacing:.05em;color:#ffe6e9}
-  .mc-back-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#b27783;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
-  .mc-back-stripe{height:24px;width:112px;border-radius:5px;opacity:.75;background:repeating-linear-gradient(90deg,#f3cbd1 0 2px,transparent 2px 5px,#db8b98 5px 6px,transparent 6px 10px)}
+  .mc-back-seal{width:112px;height:112px;flex:none;border-radius:28px;display:grid;place-items:center;position:relative;
+    border:1px solid rgba(190,18,36,.28);background:linear-gradient(145deg,#29292e 0%,#111115 100%);
+    box-shadow:0 8px 20px rgba(18,18,22,.2),inset 0 1px 0 rgba(255,255,255,.18);font-family:'Oxanium','Chakra Petch',sans-serif;
+    font-size:27px;font-weight:800;letter-spacing:.1em;color:#fff;text-shadow:0 2px 14px rgba(237,28,46,.45)}
+  .mc-back-seal::after{content:"";position:absolute;left:17px;right:17px;bottom:17px;height:3px;border-radius:3px;background:#e11b2e;box-shadow:0 0 14px rgba(225,27,46,.55)}
+  .mc-back-copy b{display:block;font-family:'Chakra Petch',sans-serif;font-size:clamp(21px,3vw,30px);line-height:1.1;color:#17171a}
+  .mc-back-copy small{display:block;margin-top:7px;color:#55565c;font-size:10px;line-height:1.6;letter-spacing:.05em}
+  .mc-back-meta{display:grid;grid-template-columns:1fr 1fr;gap:8px 16px;padding:13px 0;border-top:1px solid rgba(26,26,30,.16);border-bottom:1px solid rgba(26,26,30,.16)}
+  .mc-back-meta span{font-family:'Oxanium','Chakra Petch',sans-serif;font-size:8px;letter-spacing:.16em;text-transform:uppercase;color:#77777d}
+  .mc-back-meta b{display:block;margin-top:4px;font-size:11px;letter-spacing:.05em;color:#1a1a1e}
+  .mc-back-foot{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#55565c;font-size:9px;letter-spacing:.1em;text-transform:uppercase}
+  .mc-back-stripe{height:24px;width:112px;border-radius:5px;opacity:.8;background:repeating-linear-gradient(90deg,#202025 0 2px,transparent 2px 5px,#e11b2e 5px 6px,transparent 6px 10px)}
   @media (prefers-reduced-motion:reduce){.mc-flip-inner{transition:none}.mc-front::after{animation:none;display:none}}
 
   /* ---- แผงฟอร์ม ---- */
@@ -889,7 +896,6 @@
         </div>
         <div class="mc-face mc-back" aria-hidden="true">
           <div class="mc-grid" aria-hidden="true"></div>
-          <div class="mc-wm" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none"><circle cx="100" cy="100" r="58" stroke="currentColor" stroke-width="2"/><ellipse cx="100" cy="100" rx="96" ry="26" transform="rotate(-24 100 100)" stroke="currentColor" stroke-width="2"/><ellipse cx="100" cy="100" rx="82" ry="45" transform="rotate(32 100 100)" stroke="currentColor" stroke-width="1.3"/></svg></div>
           <div class="mc-back-content">
             <div class="mc-top">
               <div class="who"><img src="../assets/logo-lrapx.png" alt=""><div class="mc-headt"><b>LRAPX COMMUNITY</b><small>IDENTITY • ACCESS • COMMUNITY</small></div></div>
