@@ -12,25 +12,20 @@ if(!appId || !guildId || !botToken){
 
 const command = {
   name: 'create-room',
-  description: 'สร้างห้องเสียงหรือห้องข้อความ',
+  description: 'สร้างชุดห้อง Discord จากแม่แบบสำเร็จรูป',
+  default_member_permissions: '16',
   options: [
     {
       type: 3,
-      name: 'type',
-      description: 'ประเภทห้อง (ค่าเริ่มต้น: ห้องเสียง)',
-      required: false,
+      name: 'template',
+      description: 'เลือกชุดห้องที่ต้องการสร้าง',
+      required: true,
       choices: [
-        { name: 'ห้องเสียง', value: 'voice' },
-        { name: 'ห้องข้อความ', value: 'text' }
+        { name: 'ร้านขายสคริปต์เกม', value: 'script_shop' },
+        { name: 'ร้านขายของในเกม', value: 'game_store' },
+        { name: 'คอมมูนิตี้เกม', value: 'gaming_community' },
+        { name: 'ร้านบริการดิจิทัล', value: 'digital_service' }
       ]
-    },
-    {
-      type: 3,
-      name: 'name',
-      description: 'ชื่อห้อง (ไม่ใส่เพื่อใช้ชื่อเริ่มต้น)',
-      required: false,
-      min_length: 2,
-      max_length: 90
     }
   ]
 };

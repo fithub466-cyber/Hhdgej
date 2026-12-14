@@ -6,9 +6,126 @@ const DISCORD_API = 'https://discord.com/api/v10';
 const DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE = 5;
 const PONG = 1;
 const EPHEMERAL = 64;
-const VOICE_CHANNEL = 2;
-const TEXT_CHANNEL = 0;
 const PUBLIC_KEY_DER_PREFIX = Buffer.from('302a300506032b6570032100', 'hex');
+const MANAGE_CHANNELS = 1n << 4n;
+const ADMINISTRATOR = 1n << 3n;
+
+const TEMPLATES = {
+  script_shop: {
+    label: 'ร้านขายสคริปต์เกม',
+    categories: [
+      { name: '✨・SCRIPT SHOP', channels: [
+        { name: '📢・announcements', topic: 'ข่าวสารและอัปเดตจากร้าน' },
+        { name: '📜・rules', topic: 'กฎและข้อตกลงการใช้งาน' },
+        { name: '🛍️・script-catalog', topic: 'รายการสคริปต์และรายละเอียดสินค้า' },
+        { name: '💳・how-to-order', topic: 'ขั้นตอนการสั่งซื้อและชำระเงิน' }
+      ] },
+      { name: '🧾・ORDERS & CLIENTS', channels: [
+        { name: '📦・order-status', topic: 'ติดตามสถานะคำสั่งซื้อ' },
+        { name: '✅・payment-proof', topic: 'ส่งหลักฐานการชำระเงิน' },
+        { name: '⭐・reviews', topic: 'รีวิวและผลงานจากลูกค้า' },
+        { name: '💬・customer-chat', topic: 'พูดคุยสำหรับลูกค้า' }
+      ] },
+      { name: '🛟・SCRIPT SUPPORT', channels: [
+        { name: '🎫・open-ticket', topic: 'ติดต่อทีมงานเพื่อขอความช่วยเหลือ' },
+        { name: '📚・faq', topic: 'คำถามที่พบบ่อยและวิธีแก้ปัญหา' },
+        { name: '🧰・updates', topic: 'บันทึกการอัปเดตสคริปต์' }
+      ] },
+      { name: '🌐・SCRIPT COMMUNITY', channels: [
+        { name: '💬・general-chat', topic: 'พูดคุยทั่วไปในชุมชน' },
+        { name: '🤖・bot-commands', topic: 'ทดลองใช้คำสั่งบอท' },
+        { name: '🎮・showcase', topic: 'แชร์ผลงานและการใช้งาน' }
+      ] },
+      { name: '🔊・SCRIPT VOICE', channels: [
+        { name: '🎙️・lounge', type: 2 },
+        { name: '🎧・support-room', type: 2 }
+      ] }
+    ]
+  },
+  game_store: {
+    label: 'ร้านขายของในเกม',
+    categories: [
+      { name: '✨・GAME STORE', channels: [
+        { name: '📢・announcements', topic: 'ข่าวสารและโปรโมชัน' },
+        { name: '📜・rules', topic: 'กฎของร้านและชุมชน' },
+        { name: '🛒・product-catalog', topic: 'รายการสินค้าในเกม' },
+        { name: '💳・how-to-buy', topic: 'วิธีสั่งซื้อและชำระเงิน' }
+      ] },
+      { name: '🪙・MARKET', channels: [
+        { name: '✨・featured-items', topic: 'สินค้าแนะนำประจำร้าน' },
+        { name: '🏷️・special-offers', topic: 'ข้อเสนอและโปรโมชันพิเศษ' },
+        { name: '📦・stock-updates', topic: 'อัปเดตสินค้าพร้อมขาย' }
+      ] },
+      { name: '🧾・ORDERS DESK', channels: [
+        { name: '📝・place-order', topic: 'แจ้งรายการที่ต้องการสั่งซื้อ' },
+        { name: '✅・payment-proof', topic: 'ส่งหลักฐานการชำระเงิน' },
+        { name: '⭐・customer-reviews', topic: 'รีวิวจากลูกค้า' }
+      ] },
+      { name: '🛟・STORE SUPPORT', channels: [
+        { name: '🎫・open-ticket', topic: 'ติดต่อทีมงานเรื่องคำสั่งซื้อ' },
+        { name: '📚・faq', topic: 'คำตอบสำหรับคำถามที่พบบ่อย' },
+        { name: '💬・customer-chat', topic: 'พูดคุยกับลูกค้าและทีมงาน' }
+      ] },
+      { name: '🔊・STORE VOICE', channels: [ { name: '🎙️・market-lounge', type: 2 } ] }
+    ]
+  },
+  gaming_community: {
+    label: 'คอมมูนิตี้เกม',
+    categories: [
+      { name: '✨・GAMING HUB', channels: [
+        { name: '👋・introductions', topic: 'แนะนำตัวให้เพื่อน ๆ รู้จัก' },
+        { name: '📜・rules', topic: 'กฎของคอมมูนิตี้' },
+        { name: '📢・announcements', topic: 'ประกาศและข่าวสาร' }
+      ] },
+      { name: '🎮・GAMES', channels: [
+        { name: '💬・general-chat', topic: 'พูดคุยเรื่องเกมทั่วไป' },
+        { name: '🧩・looking-for-group', topic: 'หาเพื่อนเล่นเกมด้วยกัน' },
+        { name: '🏆・highlights', topic: 'แชร์โมเมนต์และผลงาน' },
+        { name: '🗓️・events', topic: 'กิจกรรมและนัดเล่นเกม' }
+      ] },
+      { name: '🌿・OFF-TOPIC', channels: [
+        { name: '☕・lounge', topic: 'พูดคุยสบาย ๆ' },
+        { name: '🎨・creative', topic: 'แชร์งานสร้างสรรค์' },
+        { name: '🤖・bot-commands', topic: 'คำสั่งบอท' }
+      ] },
+      { name: '🛟・HELP DESK', channels: [
+        { name: '🎫・get-help', topic: 'ขอความช่วยเหลือจากทีมงาน' },
+        { name: '💡・suggestions', topic: 'เสนอไอเดียให้ชุมชน' }
+      ] },
+      { name: '🔊・VOICE LOUNGE', channels: [
+        { name: '🎙️・squad-one', type: 2 },
+        { name: '🎙️・squad-two', type: 2 },
+        { name: '🎧・chill-room', type: 2 }
+      ] }
+    ]
+  },
+  digital_service: {
+    label: 'ร้านบริการดิจิทัล',
+    categories: [
+      { name: '✨・SERVICE DESK', channels: [
+        { name: '📢・announcements', topic: 'ข่าวสารบริการและประกาศ' },
+        { name: '📜・terms-and-rules', topic: 'ข้อตกลงและเงื่อนไขบริการ' },
+        { name: '🧭・service-menu', topic: 'รายการบริการและรายละเอียด' },
+        { name: '💳・how-to-order', topic: 'ขั้นตอนการสั่งซื้อ' }
+      ] },
+      { name: '🧩・PROJECTS', channels: [
+        { name: '📝・request-service', topic: 'แจ้งความต้องการหรือรายละเอียดงาน' },
+        { name: '📊・project-status', topic: 'ติดตามความคืบหน้าของงาน' },
+        { name: '🗂️・portfolio', topic: 'ตัวอย่างผลงานและบริการ' }
+      ] },
+      { name: '🛟・CLIENT SUPPORT', channels: [
+        { name: '🎫・open-ticket', topic: 'ติดต่อทีมงานเป็นการส่วนตัว' },
+        { name: '📚・faq', topic: 'คำถามที่พบบ่อย' },
+        { name: '⭐・testimonials', topic: 'ความคิดเห็นจากลูกค้า' }
+      ] },
+      { name: '🌐・SERVICE COMMUNITY', channels: [
+        { name: '💬・general-chat', topic: 'พูดคุยในชุมชน' },
+        { name: '🤖・bot-commands', topic: 'คำสั่งบอท' }
+      ] },
+      { name: '🔊・SERVICE VOICE', channels: [ { name: '🎙️・meeting-room', type: 2 } ] }
+    ]
+  }
+};
 
 function env(name){ return String(process.env[name] || '').trim(); }
 function sendJson(res, status, body){
@@ -43,12 +160,20 @@ function verifyRequest(req, rawBody){
     return crypto.verify(null, Buffer.concat([Buffer.from(timestamp), rawBody]), key, Buffer.from(signatureHex, 'hex'));
   }catch(e){ return false; }
 }
-function channelName(input, username, type){
-  let name = String(input || '').trim().toLowerCase();
-  if(!name) name = (type === VOICE_CHANNEL ? 'voice-' : 'chat-') + String(username || 'member').toLowerCase();
-  name = name.replace(/\s+/g, '-').replace(/[^\p{L}\p{N}_-]/gu, '').replace(/-+/g, '-').replace(/^-|-$/g, '');
-  if(name.length < 2) name = type === VOICE_CHANNEL ? 'voice-room' : 'chat-room';
-  return name.slice(0, 90);
+async function discordRequest(path, init){
+  const requestInit = Object.assign({}, init || {});
+  requestInit.headers = Object.assign({
+    'Authorization': 'Bot ' + env('DISCORD_BOT_TOKEN'),
+    'Content-Type': 'application/json'
+  }, requestInit.headers || {});
+  for(let attempt = 0; attempt < 5; attempt++){
+    const response = await fetch(DISCORD_API + path, requestInit);
+    const data = await response.json().catch(function(){ return {}; });
+    if(response.status !== 429) return { ok: response.ok, status: response.status, data: data };
+    const retryAfter = Number(data.retry_after || response.headers.get('retry-after') || 1);
+    await new Promise(function(resolve){ setTimeout(resolve, Math.max(250, Math.min(retryAfter * 1000, 10000))); });
+  }
+  return { ok: false, status: 429, data: {} };
 }
 async function followup(applicationId, token, content){
   const response = await fetch(DISCORD_API + '/webhooks/' + encodeURIComponent(applicationId) + '/' + encodeURIComponent(token), {
@@ -57,6 +182,49 @@ async function followup(applicationId, token, content){
     body: JSON.stringify({ content: content, flags: EPHEMERAL })
   });
   if(!response.ok) console.error('Discord interaction followup failed:', response.status);
+}
+function hasManageChannels(member){
+  try{
+    const permissions = BigInt(String(member && member.permissions || '0'));
+    return (permissions & MANAGE_CHANNELS) !== 0n || (permissions & ADMINISTRATOR) !== 0n;
+  }catch(e){ return false; }
+}
+async function createTemplate(guildId, template){
+  const current = await discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', { method: 'GET' });
+  if(!current.ok || !Array.isArray(current.data)) throw new Error('could_not_list_channels');
+  const existing = current.data;
+  let createdCount = 0, skippedCount = 0;
+  const categoryIdByName = new Map();
+
+  for(const category of template.categories){
+    let categoryChannel = existing.find(function(channel){ return channel.type === 4 && channel.name === category.name; });
+    if(!categoryChannel){
+      const result = await discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', {
+        method: 'POST', body: JSON.stringify({ name: category.name, type: 4 })
+      });
+      if(!result.ok || !result.data.id) throw new Error('category_create_failed_' + result.status);
+      categoryChannel = result.data;
+      existing.push(categoryChannel);
+      createdCount++;
+    } else skippedCount++;
+    categoryIdByName.set(category.name, categoryChannel.id);
+
+    for(const channel of category.channels){
+      const type = channel.type === 2 ? 2 : 0;
+      const parentId = categoryIdByName.get(category.name);
+      const found = existing.find(function(item){ return item.type === type && item.name === channel.name && item.parent_id === parentId; });
+      if(found){ skippedCount++; continue; }
+      const body = { name: channel.name, type: type, parent_id: parentId };
+      if(type === 0 && channel.topic) body.topic = channel.topic;
+      const result = await discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', {
+        method: 'POST', body: JSON.stringify(body)
+      });
+      if(!result.ok || !result.data.id) throw new Error('channel_create_failed_' + result.status);
+      existing.push(result.data);
+      createdCount++;
+    }
+  }
+  return { created: createdCount, skipped: skippedCount };
 }
 
 module.exports = async function(req, res){
@@ -69,7 +237,6 @@ module.exports = async function(req, res){
   let interaction;
   try{ interaction = JSON.parse(rawBody.toString('utf8')); }
   catch(e){ return sendJson(res, 400, { error: 'invalid_json' }); }
-
   if(interaction.type === 1) return sendJson(res, 200, { type: PONG });
   if(interaction.type !== 2 || !interaction.data || interaction.data.name !== 'create-room'){
     return sendJson(res, 400, { error: 'unsupported_interaction' });
@@ -78,47 +245,36 @@ module.exports = async function(req, res){
   const applicationId = env('DISCORD_CLIENT_ID');
   const guildId = env('DISCORD_GUILD_ID');
   const botToken = env('DISCORD_BOT_TOKEN');
-  const memberRoleId = env('DISCORD_MEMBER_ROLE_ID');
-  const allowedGuild = String(interaction.guild_id || '');
-  const memberRoles = interaction.member && Array.isArray(interaction.member.roles) ? interaction.member.roles : [];
-  if(!applicationId || !guildId || !botToken || !memberRoleId){
-    return sendJson(res, 200, { type: 4, data: { content: 'ระบบสร้างห้องยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแล', flags: EPHEMERAL } });
+  if(!applicationId || !guildId || !botToken){
+    return sendJson(res, 200, { type: 4, data: { content: 'ระบบสร้างชุดห้องยังตั้งค่าไม่ครบ กรุณาติดต่อผู้ดูแล', flags: EPHEMERAL } });
   }
-  if(allowedGuild !== guildId){
-    return sendJson(res, 200, { type: 4, data: { content: 'คำสั่งนี้ใช้ได้เฉพาะเซิร์ฟเวอร์ LrapX เท่านั้น', flags: EPHEMERAL } });
+  if(String(interaction.guild_id || '') !== guildId){
+    return sendJson(res, 200, { type: 4, data: { content: 'คำสั่งนี้ใช้ได้เฉพาะเซิร์ฟเวอร์ที่ตั้งค่าไว้เท่านั้น', flags: EPHEMERAL } });
   }
-  if(!memberRoles.includes(memberRoleId)){
-    return sendJson(res, 200, { type: 4, data: { content: 'คำสั่งนี้สำหรับสมาชิก LrapX เท่านั้น', flags: EPHEMERAL } });
+  if(!hasManageChannels(interaction.member)){
+    return sendJson(res, 200, { type: 4, data: { content: 'คำสั่งสร้างชุดห้องนี้ใช้ได้เฉพาะผู้ดูแลที่มีสิทธิ์ Manage Channels', flags: EPHEMERAL } });
   }
-
-  // Acknowledge Discord immediately; channel creation happens after the 3-second deadline.
-  sendJson(res, 200, { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, data: { flags: EPHEMERAL } });
 
   const options = Array.isArray(interaction.data.options) ? interaction.data.options : [];
-  const getOption = function(name){ const found = options.find(function(option){ return option.name === name; }); return found && found.value; };
-  const type = getOption('type') === 'text' ? TEXT_CHANNEL : VOICE_CHANNEL;
-  const name = channelName(getOption('name'), interaction.member && interaction.member.user && interaction.member.user.username, type);
-  const requestBody = { name: name, type: type };
-  const parentCategoryId = env('DISCORD_ROOM_CATEGORY_ID');
-  if(parentCategoryId) requestBody.parent_id = parentCategoryId;
+  const selected = options.find(function(option){ return option.name === 'template'; });
+  const template = selected && TEMPLATES[selected.value];
+  if(!template){
+    return sendJson(res, 200, { type: 4, data: { content: 'กรุณาเลือกแม่แบบเซิร์ฟเวอร์ที่ต้องการสร้าง', flags: EPHEMERAL } });
+  }
 
+  // Acknowledge Discord immediately; channel creation is processed after the 3-second deadline.
+  sendJson(res, 200, { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, data: { flags: EPHEMERAL } });
   try{
-    const created = await fetch(DISCORD_API + '/guilds/' + encodeURIComponent(guildId) + '/channels', {
-      method: 'POST',
-      headers: { 'Authorization': 'Bot ' + botToken, 'Content-Type': 'application/json' },
-      body: JSON.stringify(requestBody)
-    });
-    if(!created.ok){
-      const errorBody = await created.json().catch(function(){ return {}; });
-      console.error('Discord channel creation failed:', created.status, errorBody.code || 'unknown');
-      await followup(applicationId, interaction.token, 'สร้างห้องไม่สำเร็จ ตรวจสอบสิทธิ์ Manage Channels ของบอทและหมวดหมู่ห้อง');
-      return;
-    }
-    const channel = await created.json();
-    await followup(applicationId, interaction.token, 'สร้างห้องสำเร็จ: <#' + channel.id + '>');
+    const result = await createTemplate(guildId, template);
+    const note = result.created === 0
+      ? 'ชุดห้องนี้มีครบอยู่แล้ว ไม่ได้สร้างห้องซ้ำ'
+      : 'สร้างชุดห้องเรียบร้อยแล้ว';
+    await followup(applicationId, interaction.token,
+      '✨ ' + note + '\nแม่แบบ: **' + template.label + '**\nสร้างใหม่ ' + result.created + ' รายการ · ข้ามรายการที่มีอยู่แล้ว ' + result.skipped + ' รายการ');
   }catch(error){
-    console.error('Discord channel creation request failed:', error && error.message || 'unknown');
-    await followup(applicationId, interaction.token, 'เชื่อมต่อ Discord ไม่สำเร็จ กรุณาลองอีกครั้ง');
+    console.error('Discord template creation failed:', error && error.message || 'unknown');
+    await followup(applicationId, interaction.token,
+      'สร้างชุดห้องได้บางส่วนแล้ว แต่มีบางรายการไม่สำเร็จ กรุณาตรวจสิทธิ์ Manage Channels ของบอท แล้วรันคำสั่งเดิมอีกครั้ง (ระบบจะข้ามห้องที่สร้างไว้แล้ว)');
   }
 };
 
