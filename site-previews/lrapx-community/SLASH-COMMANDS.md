@@ -10,15 +10,6 @@ This project currently has no registered Discord application command. The new `/
    `https://lrapx-community.vercel.app/api/interactions`
    Discord validates this endpoint with a signed PING request.
 4. Grant the bot **Manage Channels** in the LrapX server. If using `DISCORD_ROOM_CATEGORY_ID`, make sure that category is in the configured guild and that the bot can create channels there.
-5. Register the command once from a trusted local terminal with Node.js 18+ and the existing app credentials available as environment variables:
+5. Deploy using the configured Vercel build command `node register-discord-command.js && echo static` from the `deploy-render` root. The build uses the existing Vercel environment variables to create or update only `/create-room` in the configured guild; it does not overwrite other guild commands. It never prints the bot token. No separate always-on host or local command registration is needed.
 
-   ```sh
-   DISCORD_CLIENT_ID='application-id' \
-   DISCORD_GUILD_ID='guild-id' \
-   DISCORD_BOT_TOKEN='bot-token' \
-   node scripts/register-discord-command.js
-   ```
-
-   Do not commit a `.env` file or paste the bot token into chat. The script only creates or updates `/create-room`; it does not overwrite other guild commands.
-
-After registration, members with the configured member role can run `/create-room`; omitting `type` creates a voice room. The command is guild-scoped and should appear shortly after successful registration.
+After a successful build, members with the configured member role can run `/create-room`; omitting `type` creates a voice room. The command is guild-scoped and should appear shortly after deployment.
