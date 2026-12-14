@@ -166,22 +166,29 @@ async function discordRequest(path, init){
     'Authorization': 'Bot ' + env('DISCORD_BOT_TOKEN'),
     'Content-Type': 'application/json'
   }, requestInit.headers || {});
-  for(let attempt = 0; attempt < 5; attempt++){
+  for(let attempt = 0; attempt < 2; attempt++){
+    requestInit.signal = AbortSignal.timeout(8000);
     const response = await fetch(DISCORD_API + path, requestInit);
     const data = await response.json().catch(function(){ return {}; });
     if(response.status !== 429) return { ok: response.ok, status: response.status, data: data };
     const retryAfter = Number(data.retry_after || response.headers.get('retry-after') || 1);
-    await new Promise(function(resolve){ setTimeout(resolve, Math.max(250, Math.min(retryAfter * 1000, 10000))); });
+    if(attempt === 1 || retryAfter > 8) return { ok: false, status: 429, data: data };
+    await new Promise(function(resolve){ setTimeout(resolve, Math.max(250, retryAfter * 1000 + 200)); });
   }
   return { ok: false, status: 429, data: {} };
 }
 async function followup(applicationId, token, content){
-  const response = await fetch(DISCORD_API + '/webhooks/' + encodeURIComponent(applicationId) + '/' + encodeURIComponent(token), {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ content: content, flags: EPHEMERAL })
-  });
-  if(!response.ok) console.error('Discord interaction followup failed:', response.status);
+  try{
+    const response = await fetch(DISCORD_API + '/webhooks/' + encodeURIComponent(applicationId) + '/' + encodeURIComponent(token), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ content: content, flags: EPHEMERAL }),
+      signal: AbortSignal.timeout(5000)
+    });
+    if(!response.ok) console.error('Discord interaction followup failed:', response.status);
+  }catch(error){
+    console.error('Discord interaction followup request failed:', error && error.message || 'unknown');
+  }
 }
 function hasManageChannels(member){
   try{
@@ -189,6 +196,16 @@ function hasManageChannels(member){
     return (permissions & MANAGE_CHANNELS) !== 0n || (permissions & ADMINISTRATOR) !== 0n;
   }catch(e){ return false; }
 }
+async function createChannel(guildId, body){
+  const now = Date.now();
+  const wait = Math.max(0, 1200 - (now - createChannel.lastCreateAt));
+  if(wait) await new Promise(function(resolve){ setTimeout(resolve, wait); });
+  createChannel.lastCreateAt = Date.now();
+  return discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', {
+    method: 'POST', body: JSON.stringify(body)
+  });
+}
+createChannel.lastCreateAt = 0;
 async function createTemplate(guildId, template){
   const current = await discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', { method: 'GET' });
   if(!current.ok || !Array.isArray(current.data)) throw new Error('could_not_list_channels');
@@ -199,9 +216,7 @@ async function createTemplate(guildId, template){
   for(const category of template.categories){
     let categoryChannel = existing.find(function(channel){ return channel.type === 4 && channel.name === category.name; });
     if(!categoryChannel){
-      const result = await discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', {
-        method: 'POST', body: JSON.stringify({ name: category.name, type: 4 })
-      });
+      const result = await createChannel(guildId, { name: category.name, type: 4 });
       if(!result.ok || !result.data.id) throw new Error('category_create_failed_' + result.status);
       categoryChannel = result.data;
       existing.push(categoryChannel);
@@ -216,9 +231,7 @@ async function createTemplate(guildId, template){
       if(found){ skippedCount++; continue; }
       const body = { name: channel.name, type: type, parent_id: parentId };
       if(type === 0 && channel.topic) body.topic = channel.topic;
-      const result = await discordRequest('/guilds/' + encodeURIComponent(guildId) + '/channels', {
-        method: 'POST', body: JSON.stringify(body)
-      });
+      const result = await createChannel(guildId, body);
       if(!result.ok || !result.data.id) throw new Error('channel_create_failed_' + result.status);
       existing.push(result.data);
       createdCount++;
