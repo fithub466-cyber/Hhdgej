@@ -1,0 +1,1187 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070205">
+<title>LrapX Community — ตัวอย่างเว็บ (Preview)</title>
+<style>
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:400;src:url('../assets/kanit-thai-400-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:400;src:url('../assets/kanit-latin-400-normal.woff2') format('woff2')}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:500;src:url('../assets/kanit-thai-500-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:500;src:url('../assets/kanit-latin-500-normal.woff2') format('woff2')}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:600;src:url('../assets/kanit-thai-600-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:600;src:url('../assets/kanit-latin-600-normal.woff2') format('woff2')}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:700;src:url('../assets/kanit-thai-700-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:700;src:url('../assets/kanit-latin-700-normal.woff2') format('woff2')}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:800;src:url('../assets/kanit-thai-800-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Kanit';font-style:normal;font-weight:800;src:url('../assets/kanit-latin-800-normal.woff2') format('woff2')}
+  /* === DISPLAY: Oxanium (Latin) / BODY: Chakra Petch (Latin + Thai) === */
+  @font-face{font-family:'Oxanium';font-style:normal;font-weight:600;src:url('../assets/oxanium-latin-600-normal.woff2') format('woff2')}
+  @font-face{font-family:'Oxanium';font-style:normal;font-weight:700;src:url('../assets/oxanium-latin-700-normal.woff2') format('woff2')}
+  @font-face{font-family:'Oxanium';font-style:normal;font-weight:800;src:url('../assets/oxanium-latin-800-normal.woff2') format('woff2')}
+  /* DISPLAY เอกลักษณ์: Bungee (บล็อกสตรีท) */
+  @font-face{font-family:'Bungee';font-style:normal;font-weight:400;src:url('../assets/bungee-latin-400-normal.woff2') format('woff2')}
+  @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;src:url('../assets/chakra-petch-thai-500-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:500;src:url('../assets/chakra-petch-latin-500-normal.woff2') format('woff2')}
+  @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;src:url('../assets/chakra-petch-thai-600-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:600;src:url('../assets/chakra-petch-latin-600-normal.woff2') format('woff2')}
+  @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;src:url('../assets/chakra-petch-thai-700-normal.woff2') format('woff2');unicode-range:U+0E01-0E5B,U+200C-200D,U+25CC}
+  @font-face{font-family:'Chakra Petch';font-style:normal;font-weight:700;src:url('../assets/chakra-petch-latin-700-normal.woff2') format('woff2')}
+
+  :root{
+    --bg:#070205;
+    --glass:rgba(255,255,255,.045);
+    --glass-2:rgba(255,255,255,.07);
+    --line:rgba(255,255,255,.085);
+    --line-2:rgba(255,255,255,.16);
+    --text:#f7f2f0;
+    --muted:#a7989d;
+    --dim:#7c6c72;
+    --red:#e63946;
+    --red-2:#ff6b76;
+    --red-deep:#8c0f20;
+    --rose:#ffd3d7;
+    --ok:#7fe0a4;
+    --discord:#5865F2;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);
+    font-family:'Chakra Petch','Kanit',system-ui,-apple-system,'Noto Sans Thai',sans-serif;
+    line-height:1.55;letter-spacing:.01em;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+    overflow-x:hidden;
+  }
+  ::selection{background:rgba(230,57,70,.45);color:#fff}
+  a{color:inherit}
+  button{font-family:inherit}
+
+  /* =========================================================
+     พื้นหลัง: ดาราจักรแดง-ดำ เข้าโทนโลโก้ LrapX (layered)
+     ========================================================= */
+  .bg{position:fixed;inset:0;z-index:-1;overflow:hidden;background:#070205}
+  .bg-base{position:absolute;inset:0;background:
+    radial-gradient(1300px 820px at 50% -14%,rgba(230,57,70,.22),rgba(230,57,70,0) 62%),
+    radial-gradient(1000px 760px at 104% 104%,rgba(140,15,32,.34),rgba(140,15,32,0) 64%),
+    radial-gradient(760px 620px at -6% 96%,rgba(120,12,28,.26),rgba(120,12,28,0) 66%),
+    linear-gradient(180deg,#150409 0%,#0b0206 46%,#050103 100%)}
+  .bg-glow{position:absolute;border-radius:50%;pointer-events:none;mix-blend-mode:screen;will-change:transform;
+    animation:drift 30s ease-in-out infinite alternate}
+  .g1{left:-22vw;top:-30vw;width:84vw;height:84vw;
+    background:radial-gradient(circle at 50% 50%,rgba(230,57,70,.26),rgba(230,57,70,.08) 36%,rgba(230,57,70,0) 66%)}
+  .g2{right:-24vw;bottom:-34vw;width:76vw;height:76vw;animation-duration:38s;animation-direction:alternate-reverse;
+    background:radial-gradient(circle at 50% 50%,rgba(160,22,44,.3),rgba(160,22,44,.08) 38%,rgba(160,22,44,0) 66%)}
+  .g3{left:30vw;top:18vh;width:44vw;height:44vw;animation-duration:46s;
+    background:radial-gradient(circle at 50% 50%,rgba(255,120,134,.14),rgba(255,120,134,.04) 40%,rgba(255,120,134,0) 68%)}
+  @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(5vw,4vh,0) scale(1.12)}}
+
+  .bg-planet{position:absolute;left:-430px;bottom:-470px;width:min(1220px,118vw);height:auto;opacity:.82;pointer-events:none}
+  #stars{position:absolute;inset:0;pointer-events:none}
+  .bg-vignette{position:absolute;inset:0;pointer-events:none;background:
+    radial-gradient(120% 92% at 50% 42%,rgba(0,0,0,0) 52%,rgba(2,0,2,.72) 100%),
+    linear-gradient(180deg,rgba(3,0,2,.35) 0%,rgba(3,0,2,0) 16%,rgba(3,0,2,0) 82%,rgba(3,0,2,.5) 100%)}
+  .bg-grain{position:absolute;inset:0;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.86' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+    background-size:180px 180px}
+
+  .preview-flag{position:fixed;right:14px;bottom:14px;z-index:99999;font-size:10px;letter-spacing:.15em;text-transform:uppercase;
+    background:rgba(10,3,5,.9);border:1px solid rgba(230,57,70,.45);color:#ffb9c0;border-radius:999px;padding:5px 11px}
+
+  /* =========================================================
+     Top bar
+     ========================================================= */
+  .topbar{position:sticky;top:0;z-index:40;max-width:none;margin:0;padding:18px 24px;
+    display:flex;align-items:center;justify-content:space-between;gap:14px;
+    border-bottom:1px solid transparent;transition:background .25s,border-color .25s}
+  .topbar.scrolled{background:rgba(8,2,4,.88);border-bottom-color:rgba(255,255,255,.07)}
+  .topbar .tb-in{width:100%;max-width:1140px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;gap:14px}
+  .brand{display:flex;align-items:center;gap:11px;min-width:0}
+  .brand-logo{width:42px;height:42px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 16px rgba(230,57,70,.45))}
+  .wordmark{font-size:16px;line-height:1;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap;color:#fff}
+  .wordmark b{font-weight:800}
+  .wordmark span{font-weight:400;letter-spacing:.14em;color:#d9c9ce}
+
+  .top-actions{display:flex;align-items:center;gap:10px;position:relative}
+  .avatar-dot{position:relative;display:inline-flex;flex:none}
+  .avatar-dot .avatar{width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:14px;color:#fff;background:linear-gradient(135deg,#c2273a,#ff7c86);
+    box-shadow:0 6px 18px rgba(230,57,70,.4),inset 0 1px 0 rgba(255,255,255,.25)}
+  .avatar-dot .avatar{overflow:hidden}
+  .avatar-dot .avatar img,.logged-in .av img{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+  .avatar-dot i{position:absolute;right:-1px;bottom:-1px;width:11px;height:11px;border-radius:50%;background:#34d399;border:2px solid #150409}
+  .icon-btn{width:38px;height:38px;border-radius:50%;border:1px solid var(--line-2);background:var(--glass);
+    color:#f0e6e8;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:background .18s,border-color .18s,transform .18s}
+  .icon-btn:hover{background:var(--glass-2);border-color:rgba(255,255,255,.28)}
+  .icon-btn:active{transform:scale(.94)}
+  .top-menu{position:absolute;right:0;top:50px;min-width:216px;padding:8px;border-radius:16px;border:1px solid var(--line-2);
+    background:rgba(22,8,12,.98);box-shadow:0 26px 70px rgba(0,0,0,.65);
+    display:none;flex-direction:column;gap:2px;transform-origin:top right}
+  .top-menu.on{display:flex;animation:pop .18s ease}
+  @keyframes pop{from{opacity:0;transform:scale(.96) translateY(-4px)}to{opacity:1;transform:none}}
+  .top-menu button,.top-menu a{display:flex;align-items:center;gap:9px;width:100%;padding:10px 12px;border:0;border-radius:10px;
+    background:none;color:#efe3e6;font-family:inherit;font-size:13.5px;text-align:left;cursor:pointer;text-decoration:none;letter-spacing:.01em;transition:background .15s}
+  .top-menu button:hover,.top-menu a:hover{background:rgba(255,255,255,.07)}
+  .top-menu .sep{height:1px;background:var(--line);margin:4px 2px}
+
+  main{position:relative;z-index:2;max-width:1140px;margin:0 auto;padding:0 24px 70px}
+  .gate,.layout,.hero-inner{transform:translateZ(0)}
+
+  /* steps */
+  .step{display:none}
+  .step.on{display:block;animation:fadeUp .42s cubic-bezier(.22,.8,.3,1)}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+
+  /* =========================================================
+     หน้า 1 : Hero + scroll split
+     ========================================================= */
+  .hero-track{height:210vh}
+  .hero-inner{position:sticky;top:0;height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:64px 20px 0;--p:0}
+  .hero-title{margin:0;display:flex;flex-direction:column;align-items:center;width:100%;
+    font-family:'Bungee','Oxanium',sans-serif;font-weight:400;text-transform:uppercase;user-select:none;line-height:.92}
+  .hero-title .t-solid{
+    display:block;position:relative;
+    font-size:clamp(76px,19vw,248px);letter-spacing:.005em;
+    background:linear-gradient(180deg,#ffffff 4%,#ffe4e7 42%,#ff8f9c 80%,#e63946 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 0 24px rgba(230,57,70,.55)) drop-shadow(0 16px 56px rgba(230,57,70,.45));
+    transform:translate3d(calc(var(--p, 0) * -1 * (50vw + 62%)),0,0);will-change:transform;
+  }
+  .hero-title .t-line{
+    display:block;margin-top:clamp(4px,.8vw,14px);
+    font-size:clamp(40px,10.6vw,146px);letter-spacing:.01em;
+    color:transparent;-webkit-text-fill-color:transparent;
+    -webkit-text-stroke:clamp(1.6px,.19vw,2.3px) rgba(255,208,214,.95);
+    filter:drop-shadow(0 0 26px rgba(230,57,70,.4));
+    transform:translate3d(calc(var(--p, 0) * (50vw + 62%)),0,0);will-change:transform;
+  }
+  /* แถบเส้นเฉียง decoration เหนือ/ใต้ชื่อ ให้ดูมีเอกลักษณ์ */
+  .hero-title .t-tag{display:inline-flex;align-items:center;gap:10px;font-family:'Chakra Petch',sans-serif;font-weight:600;
+    font-size:clamp(10px,.85vw,11.5px);letter-spacing:.42em;color:#ffb7bf;text-transform:uppercase;margin-bottom:clamp(8px,1.4vw,18px);
+    opacity:max(0,calc(1 - var(--p, 0) * 2.4))}
+  .hero-title .t-tag::before,.hero-title .t-tag::after{content:"";width:clamp(26px,4vw,64px);height:1px;
+    background:linear-gradient(90deg,transparent,#ff8d99)}
+
+  /* Section labels / small caps -> Chakra Petch techy */
+  .mc-brand,.wordmark,.badge,.step-pill,.stp,.fx-hint,.mc-name,.mc-field small,.mc-tag,.hint,.fld label,.note,.btn-back,.top-menu button,.top-menu a,.gate-demo,.gate-rules,.gb-desc,.gb-social a{letter-spacing:.02em}
+  .mc-id{font-family:'Oxanium','Chakra Petch',monospace;letter-spacing:.12em}
+  .wordmark{font-family:'Bungee','Oxanium',sans-serif;letter-spacing:.06em;font-weight:400}
+  .wordmark span{letter-spacing:.08em}
+  .mc-brand{font-family:'Oxanium','Chakra Petch',sans-serif;letter-spacing:.14em}
+  .panel-head .t b,.modal-card h3{font-family:'Oxanium','Chakra Petch',sans-serif;letter-spacing:.01em}
+
+  .hero-rest{width:100%;display:flex;flex-direction:column;align-items:center;
+    opacity:max(0,calc(1 - var(--p, 0) * 2.8));
+    transform:translateY(calc(var(--p, 0) * 26px));will-change:opacity,transform}
+  .badge{display:inline-flex;align-items:center;gap:9px;margin-top:clamp(24px,3.6vw,40px);padding:9px 18px;border-radius:999px;
+    border:1px solid var(--line-2);background:rgba(14,4,8,.82);
+    font-size:clamp(10px,.95vw,11.5px);letter-spacing:.24em;font-weight:600;color:#eedde0;text-transform:uppercase}
+  .badge .dot{width:8px;height:8px;border-radius:50%;background:#34d399;box-shadow:0 0 12px rgba(52,211,153,.9);flex:none}
+  .hero-sub{margin:16px 0 0;font-size:clamp(14px,1.35vw,16px);color:#c9bcc1}
+  .hero-sub b{color:#fff;font-weight:600}
+  .hero-btns{margin-top:clamp(22px,3vw,30px);display:flex;flex-direction:column;gap:12px;width:min(520px,100%)}
+  .btn-white{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:58px;border-radius:16px;border:0;cursor:pointer;
+    background:linear-gradient(180deg,#ffffff 0%,#ffecee 100%);color:#1a0509;
+    font-family:inherit;font-weight:700;font-size:16.5px;letter-spacing:.01em;
+    box-shadow:0 18px 46px rgba(255,110,126,.22),0 2px 0 rgba(255,255,255,.7) inset,0 8px 20px rgba(0,0,0,.35);
+    transition:transform .16s cubic-bezier(.22,.8,.3,1),box-shadow .16s}
+  .btn-white:hover{transform:translateY(-2px);box-shadow:0 26px 60px rgba(255,110,126,.3),0 2px 0 rgba(255,255,255,.7) inset,0 10px 24px rgba(0,0,0,.4)}
+  .btn-white:active{transform:translateY(0) scale(.985)}
+  .btn-white .arrow{font-size:18px;line-height:1;transform:translateY(-1px)}
+  .btn-white:focus-visible,.btn-dark:focus-visible,.discord-btn:focus-visible,.submit:focus-visible,.icon-btn:focus-visible,.stp:focus-visible,.btn-back:focus-visible{
+    outline:2px solid rgba(255,130,145,.85);outline-offset:2px}
+  .btn-dark{display:flex;align-items:center;justify-content:center;width:100%;height:56px;border-radius:16px;cursor:pointer;
+    background:rgba(255,255,255,.055);border:1px solid var(--line-2);color:#f2e8eb;font-family:inherit;font-weight:600;font-size:15.5px;
+    transition:background .18s,border-color .18s,transform .16s}
+  .btn-dark:hover{background:var(--glass-2);border-color:rgba(255,255,255,.26)}
+  .btn-dark:active{transform:scale(.985)}
+  .discord-link{display:inline-flex;align-items:center;gap:11px;margin-top:24px;color:#e2d3d7;text-decoration:none;
+    font-size:14.5px;font-weight:600;padding:6px 10px;border-radius:12px;transition:color .15s}
+  .discord-link:hover{color:#fff}
+  .discord-link .orb{width:24px;height:24px;border-radius:50%;flex:none;position:relative;
+    background:radial-gradient(circle at 34% 30%,#ffffff 0%,#ffd3d8 22%,#ff5e6c 54%,#7e0e1d 86%);
+    box-shadow:0 0 18px rgba(255,94,108,.8),0 0 40px rgba(230,57,70,.45)}
+  .discord-link .op{opacity:.65}
+  .fx-hint{margin-top:14px;font-size:11.5px;color:rgba(255,255,255,.4);letter-spacing:.08em}
+  .fx-hint::before{content:"✦";color:#ff8d99;margin-right:7px;font-size:10px}
+  .scroll-cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:24px;height:38px;border-radius:14px;
+    border:1.5px solid rgba(255,255,255,.22);display:flex;justify-content:center;padding-top:7px;pointer-events:none;
+    opacity:max(0,calc(1 - var(--p, 0) * 3))}
+  .scroll-cue span{width:3px;height:8px;border-radius:2px;background:rgba(255,255,255,.7);animation:cue 1.9s ease-in-out infinite}
+  @keyframes cue{0%{transform:translateY(0);opacity:1}70%{transform:translateY(10px);opacity:0}100%{transform:translateY(10px);opacity:0}}
+  @media (prefers-reduced-motion:reduce){
+    .bg-glow,.scroll-cue span{animation:none}
+    .hero-title .t-solid,.hero-title .t-line{transition:none}
+  }
+
+  /* =========================================================
+     Stepper (หน้า 2–3)
+     ========================================================= */
+  .stepper{display:none;align-items:center;justify-content:center;gap:10px;margin:16px 0 8px;flex-wrap:wrap}
+  .stepper.on{display:flex}
+  .stp{display:flex;align-items:center;gap:8px;font-size:12.5px;color:#8b7b82;font-weight:500;background:none;border:0;padding:6px 4px;cursor:pointer;transition:color .2s;letter-spacing:.02em}
+  .stp .num{width:27px;height:27px;border-radius:50%;border:1px solid var(--line-2);display:flex;align-items:center;justify-content:center;
+    font-weight:700;font-size:12px;color:#a7989d;transition:all .2s}
+  .stp.active{color:#fff}
+  .stp.active .num{background:linear-gradient(135deg,#a51426,#e63946);border-color:transparent;color:#fff;box-shadow:0 0 16px rgba(230,57,70,.55)}
+  .stp.done{color:#9adbb4}
+  .stp.done .num{background:rgba(60,150,100,.18);border-color:rgba(120,210,155,.45);color:#b9edcc}
+  .stp-line{width:34px;height:1px;background:rgba(255,255,255,.14)}
+
+  /* =========================================================
+     Layout 2 คอลัมน์ (หน้า 2–3)
+     ========================================================= */
+  .layout{display:none;grid-template-columns:1.04fr .96fr;gap:24px;margin-top:22px;align-items:start}
+  .layout.on{display:grid;animation:fadeUp .45s cubic-bezier(.22,.8,.3,1)}
+
+  /* ---- Member card ---- */
+  .member-card{position:relative;border-radius:26px;padding:28px;overflow:hidden;min-height:352px;
+    display:flex;flex-direction:column;justify-content:space-between;
+    border:1px solid rgba(255,190,196,.16);
+    background:
+      radial-gradient(120% 120% at 100% 0%,rgba(230,57,70,.24),rgba(230,57,70,0) 56%),
+      radial-gradient(90% 90% at 0% 100%,rgba(140,15,32,.36),rgba(140,15,32,0) 62%),
+      linear-gradient(160deg,#1d0810 0%,#100409 52%,#17060d 100%);
+    box-shadow:0 34px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
+  .member-card::before{content:"";position:absolute;inset:0;pointer-events:none;
+    background-image:radial-gradient(rgba(255,180,188,.18) 1px,transparent 1.4px);background-size:18px 18px;
+    -webkit-mask-image:linear-gradient(120deg,#000 0%,transparent 58%);
+    mask-image:linear-gradient(120deg,#000 0%,transparent 58%);opacity:.7}
+  .member-card::after{content:"";position:absolute;right:-84px;top:-84px;width:280px;height:280px;border-radius:50%;
+    border:1px solid rgba(255,150,160,.26);
+    box-shadow:0 0 0 28px rgba(255,150,160,.05),0 0 0 58px rgba(255,150,160,.035),inset 0 0 60px rgba(230,57,70,.12);
+    pointer-events:none}
+  .mc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
+  .mc-top .who{display:flex;align-items:center;gap:12px}
+  .mc-top img{width:54px;height:54px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 14px rgba(230,57,70,.5))}
+  .mc-brand{font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;
+    background:linear-gradient(180deg,#ffffff,#ffc9cf 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .mc-brand small{display:block;font-size:9px;letter-spacing:.28em;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:600;margin-top:3px}
+  .mc-tag{font-size:10px;letter-spacing:.22em;color:#1b0409;font-weight:700;
+    background:linear-gradient(90deg,#ffb3bb,#fff 55%,#ff8d99);padding:5px 11px;border-radius:999px;text-transform:uppercase;white-space:nowrap;
+    box-shadow:0 6px 18px rgba(255,120,134,.28)}
+  .mc-mid{position:relative;margin:28px 0 18px}
+  .mc-id{font-family:'Kanit',monospace;font-weight:700;font-size:clamp(27px,3.6vw,40px);letter-spacing:.14em;color:#fff0f2;
+    text-shadow:0 0 26px rgba(230,57,70,.45);font-variant-numeric:tabular-nums}
+  .mc-name{margin-top:5px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .mc-bot{position:relative;display:flex;justify-content:space-between;gap:14px;align-items:flex-end}
+  .mc-field small{display:block;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#8f8087;margin-bottom:4px}
+  .mc-field b{font-size:14px;font-weight:600;color:#f6e9ec;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+  .mc-chip{font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap;
+    color:#bfe9cf;border:1px solid rgba(120,210,155,.42);background:rgba(60,150,100,.14)}
+  .mc-chip.locked{color:#ffc6cc;border-color:rgba(255,130,145,.42);background:rgba(230,57,70,.14)}
+
+  /* ---- Panel ---- */
+  .panel{border-radius:26px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#1b080f 0%,#11050a 55%,#0c0307 100%);
+    box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
+    isolation:isolate}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:26px 26px 0 0}
+  .panel-head .t small{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#ff9aa5;font-weight:600}
+  .panel-head .t b{font-size:20px;font-weight:700;letter-spacing:.01em}
+  .step-pill{font-family:'Kanit',monospace;font-size:12px;font-weight:600;color:#ffd6da;
+    border:1px solid rgba(255,130,145,.35);background:rgba(230,57,70,.12);padding:6px 12px;border-radius:999px;letter-spacing:.09em}
+  .panel-body{padding:22px 24px 24px}
+
+  /* ---- หน้า 2 : Gate (ยังไม่เข้าสู่ระบบ Discord) ---- */
+  .gate{max-width:720px;margin:0 auto;padding:clamp(8px,1.8vw,24px) 0 20px;display:flex;flex-direction:column;align-items:stretch}
+  .gate-eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:'Oxanium','Chakra Petch',sans-serif;font-weight:700;
+    font-size:clamp(10px,.9vw,11.5px);letter-spacing:.36em;text-transform:uppercase;color:#ff8d99}
+  .gate-eyebrow::before{content:"";width:26px;height:1px;background:linear-gradient(90deg,rgba(255,141,153,0),#ff8d99)}
+  .gate-title{margin:12px 0 0;width:fit-content;font-family:'Chakra Petch',sans-serif;font-weight:700;
+    font-size:clamp(40px,7.4vw,58px);line-height:1.08;letter-spacing:.005em;
+    background:linear-gradient(180deg,#ffffff 8%,#ffe4e7 52%,#ff8f9c 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-fill-color:transparent;
+    filter:drop-shadow(0 12px 40px rgba(230,57,70,.32))}
+  .gate-sub{margin:14px 0 0;max-width:580px;font-size:clamp(14px,1.3vw,15.5px);line-height:1.75;color:#c3b3b8}
+  .gate-err{display:none;margin-top:18px;padding:12px 16px;border-radius:14px;border:1px solid rgba(255,110,126,.45);
+    background:rgba(230,57,70,.12);color:#ffd3d8;font-size:13.5px;line-height:1.55}
+  .gate-err.on{display:block;animation:fadeUp .3s ease}
+  .gate-card{position:relative;margin-top:clamp(22px,3.6vw,34px);border-radius:24px;padding:clamp(22px,3vw,32px);
+    border:1px solid rgba(255,160,170,.16);
+    background:
+      radial-gradient(340px 340px at 108% -14%,rgba(230,57,70,.26),rgba(230,57,70,0) 70%),
+      linear-gradient(180deg,#220b13 0%,#15060b 58%,#0f0408 100%);
+    box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
+    isolation:isolate}
+  .gate-card::after{content:"";position:absolute;left:22px;right:22px;top:0;height:1px;pointer-events:none;
+    background:linear-gradient(90deg,transparent,rgba(255,160,170,.5),transparent)}
+  .gate-pill{position:relative;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+    border:1px solid rgba(255,130,145,.42);background:rgba(230,57,70,.14);color:#ffd6da;
+    font-family:'Chakra Petch',sans-serif;font-weight:600;font-size:12px;letter-spacing:.06em}
+  .gate-pill svg{width:15px;height:15px;flex:none;color:#ff9aa5}
+  .gate-card h2{position:relative;margin:16px 0 0;font-family:'Chakra Petch',sans-serif;font-weight:700;
+    font-size:clamp(22px,2.7vw,29px);line-height:1.22;color:#fff}
+  .gate-card > p{position:relative;margin:9px 0 0;max-width:480px;font-size:14.5px;line-height:1.65;color:var(--muted)}
+  a.discord-btn{position:relative;text-decoration:none}
+  .gate-cta{margin-top:22px;padding:16px 18px;font-size:15.5px}
+  .gate-demo{display:block;width:100%;margin-top:12px;padding:8px;background:none;border:0;cursor:pointer;
+    color:#b7a6ac;font-family:inherit;font-size:13px;font-weight:500;letter-spacing:.02em;
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,150,160,.45);transition:color .15s}
+  .gate-demo:hover{color:#fff}
+  .gate-demo:disabled{opacity:.6;cursor:progress}
+  .gate-hint{position:relative;display:flex;align-items:flex-start;gap:8px;margin:14px 0 0;font-size:12px;line-height:1.6;color:var(--dim)}
+  .gate-hint svg{width:14px;height:14px;flex:none;margin-top:2px;color:#ff9aa5}
+  .gate-brand{margin-top:clamp(40px,7vw,72px);padding-top:28px;border-top:1px solid rgba(255,255,255,.08);
+    display:flex;flex-direction:column;align-items:flex-start}
+  .gate-brand img{width:78px;height:78px;object-fit:contain;filter:drop-shadow(0 8px 28px rgba(230,57,70,.5))}
+  .gb-name{margin-top:14px;display:flex;align-items:baseline;gap:10px;text-transform:uppercase;line-height:1}
+  .gb-name b{font-family:'Bungee','Oxanium',sans-serif;font-weight:400;font-size:clamp(22px,2.6vw,28px);letter-spacing:.02em;
+    background:linear-gradient(180deg,#fff 10%,#ffd0d5 90%);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .gb-name span{font-family:'Oxanium','Chakra Petch',sans-serif;font-weight:700;font-size:clamp(11px,1.15vw,13px);
+    letter-spacing:.3em;color:#ff9aa5}
+  .gb-desc{margin:12px 0 0;max-width:540px;font-size:13.5px;line-height:1.75;color:var(--muted)}
+  .gb-social{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+  .gb-social a{display:inline-flex;align-items:center;gap:8px;padding:10px 18px;border-radius:999px;border:1px solid var(--line-2);
+    background:var(--glass);color:#f4e9ec;font-size:13px;font-weight:600;letter-spacing:.02em;text-decoration:none;
+    transition:background .16s,border-color .16s,transform .16s}
+  .gb-social a:hover{background:var(--glass-2);border-color:rgba(255,255,255,.3);transform:translateY(-1px)}
+  .gate-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;margin-top:22px;flex-wrap:wrap}
+  .gate-foot .btn-back{margin:0;width:auto;padding:6px 0;text-align:left}
+  .gate-rules{background:none;border:0;padding:6px 0;color:#b7a6ac;font-family:inherit;font-size:13px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,150,160,.45);transition:color .15s}
+  .gate-rules:hover{color:#fff}
+  .formerr{display:none;grid-column:1 / -1;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,110,126,.45);
+    background:rgba(230,57,70,.12);color:#ffd3d8;font-size:13px;line-height:1.55}
+  .formerr.on{display:block}
+  .discord-btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;padding:15px 18px;border-radius:14px;border:0;cursor:pointer;
+    background:linear-gradient(140deg,#6771f5,#5865F2 60%,#4a53d6);color:#fff;font-weight:700;font-size:15px;letter-spacing:.02em;
+    transition:transform .16s cubic-bezier(.22,.8,.3,1),filter .16s,box-shadow .16s;
+    box-shadow:0 14px 34px rgba(88,101,242,.36),inset 0 1px 0 rgba(255,255,255,.22)}
+  .discord-btn:hover{filter:brightness(1.07);transform:translateY(-1px)}
+  .discord-btn:active{transform:scale(.985)}
+  .discord-btn:disabled{filter:saturate(.75) brightness(.9);cursor:progress;transform:none}
+  .discord-btn svg{width:21px;height:21px;flex:none}
+  .spinner{width:17px;height:17px;border-radius:50%;border:2px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite;flex:none}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .hint{font-size:13px;color:var(--muted);margin:12px 0 0;text-align:center}
+  .btn-back{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--dim);font-size:13px;cursor:pointer;padding:6px;transition:color .15s}
+  .btn-back:hover{color:#f0dfe3}
+
+  /* ---- Step 3: form ---- */
+  .logged-in{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;
+    border:1px solid rgba(120,210,155,.3);background:rgba(60,150,100,.1);margin-bottom:18px}
+  .logged-in .av{overflow:hidden}
+  .logged-in .av{width:38px;height:38px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#fff;font-size:15px;background:linear-gradient(135deg,#5865F2,#8a90ff)}
+  .logged-in b{font-size:13.5px;display:block;line-height:1.25}
+  .logged-in small{display:block;font-size:11.5px;color:var(--muted)}
+  .logged-in .ok{margin-left:auto;font-size:11px;font-weight:700;letter-spacing:.08em;color:#b9edcc;white-space:nowrap;
+    border:1px solid rgba(120,210,155,.45);background:rgba(60,150,100,.16);border-radius:999px;padding:3px 10px}
+
+  form.apply{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:2px}
+  .fld{display:flex;flex-direction:column;gap:6px}
+  .fld label{font-size:12px;letter-spacing:.06em;color:#d0bcc2;font-weight:500}
+  .fld label span{color:var(--dim);font-weight:400}
+  .fld input{height:48px;border-radius:13px;border:1px solid rgba(255,255,255,.11);background:rgba(8,3,6,.6);color:#fff;
+    padding:0 14px;font-size:15px;font-family:inherit;outline:none;transition:border-color .16s,box-shadow .16s,background .16s}
+  .fld input::placeholder{color:#5e5057}
+  .fld input:hover{border-color:rgba(255,255,255,.2)}
+  .fld input:focus{border-color:rgba(255,120,135,.7);box-shadow:0 0 0 3px rgba(230,57,70,.18);background:rgba(12,4,8,.75)}
+  .fld input:disabled{opacity:.45;cursor:not-allowed}
+  .submit{grid-column:1 / -1;display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;border:0;cursor:pointer;
+    background:linear-gradient(90deg,#8c0f20,#e63946 55%,#ff7c86);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;
+    transition:transform .16s cubic-bezier(.22,.8,.3,1),filter .16s,box-shadow .16s;margin-top:4px;
+    box-shadow:0 16px 38px rgba(230,57,70,.36),inset 0 1px 0 rgba(255,255,255,.25)}
+  .submit:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .submit:active{transform:scale(.985)}
+  .submit:disabled{filter:grayscale(.35) brightness(.8);cursor:not-allowed;transform:none;box-shadow:none}
+  .note{margin:16px 0 0;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px;justify-content:center;text-align:center}
+  .note svg{width:14px;height:14px;flex:none;color:#ff9aa5}
+  .success{display:none;margin-top:16px;padding:16px;border-radius:14px;border:1px solid rgba(120,210,155,.38);
+    background:rgba(60,150,100,.11);color:#cdeed9;font-size:14px;text-align:center}
+  .success.on{display:block;animation:fadeUp .32s ease}
+  .success b{display:block;font-size:15px;margin-bottom:2px;color:#e9f9ef}
+  .success .again{margin-top:10px;background:none;border:0;color:#ffb3bb;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .success .again:hover{filter:brightness(1.15)}
+
+  /* ---- Modal กฎชุมชน ---- */
+  .modal-ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;
+    background:rgba(5,1,3,.84)}
+  .modal-ov.on{display:flex;animation:ovIn .22s ease}
+  @keyframes ovIn{from{opacity:0}to{opacity:1}}
+  .modal-card{width:100%;max-width:480px;border-radius:24px;border:1px solid rgba(255,150,160,.24);padding:28px 26px 22px;position:relative;
+    background:linear-gradient(180deg,#200a12,#10050a);box-shadow:0 40px 110px rgba(0,0,0,.75),inset 0 1px 0 rgba(255,255,255,.08);
+    max-height:84vh;overflow:auto;animation:modalIn .28s cubic-bezier(.22,.8,.3,1)}
+  @keyframes modalIn{from{opacity:0;transform:translateY(14px) scale(.97)}to{opacity:1;transform:none}}
+  .modal-card h3{margin:0 0 4px;font-size:20px;font-weight:700}
+  .modal-card .sub{font-size:12.5px;color:var(--muted);margin:0 0 16px}
+  .modal-card ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px;font-size:13.5px;color:#dccdd1}
+  .modal-card ol li::marker{color:#ff8d99;font-weight:700}
+  .modal-card ol b{color:#fff}
+  .modal-close{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:1px solid var(--line-2);
+    background:var(--glass);color:#e8dadd;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;transition:background .15s}
+  .modal-close:hover{background:var(--glass-2)}
+  .modal-ok{width:100%;margin-top:20px;height:48px;border-radius:13px;border:0;cursor:pointer;color:#fff;font-weight:700;font-size:14.5px;
+    background:linear-gradient(90deg,#8c0f20,#e63946 55%,#ff7c86);box-shadow:0 12px 30px rgba(230,57,70,.32);
+    transition:filter .15s,transform .15s}
+  .modal-ok:hover{filter:brightness(1.08)}
+  .modal-ok:active{transform:scale(.985)}
+
+  footer{position:relative;z-index:2;border-top:1px solid rgba(255,255,255,.06);background:rgba(4,1,3,.42)}
+  .foot-in{max-width:1140px;margin:0 auto;padding:20px 24px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:12px;color:#8a7c82}
+  .foot-in a{color:#ffb3bb;text-decoration:none}
+  .foot-in a:hover{text-decoration:underline}
+
+  /* =========================================================
+     Responsive
+     ========================================================= */
+  @media (max-height:860px) and (min-width:601px){
+    .hero-title .t-solid{font-size:clamp(62px,15.5vw,196px)}
+    .hero-title .t-line{font-size:clamp(33px,8.6vw,118px)}
+    .badge{margin-top:20px}
+    .hero-btns{margin-top:18px}
+    .discord-link{margin-top:16px}
+    .fx-hint{margin-top:10px}
+    .scroll-cue{bottom:14px}
+  }
+  @media (max-width:920px){
+    .layout.on{grid-template-columns:1fr}
+    .stp{font-size:11.5px}
+    .stp-line{width:18px}
+    .bg-planet{left:-300px;bottom:-340px;width:150vw}
+  }
+  @media (max-width:600px){
+    .topbar{padding:14px 16px}
+    main{padding:0 16px 60px}
+    .hero-title .t-solid{transform:translate3d(calc(var(--p, 0) * -1 * (50vw + 56%)),0,0)}
+    .hero-title .t-line{transform:translate3d(calc(var(--p, 0) * (50vw + 56%)),0,0)}
+    .hero-track{height:190vh}
+    .scroll-cue{bottom:16px;width:21px;height:33px}
+    .gate-title{font-size:clamp(34px,10.4vw,44px)}
+    .gate-card{margin-top:20px;border-radius:20px}
+    .gate-cta{padding:15px 14px;font-size:15px}
+    .gate-brand{margin-top:46px}
+  }
+  @media (max-width:560px){
+    form.apply{grid-template-columns:1fr}
+    .mc-bot{flex-direction:column;align-items:flex-start}
+    .stp .lbl{display:none}
+    .stp.active .lbl{display:inline}
+    .hero-sub{padding:0 6px}
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= พื้นหลังดาราจักรแดง-ดำ ================= -->
+<div class="bg" aria-hidden="true">
+  <div class="bg-base"></div>
+  <div class="bg-glow g1"></div>
+  <div class="bg-glow g2"></div>
+  <div class="bg-glow g3"></div>
+  <svg class="bg-planet" viewBox="0 0 1200 1200" fill="none">
+    <defs>
+      <radialGradient id="pBody" cx="68%" cy="28%" r="88%">
+        <stop offset="0%" stop-color="#310915"/>
+        <stop offset="52%" stop-color="#170510"/>
+        <stop offset="100%" stop-color="#060103"/>
+      </radialGradient>
+      <radialGradient id="pShade" cx="32%" cy="78%" r="82%">
+        <stop offset="0%" stop-color="#000" stop-opacity=".62"/>
+        <stop offset="55%" stop-color="#000" stop-opacity=".18"/>
+        <stop offset="100%" stop-color="#000" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="pRim" x1="18%" y1="0%" x2="86%" y2="82%">
+        <stop offset="0%" stop-color="#ff8b97" stop-opacity="0"/>
+        <stop offset="46%" stop-color="#ff9aa4" stop-opacity=".5"/>
+        <stop offset="100%" stop-color="#ffe1e4" stop-opacity=".95"/>
+      </linearGradient>
+      <linearGradient id="pRing" x1="0%" y1="0%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#ff7a86" stop-opacity="0"/>
+        <stop offset="28%" stop-color="#ff92a0" stop-opacity=".5"/>
+        <stop offset="70%" stop-color="#ffd6db" stop-opacity=".78"/>
+        <stop offset="100%" stop-color="#ff7a86" stop-opacity="0"/>
+      </linearGradient>
+      <filter id="pGlow" x="-40%" y="-40%" width="180%" height="180%">
+        <feGaussianBlur stdDeviation="16"/>
+      </filter>
+      <clipPath id="ringFront"><rect x="0" y="600" width="1200" height="600"/></clipPath>
+    </defs>
+    <!-- เงาเรืองแสงของวงแหวน -->
+    <g transform="rotate(-18 600 600)" opacity=".55" filter="url(#pGlow)">
+      <ellipse cx="600" cy="600" rx="560" ry="128" stroke="url(#pRing)" stroke-width="12"/>
+    </g>
+    <!-- วงแหวนด้านหลัง -->
+    <g transform="rotate(-18 600 600)" opacity=".8">
+      <ellipse cx="600" cy="600" rx="560" ry="128" stroke="url(#pRing)" stroke-width="2.4"/>
+    </g>
+    <!-- ดาวเคราะห์ -->
+    <circle cx="600" cy="600" r="330" fill="url(#pBody)"/>
+    <circle cx="600" cy="600" r="330" fill="url(#pShade)"/>
+    <!-- แสงขอบ (rim light) -->
+    <path d="M 600 270 A 330 330 0 0 1 930 600" stroke="url(#pRim)" stroke-width="6" stroke-linecap="round" filter="url(#pGlow)" opacity=".85"/>
+    <path d="M 600 270 A 330 330 0 0 1 930 600" stroke="url(#pRim)" stroke-width="1.6" stroke-linecap="round"/>
+    <!-- วงแหวนด้านหน้า -->
+    <g transform="rotate(-18 600 600)" clip-path="url(#ringFront)" opacity=".9">
+      <ellipse cx="600" cy="600" rx="560" ry="128" stroke="url(#pRing)" stroke-width="2.4"/>
+    </g>
+  </svg>
+  <canvas id="stars"></canvas>
+  <div class="bg-vignette"></div>
+  <div class="bg-grain"></div>
+</div>
+
+<div class="preview-flag">Preview · ตัวอย่างหน้าเว็บ</div>
+
+<!-- ================= Top bar ================= -->
+<header class="topbar" id="topbar">
+  <div class="tb-in">
+  <div class="brand">
+    <img src="../assets/logo-lrapx.png" alt="LrapX" class="brand-logo">
+    <div class="wordmark"><b>LRAPX</b> <span>COMMUNITY</span></div>
+  </div>
+  <div class="top-actions">
+    <span class="avatar-dot" title="บัญชี Discord"><span class="avatar" id="topAv">L</span><i></i></span>
+    <button class="icon-btn" id="menuToggle" type="button" aria-label="เมนู">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+    <div class="top-menu" id="topMenu">
+      <button type="button" data-goto="1">หน้าแรก</button>
+      <button type="button" data-goto="2">เข้าสู่ระบบ Discord</button>
+      <button type="button" data-goto="3">กรอกข้อมูล</button>
+      <div class="sep"></div>
+      <a href="https://lrapx-community.vercel.app" target="_blank" rel="noopener">เปิดเว็บจริง ↗</a>
+    </div>
+  </div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= หน้า 1 : Hero ================= -->
+  <section class="step on" data-panel="1">
+    <div class="hero-track">
+      <div class="hero-inner">
+        <h1 class="hero-title">
+          <span class="t-tag">Est. 2026 · Member Hub</span>
+          <span class="t-solid">LRAPX</span>
+          <span class="t-line">COMMUNITY</span>
+        </h1>
+        <div class="hero-rest">
+          <div class="badge"><i class="dot"></i> LRAPX COMMUNITY · OFFICIAL MEMBER HUB</div>
+          <p class="hero-sub">ยินดีต้อนรับสู่ LRAPX COMMUNITY — <b>ชุมชนสมาชิก Discord</b> อย่างเป็นทางการ</p>
+          <div class="hero-btns">
+            <button class="btn-white" type="button" id="startBtn">เข้าสู่ระบบด้วย Discord <span class="arrow">→</span></button>
+            <button class="btn-dark" type="button" id="rulesBtn">อ่านกฎชุมชน</button>
+          </div>
+          <a class="discord-link" href="https://lrapx-community.vercel.app/api/auth/discord" target="_blank" rel="noopener">
+            <span class="orb"></span> Discord ทางการ <span class="op">↗</span>
+          </a>
+          <div class="fx-hint">เลื่อนหน้าลง · ชื่อจะแยกออกจากกัน</div>
+        </div>
+        <div class="scroll-cue" aria-hidden="true"><span></span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stepper (เฉพาะหน้า 2–3) -->
+  <div class="stepper" id="stepper" aria-label="ขั้นตอน">
+    <button class="stp" type="button" data-goto="1"><span class="num">1</span><span class="lbl">หน้าแรก</span></button>
+    <div class="stp-line"></div>
+    <button class="stp" type="button" data-goto="2"><span class="num">2</span><span class="lbl">เข้าสู่ระบบ Discord</span></button>
+    <div class="stp-line"></div>
+    <button class="stp" type="button" data-goto="3"><span class="num">3</span><span class="lbl">กรอกข้อมูล</span></button>
+  </div>
+
+  <!-- ================= หน้า 2 : Gate (ต้องเข้าสู่ระบบ Discord ก่อน) ================= -->
+  <section class="step" data-panel="2">
+    <div class="gate" id="gate">
+      <span class="gate-eyebrow">Member Access · Verify</span>
+      <h1 class="gate-title">สมัครสมาชิก</h1>
+      <p class="gate-sub">กรอกข้อมูลตัวละคร (IC) และบัญชี Discord เพื่อยืนยันตัวตน ระบบจะตรวจสอบและมอบยศสมาชิกในเซิร์ฟเวอร์ให้อัตโนมัติ</p>
+
+      <div class="gate-err" id="gateErr" role="alert"></div>
+
+      <div class="gate-card">
+        <span class="gate-pill">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          Discord Verified
+        </span>
+        <h2>เข้าสู่ระบบก่อนยืนยันตัวตน</h2>
+        <p>ใช้บัญชี Discord เพื่อผูกข้อมูลตัวละครและรับยศสมาชิกในเซิร์ฟเวอร์</p>
+
+        <a class="discord-btn gate-cta" id="authBtn" href="https://lrapx-community.vercel.app/api/auth/discord" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0 12.6 12.6 0 0 0-.61-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.04.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.05 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12l.37-.3a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08 0l.37.3a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.88.9a.08.08 0 0 0-.04.1c.36.7.77 1.38 1.22 2a.08.08 0 0 0 .08.04 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg>
+          เข้าสู่ระบบด้วย Discord
+        </a>
+        <button class="gate-demo" id="demoAuth" type="button">ทดลองต่อในโหมดตัวอย่าง →</button>
+        <p class="gate-hint">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>ระบบจะพาไปยืนยันตัวตนที่ Discord แล้วกลับมาที่หน้านี้โดยอัตโนมัติ — ใช้ข้อมูลเพียงชื่อผู้ใช้และรูปโปรไฟล์</span>
+        </p>
+      </div>
+
+      <div class="gate-brand">
+        <img src="../assets/logo-lrapx.png" alt="LrapX Community">
+        <div class="gb-name"><b>LRAPX</b><span>Community</span></div>
+        <p class="gb-desc">พื้นที่รวมตัวของสมาชิก LrapX — เข้าร่วมชุมชน รับยศสมาชิกผ่าน Discord และติดตามข่าวสารของเซิร์ฟเวอร์ได้ในที่เดียว</p>
+        <div class="gb-social">
+          <a href="https://lrapx-community.vercel.app/api/auth/discord" target="_blank" rel="noopener">Discord Official</a>
+          <a href="https://www.lrapxstore.com" target="_blank" rel="noopener">LrapX Store</a>
+        </div>
+        <div class="gate-foot">
+          <button class="btn-back" type="button" id="backTo1">← ย้อนกลับหน้าแรก</button>
+          <button class="gate-rules" type="button" id="gateRules">อ่านกฎชุมชน</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= หน้า 3 : การ์ดสมาชิก + ฟอร์ม ================= -->
+  <div class="layout" id="layout">
+    <!-- Member card -->
+    <div class="member-card" aria-label="ตัวอย่างบัตรสมาชิก LrapX">
+      <div class="mc-top">
+        <div class="who">
+          <img src="../assets/logo-lrapx.png" alt="">
+          <div class="mc-brand">LrapX Community<small>Member Card</small></div>
+        </div>
+        <span class="mc-tag">Member Access</span>
+      </div>
+      <div class="mc-mid">
+        <div class="mc-id" id="mcId">LRX-••••••••</div>
+        <div class="mc-name" id="mcName">ชื่อสมาชิก · IC NAME</div>
+      </div>
+      <div class="mc-bot">
+        <div class="mc-field"><small>เริ่มต้น</small><b>14/12/2569</b></div>
+        <div class="mc-field"><small>หมดอายุ</small><b>14/12/2570</b></div>
+        <span class="mc-chip locked" id="mcChip">● รอยืนยัน</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <!-- ---------- หน้า 3 : กรอกข้อมูล ---------- -->
+      <section class="step" data-panel="3">
+        <div class="panel-head">
+          <div class="t"><small>Member Access</small><b>กรอกข้อมูล</b></div>
+          <span class="step-pill">03 / 03</span>
+        </div>
+        <div class="panel-body">
+          <div class="logged-in">
+            <div class="av" id="loAv">L</div>
+            <div>
+              <b id="loName">@lrapx_member</b>
+              <small id="loSub">ยืนยันบัญชี Discord แล้ว</small>
+            </div>
+            <span class="ok">✓ DISCORD</span>
+          </div>
+
+          <form class="apply" id="applyForm" autocomplete="off">
+            <div class="fld">
+              <label for="ic">ชื่อ IC <span>(ชื่อในเกม)</span></label>
+              <input id="ic" name="ic" placeholder="ชื่อในเกมของคุณ" required>
+            </div>
+            <div class="fld">
+              <label for="first">Name <span>(ชื่อจริง)</span></label>
+              <input id="first" name="first" placeholder="ชื่อจริง" required>
+            </div>
+            <div class="fld">
+              <label for="last">Last name <span>(นามสกุล)</span></label>
+              <input id="last" name="last" placeholder="นามสกุล" required>
+            </div>
+            <div class="fld">
+              <label for="age">อายุ</label>
+              <input id="age" name="age" type="number" min="13" max="99" placeholder="เช่น 18" required>
+            </div>
+            <div class="formerr" id="formErr" role="alert"></div>
+            <button class="submit" id="submitBtn" type="submit">ส่งใบสมัคร →</button>
+          </form>
+
+          <div class="success" id="successBox">
+            <b id="successTitle">✓ ส่งใบสมัครแล้ว</b>
+            <span id="successMsg">บอทได้มอบยศ LrapX Member ให้คุณเรียบร้อยแล้ว!</span>
+            <br><button class="again" type="button" id="againBtn">สมัครสมาชิกคนใหม่อีกครั้ง</button>
+          </div>
+
+          <p class="note">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+            ข้อมูล Discord จะใช้เพื่อยืนยันบัญชีและมอบยศเท่านั้น
+          </p>
+          <button class="btn-back" type="button" id="backTo2">← เปลี่ยนบัญชี Discord</button>
+        </div>
+      </section>
+    </div>
+  </div>
+</main>
+
+<!-- Modal กฎชุมชน -->
+<div class="modal-ov" id="rulesModal">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-label="กฎชุมชน">
+    <button class="modal-close" type="button" id="rulesClose" aria-label="ปิด">✕</button>
+    <h3>กฎชุมชน LrapX</h3>
+    <p class="sub">อ่านสั้น ๆ ก่อนสมัครสมาชิก (ตัวอย่าง)</p>
+    <ol>
+      <li><b>หนึ่งคนหนึ่งบัญชี</b> — ใช้บัญชี Discord ของตัวเองในการยืนยันตัวตน</li>
+      <li><b>ข้อมูลจริง</b> — กรอกชื่อ IC / ชื่อจริง / นามสกุล / อายุ ให้ถูกต้องเพื่อให้แอดมินตรวจสอบ</li>
+      <li><b>สุภาพ</b> — พูดจาสุภาพ ไม่ด่าทอ ไม่สแปมในเซิร์ฟเวอร์ Discord</li>
+      <li><b>ห้ามโกง</b> — ห้ามหลอกลวงหรือฉ้อโกงสมาชิกคนอื่นในชุมชน</li>
+      <li><b>ข้อมูลส่วนตัว</b> — Discord ใช้เพื่อยืนยันบัญชีและมอบยศเท่านั้น</li>
+    </ol>
+    <button class="modal-ok" type="button" id="rulesOk">รับทราบ</button>
+  </div>
+</div>
+
+<footer>
+  <div class="foot-in">
+    <span>© 2026 LrapX Community — ตัวอย่างหน้าเว็บ (Preview)</span>
+    <span>เว็บจริง: <a href="https://lrapx-community.vercel.app" target="_blank" rel="noopener">lrapx-community.vercel.app</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var $  = function(s, r){ return (r || document).querySelector(s); };
+  var $$ = function(s, r){ return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+  /* =========================================================
+     API จริงของ lrapx-community (ใช้งานได้จริงเมื่อเปิดบนโดเมนนั้น)
+     ========================================================= */
+  var API_LIVE = 'https://lrapx-community.vercel.app';
+  var LIVE_HOST_RE = /(^|\.)lrapx-community(-fithub466-7268)?\.vercel\.app$/i;
+  var isLive = LIVE_HOST_RE.test(location.hostname);
+  var apiBase = isLive ? '' : API_LIVE;
+
+  /* =========================================================
+     Steps & UI
+     ========================================================= */
+  var current = 1;
+  var discordConnected = false;
+  var demoMode = false;
+  var discordUser = null;
+  var submitting = false;
+  var submitted = false;
+
+  var layout = $('#layout');
+  var stepper = $('#stepper');
+  var heroInner = $('.hero-inner');
+  var heroTrack = $('.hero-track');
+  var heroRest = $('.hero-rest');
+  var topMenu = $('#topMenu');
+  var mcId = $('#mcId'), mcName = $('#mcName'), mcChip = $('#mcChip');
+  var applyForm = $('#applyForm'), submitBtn = $('#submitBtn'), successBox = $('#successBox');
+  var formErr = $('#formErr'), gateErr = $('#gateErr');
+  var topAv = $('#topAv'), loAv = $('#loAv'), loName = $('#loName'), loSub = $('#loSub');
+  var authBtn = $('#authBtn');
+  var demoAuth = $('#demoAuth');
+  var DEMO_LABEL = demoAuth ? demoAuth.textContent : '';
+
+  /* บนโดเมนจริงของเว็บ: ลิงก์ OAuth ใช้ relative path + เปิดในแท็บเดียวกัน, ซ่อนปุ่มโหมดตัวอย่าง */
+  if(isLive){
+    if(authBtn){
+      authBtn.setAttribute('href', '/api/auth/discord');
+      authBtn.removeAttribute('target');
+    }
+    if(demoAuth) demoAuth.style.display = 'none';
+  }
+
+  /* คำอธิบายใต้ปุ่ม: บนโดเมนจริง = กลับมาหน้านี้, บนพรีวิว = เป็นลิงก์ไประบบจริง */
+  var gHint = document.querySelector('.gate-hint span');
+  if(gHint && !isLive){
+    gHint.textContent = 'ปุ่มด้านบนคือระบบ Discord จริงของ lrapx-community — ยืนยันแล้วจะกลับเข้าสู่หน้าเว็บจริง หรือกดปุ่มด้านล่างเพื่อทดลองต่อในโหมดตัวอย่าง';
+  }
+
+  /* ข้อความ error ที่ Discord/OAuth ส่งกลับมา เช่น ?error=oauth_state */
+  var oauthError = /[?&]error=([^&#]+)/.exec(location.search);
+  if(oauthError && gateErr){
+    gateErr.textContent = 'เข้าสู่ระบบ Discord ไม่สำเร็จ (รหัส: ' + decodeURIComponent(oauthError[1]) + ') — กรุณาลองใหม่อีกครั้ง';
+    gateErr.classList.add('on');
+  }
+
+  /* รูปและชื่อ Discord — โครงสร้างเดียวกับ API จริง (/api/me → user.id, username, global_name, avatar) */
+  function discordAvatarURL(u){
+    if(!u || !u.id) return '';
+    if(u.avatar) return 'https://cdn.discordapp.com/avatars/' + u.id + '/' + u.avatar + '.png?size=128';
+    try{ return 'https://cdn.discordapp.com/embed/avatars/' + (Number(BigInt(u.id) >> 22n) % 6) + '.png'; }
+    catch(e){ return ''; }
+  }
+  function discordDisplayName(u){
+    if(!u) return '@lrapx_member';
+    if(u.global_name || u.username) return u.global_name || u.username;
+    return u.name || '@lrapx_member';
+  }
+  function fillAvatar(el, url, letter){
+    if(!el) return;
+    if(url){
+      el.innerHTML = '';
+      var im = document.createElement('img');
+      im.alt = ''; im.referrerPolicy = 'no-referrer'; im.src = url;
+      im.onerror = function(){ el.textContent = letter; };
+      el.appendChild(im);
+    } else {
+      el.textContent = letter;
+    }
+  }
+  function setUserUI(){
+    var live = discordConnected && !demoMode;
+    var nm = live ? discordDisplayName(discordUser) : '@lrapx_member';
+    var letter = String(nm).replace(/^@/, '').charAt(0).toUpperCase() || 'L';
+    var url = live ? discordAvatarURL(discordUser) : '';
+    fillAvatar(topAv, url, letter);
+    fillAvatar(loAv, url, letter);
+    if(loName) loName.textContent = nm;
+    if(loSub) loSub.textContent = discordConnected
+      ? (demoMode ? 'โหมดตัวอย่าง — ไม่ได้เชื่อม Discord จริง' : 'ยืนยันบัญชี Discord แล้ว')
+      : 'ยังไม่ได้เข้าสู่ระบบ Discord';
+  }
+
+  function connectDiscord(user, demo){
+    discordConnected = true; demoMode = !!demo; discordUser = user || { name: '@lrapx_member' };
+    if(mcChip){ mcChip.classList.remove('locked'); mcChip.textContent = '● ยืนยัน Discord แล้ว'; }
+    setUserUI();
+  }
+
+  function disconnectDiscord(){
+    discordConnected = false; demoMode = false; discordUser = null;
+    if(gateErr) gateErr.classList.remove('on');
+    if(mcChip){ mcChip.classList.add('locked'); mcChip.textContent = '● รอยืนยัน'; }
+    if(demoAuth){ demoAuth.disabled = false; demoAuth.textContent = DEMO_LABEL; }
+    setUserUI();
+  }
+
+  function go(n, instant){
+    current = Math.max(1, Math.min(3, n));
+    if(current === 2 && discordConnected) current = 3;   // ผ่าน gate แล้ว
+    if(current === 3 && !discordConnected) current = 2;  // ต้องยืนยัน Discord ก่อน
+
+    $$('.step').forEach(function(s){
+      s.classList.toggle('on', Number(s.getAttribute('data-panel')) === current);
+    });
+    $$('.stp').forEach(function(s){
+      var k = Number(s.getAttribute('data-goto'));
+      s.classList.toggle('active', k === current);
+      s.classList.toggle('done', k < current);
+    });
+    layout.classList.toggle('on', current === 3);
+    stepper.classList.toggle('on', current > 1);
+    topMenu.classList.remove('on');
+
+    if(current === 3){
+      setTimeout(function(){
+        var f = $('#ic');
+        if(f && !f.disabled) f.focus({ preventScroll: true });
+      }, 280);
+    }
+    window.scrollTo({ top: 0, behavior: (instant || current === 1) ? 'auto' : 'smooth' });
+    updateHero();
+  }
+
+  /* Hero scroll-split: LRAPX -> ซ้ายสุดขอบ, COMMUNITY -> ขวาสุดขอบ */
+  var ticking = false;
+  var advancing = false;
+  var lastP = -1, lastPE = '';
+  function updateHero(){
+    if(!heroTrack || !heroInner) return;
+    var rect = heroTrack.getBoundingClientRect();
+    var dist = heroTrack.offsetHeight - window.innerHeight;
+    /* เมื่ออยู่นอกหน้า 1 ไม่ต้องคำนวณ/เขียนสไตล์ทุกเฟรม (ลดงาน GPU บนมือถือ) */
+    var p = current !== 1 ? 0 : (dist > 0 ? Math.min(1, Math.max(0, -rect.top / dist)) : 0);
+    var pv = p.toFixed(4);
+    if(pv !== lastP){ lastP = pv; heroInner.style.setProperty('--p', pv); }
+    var pe = p > 0.3 ? 'none' : '';
+    if(heroRest && pe !== lastPE){ lastPE = pe; heroRest.style.pointerEvents = pe; }
+    // เลื่อนเกือบสุดทางของ hero แล้ว → ไปหน้าถัดไปอัตโนมัติ (เหมือน scroll-driven section)
+    if(current === 1 && !advancing && dist > 0 && p > 0.985){
+      advancing = true;
+      go(2, true);
+      setTimeout(function(){ advancing = false; }, 700);
+    }
+  }
+  function onScroll(){
+    if(ticking) return;
+    ticking = true;
+    requestAnimationFrame(function(){ ticking = false; updateHero(); updateTopbar(); });
+  }
+  var topbar = $('#topbar');
+  var lastScrollState = null;
+  function updateTopbar(){
+    var sc = (window.scrollY || 0) > 24;
+    if(topbar && sc !== lastScrollState){ lastScrollState = sc; topbar.classList.toggle('scrolled', sc); }
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  window.addEventListener('resize', onScroll);
+  updateHero();
+  updateTopbar();
+  setUserUI();
+
+  $('#startBtn').addEventListener('click', function(){ go(2); });
+  $('#backTo1').addEventListener('click', function(){ go(1); });
+  $('#backTo2').addEventListener('click', function(){ disconnectDiscord(); go(2); });
+
+  $$('[data-goto]').forEach(function(el){
+    el.addEventListener('click', function(){ go(Number(el.getAttribute('data-goto'))); });
+  });
+  $('#menuToggle').addEventListener('click', function(e){
+    e.stopPropagation();
+    topMenu.classList.toggle('on');
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.top-actions')) topMenu.classList.remove('on');
+  });
+
+  /* Modal กฎชุมชน */
+  var rulesModal = $('#rulesModal');
+  function closeRules(){ rulesModal.classList.remove('on'); }
+  $('#rulesBtn').addEventListener('click', function(){ rulesModal.classList.add('on'); });
+  var gateRules = $('#gateRules');
+  if(gateRules) gateRules.addEventListener('click', function(){ rulesModal.classList.add('on'); });
+  $('#rulesClose').addEventListener('click', closeRules);
+  $('#rulesOk').addEventListener('click', closeRules);
+  rulesModal.addEventListener('click', function(e){ if(e.target === rulesModal) closeRules(); });
+  document.addEventListener('keydown', function(e){
+    if(e.key === 'Escape'){ closeRules(); topMenu.classList.remove('on'); }
+  });
+
+  /* หน้า 2 : ปุ่มหลัก #authBtn = ลิงก์ OAuth จริง (/api/auth/discord)
+     ปุ่มรอง #demoAuth = โหมดตัวอย่างสำหรับพรีวิว (ไม่เชื่อม Discord จริง) */
+  if(demoAuth) demoAuth.addEventListener('click', function(){
+    if(discordConnected){ go(3); return; }
+    demoAuth.disabled = true;
+    demoAuth.textContent = 'กำลังเชื่อมต่อ (โหมดตัวอย่าง)…';
+    setTimeout(function(){
+      demoAuth.disabled = false;
+      demoAuth.textContent = DEMO_LABEL;
+      connectDiscord({ name: '@lrapx_member' }, true);
+      go(3);
+    }, 700);
+  });
+
+  /* ตรวจ session Discord จริงจาก /api/me
+     (ทำงานจริงเมื่อเปิดบนโดเมนของเว็บ หรือเมื่อ API เปิด CORS ให้) */
+  function checkSession(){
+    if(!window.fetch || navigator.onLine === false) return;
+    fetch(apiBase + '/api/me', { credentials: 'include', headers: { 'Accept': 'application/json' } })
+      .then(function(r){ return r.ok ? r.json() : null; })
+      .then(function(d){
+        if(d && d.user){
+          connectDiscord(d.user, false);
+          if(current === 1) go(3, true);
+        }
+      })
+      .catch(function(){ /* เปิดออฟไลน์/คนละโดเมน — ใช้โหมดตัวอย่างได้ตามปกติ */ });
+  }
+
+  /* หน้า 3 : ส่งใบสมัคร -> อัปเดตบัตร */
+  function randCode(){
+    var c = '';
+    for(var i = 0; i < 8; i++) c += Math.floor(Math.random() * 10);
+    return c;
+  }
+  function setBusy(b){
+    submitting = b;
+    if(!submitBtn) return;
+    if(b){
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> กำลังส่งใบสมัคร…';
+    } else if(!submitted){
+      submitBtn.disabled = false;
+      submitBtn.textContent = 'ส่งใบสมัคร →';
+    }
+  }
+  function showError(msg){
+    if(!formErr) return;
+    formErr.textContent = msg;
+    formErr.classList.add('on');
+  }
+  function showSuccess(live){
+    if(formErr) formErr.classList.remove('on');
+    submitted = true;
+    submitting = false;
+    /* เลขบัตรรูปแบบเดียวกับเว็บจริง: LRX- + 8 หลักท้ายของ Discord ID (โหมดตัวอย่างใช้เลขสุ่ม) */
+    var uid = (live && discordUser && discordUser.id) ? String(discordUser.id).slice(-8) : randCode();
+    mcId.textContent = 'LRX-' + uid;
+    mcName.textContent = ($('#ic').value.trim() || 'สมาชิกใหม่').toUpperCase();
+    mcChip.textContent = '● Active';
+    mcChip.classList.remove('locked');
+    var st = $('#successTitle'), sm = $('#successMsg');
+    if(st && sm){
+      if(live){
+        st.textContent = '✓ สำเร็จ — ได้รับยศแล้ว';
+        sm.textContent = 'บอทได้มอบยศ LrapX Member ให้คุณเรียบร้อยแล้ว!';
+      } else {
+        st.textContent = '✓ ส่งใบสมัครแล้ว (ตัวอย่าง)';
+        sm.textContent = 'โหมดตัวอย่าง — เว็บจริงบอทจะมอบยศ LrapX Member ให้อัตโนมัติ';
+      }
+    }
+    successBox.classList.add('on');
+    submitBtn.textContent = 'ส่งใบสมัครแล้ว ✓';
+    submitBtn.disabled = true;
+    $$('input', applyForm).forEach(function(i){ i.disabled = true; });
+  }
+
+  applyForm.addEventListener('submit', function(e){
+    e.preventDefault();
+    if(!discordConnected || submitting || submitted) return;
+    if(formErr) formErr.classList.remove('on');
+
+    /* ฟิลด์ตรงกับ API จริงของ lrapx-community: { icName, firstName, lastName, age } */
+    var payload = {
+      icName: $('#ic').value.trim(),
+      firstName: $('#first').value.trim(),
+      lastName: $('#last').value.trim(),
+      age: Number($('#age').value)
+    };
+
+    if(isLive && window.fetch){
+      /* โหมดจริง: ส่งไป /api/register พร้อม session cookie */
+      setBusy(true);
+      fetch('/api/register', {
+        method: 'POST', credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      })
+      .then(function(r){
+        return r.json().catch(function(){ return null; }).then(function(j){ return { ok: r.ok, status: r.status, body: j }; });
+      })
+      .then(function(res){
+        if(res.ok){
+          showSuccess(true);
+        } else {
+          var msg = (res.body && (res.body.error || res.body.message)) || ('ส่งใบสมัครไม่สำเร็จ (HTTP ' + res.status + ')');
+          showError(String(msg));
+          setBusy(false);
+        }
+      })
+      .catch(function(){
+        showError('เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ — ตรวจสอบอินเทอร์เน็ตแล้วลองใหม่อีกครั้ง');
+        setBusy(false);
+      });
+    } else {
+      /* โหมดตัวอย่าง (เปิดจากไฟล์พรีวิว): ลำดับการทำงานเดียวกับระบบจริง */
+      setBusy(true);
+      setTimeout(function(){ setBusy(false); showSuccess(false); }, 550);
+    }
+  });
+
+  /* เริ่มใหม่ */
+  $('#againBtn').addEventListener('click', function(){
+    submitted = false; submitting = false;
+    disconnectDiscord();
+    applyForm.reset();
+    $$('input', applyForm).forEach(function(i){ i.disabled = false; });
+    if(formErr) formErr.classList.remove('on');
+    submitBtn.disabled = false;
+    submitBtn.textContent = 'ส่งใบสมัคร →';
+    successBox.classList.remove('on');
+    mcId.textContent = 'LRX-••••••••';
+    mcName.textContent = 'ชื่อสมาชิก · IC NAME';
+    mcChip.classList.add('locked');
+    mcChip.textContent = '● รอยืนยัน';
+    go(1);
+  });
+
+  /* เริ่มทำงาน: ถ้ามี ?error= จาก OAuth → เปิดหน้า gate พร้อมแจ้งเตือน */
+  if(oauthError) go(2, true);
+  if(isLive) checkSession();
+
+  /* =========================================================
+     Starfield (canvas) — ดาวระยิบ + ดาวตก + parallax scroll
+     ========================================================= */
+  (function(){
+    var cv = $('#stars');
+    if(!cv || !cv.getContext) return;
+    var ctx = cv.getContext('2d');
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, stars = [], shoot = null, nextShoot = 4;
+    var pointer = { x: -9999, y: -9999 };
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    function rnd(a, b){ return a + Math.random() * (b - a); }
+
+    function build(){
+      var n = Math.round(W * H / 9000);
+      n = Math.min(260, Math.max(90, n));
+      stars = [];
+      for(var i = 0; i < n; i++){
+        var big = Math.random() < 0.07;
+        stars.push({
+          x: rnd(0, W), y: rnd(0, H),
+          r: big ? rnd(1.2, 1.9) : rnd(.35, .9),
+          a: rnd(.22, .85),
+          tw: rnd(.4, 1.7), ph: rnd(0, 6.283),
+          depth: rnd(.2, 1),
+          big: big,
+          warm: Math.random() < .5
+        });
+      }
+    }
+    function resize(){
+      W = window.innerWidth; H = window.innerHeight;
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      build();
+    }
+    function draw(ts){
+      var t = (ts || 0) * 0.001;
+      ctx.clearRect(0, 0, W, H);
+      var sy = (window.scrollY || 0) * 0.06;
+
+      for(var i = 0; i < stars.length; i++){
+        var s = stars[i];
+        var y = ((s.y - sy * (0.4 + s.depth)) % H + H) % H;
+        var tw = 0.55 + 0.45 * Math.sin(t * s.tw + s.ph);
+        var dx = s.x - pointer.x, dy = y - pointer.y;
+        var d2 = dx * dx + dy * dy;
+        var near = d2 < 21000 ? 1 - Math.sqrt(d2) / 145 : 0;
+        var alpha = Math.min(1, s.a * tw + near * .5);
+        var rad = s.r * (1 + near * .8);
+        var col = s.warm ? '255,226,218' : '255,192,198';
+
+        if(s.big){
+          var g = ctx.createRadialGradient(s.x, y, 0, s.x, y, rad * 7);
+          g.addColorStop(0, 'rgba(255,255,255,' + alpha.toFixed(3) + ')');
+          g.addColorStop(.25, 'rgba(' + col + ',' + (alpha * .5).toFixed(3) + ')');
+          g.addColorStop(1, 'rgba(' + col + ',0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(s.x, y, rad * 7, 0, 6.283); ctx.fill();
+          ctx.strokeStyle = 'rgba(255,255,255,' + (alpha * .5).toFixed(3) + ')';
+          ctx.lineWidth = .8;
+          ctx.beginPath();
+          ctx.moveTo(s.x - rad * 3.2, y); ctx.lineTo(s.x + rad * 3.2, y);
+          ctx.moveTo(s.x, y - rad * 3.2); ctx.lineTo(s.x, y + rad * 3.2);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = 'rgba(' + col + ',' + alpha.toFixed(3) + ')';
+          ctx.beginPath(); ctx.arc(s.x, y, rad, 0, 6.283); ctx.fill();
+        }
+      }
+
+      /* ดาวตกเป็นครั้งคราว */
+      if(!reduce){
+        if(!shoot && t > nextShoot){
+          shoot = { x: rnd(W * .15, W * .85), y: rnd(0, H * .32), vx: rnd(-7.4, -5.4), vy: rnd(3.2, 4.6), life: 1, len: rnd(90, 150) };
+        }
+        if(shoot){
+          shoot.x += shoot.vx; shoot.y += shoot.vy; shoot.life -= .016;
+          if(shoot.life <= 0 || shoot.x < -220 || shoot.y > H + 220){
+            shoot = null; nextShoot = t + rnd(5, 11);
+          } else {
+            var ex = shoot.x - shoot.vx * shoot.len / 7;
+            var ey = shoot.y - shoot.vy * shoot.len / 7;
+            var lg = ctx.createLinearGradient(shoot.x, shoot.y, ex, ey);
+            lg.addColorStop(0, 'rgba(255,255,255,' + (shoot.life * .85).toFixed(3) + ')');
+            lg.addColorStop(1, 'rgba(255,255,255,0)');
+            ctx.strokeStyle = lg; ctx.lineWidth = 1.4; ctx.lineCap = 'round';
+            ctx.beginPath(); ctx.moveTo(shoot.x, shoot.y); ctx.lineTo(ex, ey); ctx.stroke();
+          }
+        }
+      }
+
+      if(!reduce) requestAnimationFrame(draw);
+    }
+
+    window.addEventListener('pointermove', function(e){ pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    window.addEventListener('pointerdown', function(e){ pointer.x = e.clientX; pointer.y = e.clientY; }, { passive: true });
+    document.addEventListener('mouseleave', function(){ pointer.x = -9999; pointer.y = -9999; });
+    window.addEventListener('resize', function(){ resize(); if(reduce) draw(0); });
+
+    resize();
+    if(reduce) draw(0); else requestAnimationFrame(draw);
+  })();
+})();
+</script>
+</body>
+</html>
