@@ -56,9 +56,17 @@ module.exports = async function(req, res){
     if(pr.status === 204 || pr.status === 200){
       return lib.json(res, 200, { ok: true, cardId: 'LRX-' + String(s.u.id).slice(-8) });
     }
-    if(pr.status === 403) return lib.json(res, 500, { error: 'บอทไม่มีสิทธิ์มอบยศ — ตรวจสอบลำดับยศของบอทในเซิร์ฟเวอร์' });
-    const t = await pr.text().catch(function(){ return ''; });
-    return lib.json(res, 502, { error: 'มอบยศไม่สำเร็จ (Discord ' + pr.status + ')' + (t ? ': ' + String(t).slice(0, 120) : '') });
+    const discordError = await pr.json().catch(function(){ return {}; });
+    if(pr.status === 403 && discordError.code === 50013){
+      return lib.json(res, 500, { error: 'บอทไม่มีสิทธิ์มอบยศ: เปิดสิทธิ์ Manage Roles ให้บอท และย้ายยศของบอทให้อยู่สูงกว่ายศ LrapX Member ใน Server Settings > Roles จากนั้นลองส่งใบสมัครอีกครั้ง' });
+    }
+    if(pr.status === 403 && discordError.code === 50001){
+      return lib.json(res, 500, { error: 'บอทเข้าถึงเซิร์ฟเวอร์หรือยศนี้ไม่ได้: ตรวจสอบว่าเชิญบอทเข้าเซิร์ฟเวอร์แล้ว และ DISCORD_GUILD_ID / DISCORD_MEMBER_ROLE_ID ถูกต้อง' });
+    }
+    if(pr.status === 404){
+      return lib.json(res, 500, { error: 'ไม่พบยศที่ตั้งค่าไว้: ตรวจสอบ DISCORD_MEMBER_ROLE_ID ว่าเป็น ID ของยศ LrapX Member ในเซิร์ฟเวอร์นี้' });
+    }
+    return lib.json(res, 502, { error: 'มอบยศไม่สำเร็จ (Discord ' + pr.status + (discordError.code ? ', code ' + discordError.code : '') + ')' });
   }catch(e){
     return lib.json(res, 502, { error: 'เชื่อมต่อ Discord ไม่ได้ — ลองใหม่อีกครั้ง' });
   }
