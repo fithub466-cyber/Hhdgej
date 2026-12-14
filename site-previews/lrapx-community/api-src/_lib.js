@@ -3,7 +3,7 @@
 const crypto = require('crypto');
 
 const CLIENT_ID_FALLBACK = '1579118904762966140';
-const REDIRECT_FALLBACK = 'https://lrapx-community-fithub466-7268.vercel.app/api/auth/callback';
+const REDIRECT_FALLBACK = 'https://lrapx-community.vercel.app/api/auth/callback';
 const SESSION_COOKIE = 'lrapx_session';
 const CANON_HOST = 'lrapx-community.vercel.app';
 const APP_HOST_RE = /^lrapx-community(?:-fithub466-7268|-git-[a-z0-9-]+-fithub466-7268)?\.vercel\.app$/i;

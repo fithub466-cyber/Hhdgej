@@ -980,9 +980,10 @@
   var LIVE_HOST_RE = /(^|\.)lrapx-community(-fithub466-7268)?\.vercel\.app$/i;
   var isLive = LIVE_HOST_RE.test(location.hostname);
   var apiBase = isLive ? '' : API_LIVE;
-  /* โดเมนสำรอง (lrapx-community-site…) → พาไปเว็บหลักที่เชื่อม Discord OAuth ได้จริง */
-  if(/^lrapx-community-site(-[a-z0-9-]+)?\.vercel\.app$/i.test(location.hostname)){
-    try{ location.replace(API_LIVE + '/'); }catch(e){}
+  /* โดเมนสำรอง (alias ต่าง ๆ) → พาไปเว็บหลักที่เชื่อม Discord OAuth ได้จริง */
+  var CANON_HOST = 'lrapx-community.vercel.app';
+  if(location.hostname !== CANON_HOST && /^lrapx-community(-site)?(-[a-z0-9-]+)?\.vercel\.app$/i.test(location.hostname)){
+    try{ location.replace(API_LIVE + location.pathname + location.search); }catch(e){}
   }
 
   /* =========================================================
