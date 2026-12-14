@@ -270,6 +270,16 @@ async function createTemplate(guildId, template){
 }
 
 module.exports = async function(req, res){
+  if(req.method === 'GET'){
+    return sendJson(res, 200, {
+      ok: true,
+      service: 'discord-interactions',
+      publicKeyConfigured: /^[a-f0-9]{64}$/i.test(env('DISCORD_APP_PUBLIC_KEY')),
+      appConfigured: !!env('DISCORD_CLIENT_ID'),
+      guildConfigured: !!env('DISCORD_GUILD_ID'),
+      botTokenConfigured: !!env('DISCORD_BOT_TOKEN')
+    });
+  }
   if(req.method !== 'POST') return sendJson(res, 405, { error: 'method_not_allowed' });
   let rawBody;
   try{ rawBody = await readRawBody(req); }
