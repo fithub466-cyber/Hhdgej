@@ -135,16 +135,45 @@ function sendJson(res, status, body){
   res.end(JSON.stringify(body));
 }
 function readRawBody(req){
+  // Vercel may expose the buffered body directly; use it before listening to the stream.
+  const raw = req.rawBody;
+  if(Buffer.isBuffer(raw)) return Promise.resolve(raw);
+  if(typeof raw === 'string') return Promise.resolve(Buffer.from(raw));
+  const body = req.body;
+  if(Buffer.isBuffer(body)) return Promise.resolve(body);
+  if(typeof body === 'string') return Promise.resolve(Buffer.from(body));
+  if(body && typeof body === 'object') return Promise.resolve(Buffer.from(JSON.stringify(body)));
+
   return new Promise(function(resolve, reject){
     const chunks = [];
     let size = 0;
-    req.on('data', function(chunk){
+    let settled = false;
+    const finish = function(error, value){
+      if(settled) return;
+      settled = true;
+      clearTimeout(timer);
+      req.removeListener('data', onData);
+      req.removeListener('end', onEnd);
+      req.removeListener('error', onError);
+      if(error) reject(error); else resolve(value);
+    };
+    const onData = function(chunk){
       size += chunk.length;
-      if(size > 1024 * 1024){ reject(new Error('request_too_large')); req.destroy(); return; }
+      if(size > 1024 * 1024) return finish(new Error('request_too_large'));
       chunks.push(chunk);
-    });
-    req.on('end', function(){ resolve(Buffer.concat(chunks)); });
-    req.on('error', reject);
+    };
+    const onEnd = function(){ finish(null, Buffer.concat(chunks)); };
+    const onError = function(error){ finish(error); };
+    const timer = setTimeout(function(){ finish(new Error('request_body_timeout')); }, 2000);
+    if(req.readableEnded){
+      clearTimeout(timer);
+      if(body !== undefined) finish(null, Buffer.from(JSON.stringify(body)));
+      else finish(new Error('request_body_unavailable'));
+      return;
+    }
+    req.on('data', onData);
+    req.on('end', onEnd);
+    req.on('error', onError);
   });
 }
 function verifyRequest(req, rawBody){
@@ -244,17 +273,28 @@ module.exports = async function(req, res){
   if(req.method !== 'POST') return sendJson(res, 405, { error: 'method_not_allowed' });
   let rawBody;
   try{ rawBody = await readRawBody(req); }
-  catch(e){ return sendJson(res, 413, { error: 'request_too_large' }); }
-  if(!verifyRequest(req, rawBody)) return sendJson(res, 401, { error: 'invalid_signature' });
+  catch(e){
+    console.error('[discord-interactions] body read failed:', e && e.message || 'unknown');
+    return sendJson(res, 400, { error: 'request_body_unavailable' });
+  }
+  if(!verifyRequest(req, rawBody)){
+    console.warn('[discord-interactions] signature verification failed; bytes:', rawBody.length);
+    return sendJson(res, 401, { error: 'invalid_signature' });
+  }
+  console.info('[discord-interactions] signed request received; bytes:', rawBody.length);
 
   let interaction;
   try{ interaction = JSON.parse(rawBody.toString('utf8')); }
   catch(e){ return sendJson(res, 400, { error: 'invalid_json' }); }
-  if(interaction.type === 1) return sendJson(res, 200, { type: PONG });
+  if(interaction.type === 1){
+    console.info('[discord-interactions] signed PING acknowledged');
+    return sendJson(res, 200, { type: PONG });
+  }
   if(interaction.type !== 2 || !interaction.data || interaction.data.name !== 'create-room'){
     return sendJson(res, 400, { error: 'unsupported_interaction' });
   }
 
+  console.info('[discord-interactions] create-room command received');
   const applicationId = env('DISCORD_CLIENT_ID');
   const guildId = env('DISCORD_GUILD_ID');
   const botToken = env('DISCORD_BOT_TOKEN');
@@ -277,6 +317,7 @@ module.exports = async function(req, res){
 
   // Acknowledge Discord immediately; channel creation is processed after the 3-second deadline.
   sendJson(res, 200, { type: DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE, data: { flags: EPHEMERAL } });
+  console.info('[discord-interactions] deferred ACK sent; template:', selected.value);
   try{
     const result = await createTemplate(guildId, template);
     const note = result.created === 0
