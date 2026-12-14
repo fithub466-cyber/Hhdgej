@@ -230,62 +230,8 @@
   .stp-line{width:34px;height:1px;background:rgba(255,255,255,.14)}
 
   /* =========================================================
-     Layout 2 คอลัมน์ (หน้า 2–3)
+     หน้า 2 : Gate (Discord OAuth)
      ========================================================= */
-  .layout{display:none;grid-template-columns:1.04fr .96fr;gap:24px;margin-top:22px;align-items:start}
-  .layout.on{display:grid;animation:fadeUp .45s cubic-bezier(.22,.8,.3,1)}
-
-  /* ---- Member card ---- */
-  .member-card{position:relative;border-radius:26px;padding:28px;overflow:hidden;min-height:352px;
-    display:flex;flex-direction:column;justify-content:space-between;
-    border:1px solid rgba(255,190,196,.16);
-    background:
-      radial-gradient(120% 120% at 100% 0%,rgba(230,57,70,.24),rgba(230,57,70,0) 56%),
-      radial-gradient(90% 90% at 0% 100%,rgba(140,15,32,.36),rgba(140,15,32,0) 62%),
-      linear-gradient(160deg,#1d0810 0%,#100409 52%,#17060d 100%);
-    box-shadow:0 34px 90px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.08)}
-  .member-card::before{content:"";position:absolute;inset:0;pointer-events:none;
-    background-image:radial-gradient(rgba(255,180,188,.18) 1px,transparent 1.4px);background-size:18px 18px;
-    -webkit-mask-image:linear-gradient(120deg,#000 0%,transparent 58%);
-    mask-image:linear-gradient(120deg,#000 0%,transparent 58%);opacity:.7}
-  .member-card::after{content:"";position:absolute;right:-84px;top:-84px;width:280px;height:280px;border-radius:50%;
-    border:1px solid rgba(255,150,160,.26);
-    box-shadow:0 0 0 28px rgba(255,150,160,.05),0 0 0 58px rgba(255,150,160,.035),inset 0 0 60px rgba(230,57,70,.12);
-    pointer-events:none}
-  .mc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;position:relative}
-  .mc-top .who{display:flex;align-items:center;gap:12px}
-  .mc-top img{width:54px;height:54px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 14px rgba(230,57,70,.5))}
-  .mc-brand{font-weight:800;font-size:15px;letter-spacing:.1em;text-transform:uppercase;line-height:1.15;
-    background:linear-gradient(180deg,#ffffff,#ffc9cf 80%);-webkit-background-clip:text;background-clip:text;color:transparent}
-  .mc-brand small{display:block;font-size:9px;letter-spacing:.28em;color:var(--muted);-webkit-text-fill-color:var(--muted);font-weight:600;margin-top:3px}
-  .mc-tag{font-size:10px;letter-spacing:.22em;color:#1b0409;font-weight:700;
-    background:linear-gradient(90deg,#ffb3bb,#fff 55%,#ff8d99);padding:5px 11px;border-radius:999px;text-transform:uppercase;white-space:nowrap;
-    box-shadow:0 6px 18px rgba(255,120,134,.28)}
-  .mc-mid{position:relative;margin:28px 0 18px}
-  .mc-id{font-family:'Kanit',monospace;font-weight:700;font-size:clamp(27px,3.6vw,40px);letter-spacing:.14em;color:#fff0f2;
-    text-shadow:0 0 26px rgba(230,57,70,.45);font-variant-numeric:tabular-nums}
-  .mc-name{margin-top:5px;font-size:13px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
-  .mc-bot{position:relative;display:flex;justify-content:space-between;gap:14px;align-items:flex-end}
-  .mc-field small{display:block;font-size:9px;letter-spacing:.24em;text-transform:uppercase;color:#8f8087;margin-bottom:4px}
-  .mc-field b{font-size:14px;font-weight:600;color:#f6e9ec;letter-spacing:.04em;font-variant-numeric:tabular-nums}
-  .mc-chip{font-size:10px;letter-spacing:.16em;text-transform:uppercase;padding:4px 10px;border-radius:999px;white-space:nowrap;
-    color:#bfe9cf;border:1px solid rgba(120,210,155,.42);background:rgba(60,150,100,.14)}
-  .mc-chip.locked{color:#ffc6cc;border-color:rgba(255,130,145,.42);background:rgba(230,57,70,.14)}
-
-  /* ---- Panel ---- */
-  .panel{border-radius:26px;border:1px solid var(--line);
-    background:linear-gradient(180deg,#1b080f 0%,#11050a 55%,#0c0307 100%);
-    box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);
-    isolation:isolate}
-  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:20px 24px;
-    border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:26px 26px 0 0}
-  .panel-head .t small{display:block;font-size:10px;letter-spacing:.28em;text-transform:uppercase;color:#ff9aa5;font-weight:600}
-  .panel-head .t b{font-size:20px;font-weight:700;letter-spacing:.01em}
-  .step-pill{font-family:'Kanit',monospace;font-size:12px;font-weight:600;color:#ffd6da;
-    border:1px solid rgba(255,130,145,.35);background:rgba(230,57,70,.12);padding:6px 12px;border-radius:999px;letter-spacing:.09em}
-  .panel-body{padding:22px 24px 24px}
-
-  /* ---- หน้า 2 : Gate (ยังไม่เข้าสู่ระบบ Discord) ---- */
   .gate{max-width:720px;margin:0 auto;padding:clamp(8px,1.8vw,24px) 0 20px;display:flex;flex-direction:column;align-items:stretch}
   .gate-eyebrow{display:inline-flex;align-items:center;gap:12px;font-family:'Oxanium','Chakra Petch',sans-serif;font-weight:700;
     font-size:clamp(10px,.9vw,11.5px);letter-spacing:.36em;text-transform:uppercase;color:#ff8d99}
@@ -397,6 +343,203 @@
   .success .again{margin-top:10px;background:none;border:0;color:#ffb3bb;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
   .success .again:hover{filter:brightness(1.15)}
 
+  /* =========================================================
+     หน้า 3 : บัตรประชาชนสมาชิก + ฟอร์ม (full width, แนวตั้ง)
+     ========================================================= */
+  .layout{display:none;grid-template-columns:1fr;gap:18px;margin-top:20px;align-items:start;max-width:820px;margin-left:auto;margin-right:auto}
+  .layout.on{display:grid;animation:fadeUp .45s cubic-bezier(.22,.8,.3,1)}
+
+  /* ---- บัตรสมาชิก (light card แดงชมพู + ลายน้ำดาวอังคาร) ---- */
+  .member-card{position:relative;border-radius:22px;padding:20px 20px 16px;overflow:hidden;
+    border:1px solid rgba(255,150,160,.55);
+    background:
+      radial-gradient(560px 280px at 92% -30%,rgba(255,120,135,.45),rgba(255,120,135,0) 70%),
+      radial-gradient(480px 240px at 0% 110%,rgba(255,190,198,.55),rgba(255,190,198,0) 70%),
+      linear-gradient(160deg,#ffe3e7 0%,#ffc6ce 46%,#ff9dab 100%);
+    box-shadow:0 30px 80px rgba(230,57,70,.28),0 8px 24px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);
+    color:#4a0a14;isolation:isolate}
+  /* ลายน้ำดาราจักร */
+  .mc-wm{position:absolute;right:-40px;bottom:-70px;width:300px;height:300px;opacity:.2;pointer-events:none;
+    color:#8c0f20}
+  .mc-wm svg{width:100%;height:100%;display:block}
+  /* เส้นตารางพาสปอร์ตจางๆ */
+  .mc-grid{position:absolute;inset:0;pointer-events:none;opacity:.35;
+    background-image:linear-gradient(rgba(140,15,32,.09) 1px,transparent 1px),linear-gradient(90deg,rgba(140,15,32,.09) 1px,transparent 1px);
+    background-size:28px 28px;
+    -webkit-mask-image:linear-gradient(160deg,#000 0%,transparent 62%);
+    mask-image:linear-gradient(160deg,#000 0%,transparent 62%)}
+  .mc-top{position:relative;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+  .mc-top .who{display:flex;align-items:center;gap:12px;min-width:0}
+  .mc-top .who img{width:48px;height:48px;object-fit:contain;flex:none;filter:drop-shadow(0 4px 10px rgba(140,15,32,.35))}
+  .mc-headt{min-width:0}
+  .mc-headt b{display:block;font-family:'Chakra Petch',sans-serif;font-weight:700;font-size:clamp(17px,2.2vw,21px);line-height:1.15;color:#4a0a14;letter-spacing:.005em}
+  .mc-headt small{display:block;margin-top:3px;font-family:'Oxanium','Chakra Petch',sans-serif;font-weight:700;font-size:clamp(8.5px,.85vw,10.5px);
+    letter-spacing:.22em;text-transform:uppercase;color:#9c2634;line-height:1.35}
+  .mc-tag{flex:none;font-family:'Oxanium','Chakra Petch',sans-serif;font-weight:700;font-size:9.5px;letter-spacing:.22em;text-transform:uppercase;
+    color:#8c0f20;background:rgba(255,255,255,.72);border:1px solid rgba(140,15,32,.25);padding:5px 12px;border-radius:999px;
+    box-shadow:0 4px 12px rgba(140,15,32,.12);white-space:nowrap}
+  .mc-rule{position:relative;height:1px;margin:14px 0 12px;background:linear-gradient(90deg,rgba(140,15,32,.35),rgba(140,15,32,.12) 60%,transparent)}
+
+  /* แถว Resident ID */
+  .mc-idrow{position:relative;display:flex;align-items:baseline;gap:14px;flex-wrap:wrap}
+  .mc-idrow label{flex:none;width:96px;font-size:10px;line-height:1.35;color:#8c2634;font-weight:600}
+  .mc-idrow label span{display:block;font-family:'Oxanium','Chakra Petch',sans-serif;font-size:8.5px;letter-spacing:.14em;text-transform:uppercase;color:#a63c49;font-weight:700}
+  .mc-id{font-family:'Oxanium','Chakra Petch',monospace;font-weight:800;font-size:clamp(24px,4.4vw,38px);line-height:1;letter-spacing:.08em;
+    color:#7a0d1d;font-variant-numeric:tabular-nums;text-shadow:0 2px 0 rgba(255,255,255,.55)}
+
+  /* พื้นที่กลาง: ช่องข้อมูล + avatar */
+  .mc-body{position:relative;display:grid;grid-template-columns:1fr 150px;gap:16px;align-items:stretch;margin-top:12px}
+  .mc-data{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;align-content:start}
+  .mc-f{min-width:0}
+  .mc-f.wide{grid-column:1 / -1}
+  .mc-f small{display:block;font-size:9.5px;line-height:1.3;color:#8c2634;font-weight:600}
+  .mc-f small em{font-style:normal;font-family:'Oxanium','Chakra Petch',sans-serif;font-size:8px;letter-spacing:.12em;text-transform:uppercase;color:#a63c49}
+  .mc-f b{display:block;margin-top:3px;font-size:14px;font-weight:700;line-height:1.25;color:#5a0c18;letter-spacing:.01em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-height:18px}
+  .mc-f b.ph{color:rgba(90,12,24,.35);font-weight:600;letter-spacing:.12em}
+  .mc-f b.big{font-size:clamp(16px,2vw,19px);font-weight:700}
+  .mc-f b.ic{display:inline-block;padding:2px 10px 2px 8px;border-radius:8px;background:rgba(140,15,32,.14);border:1px dashed rgba(140,15,32,.38);color:#7a0d1d}
+  .mc-f b.ic.empty{background:none;border-style:dashed;color:rgba(90,12,24,.4);padding:2px 0;border:0}
+
+  /* ช่อง avatar ขวา */
+  .mc-avbox{position:relative;border-radius:16px;border:1px solid rgba(140,15,32,.25);overflow:hidden;
+    background:linear-gradient(180deg,rgba(255,255,255,.75),rgba(255,255,255,.4));
+    display:flex;align-items:center;justify-content:center;min-height:118px;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 18px rgba(140,15,32,.1)}
+  .mc-avbox svg.mc-avph{width:58px;height:58px;color:rgba(140,15,32,.35)}
+  .mc-avbox img{width:100%;height:100%;object-fit:cover;display:block;position:absolute;inset:0}
+  .mc-avtag{position:absolute;left:0;right:0;bottom:0;padding:4px 0;text-align:center;
+    font-family:'Oxanium','Chakra Petch',sans-serif;font-weight:700;font-size:8px;letter-spacing:.18em;text-transform:uppercase;
+    color:#7a0d1d;background:rgba(255,255,255,.72);border-top:1px solid rgba(140,15,32,.18)}
+
+  /* แถวล่าง: วันออกบัตร / หมดอายุ / สถานะบัตร */
+  .mc-bot{position:relative;display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin-top:14px;padding-top:12px;
+    border-top:1px solid rgba(140,15,32,.18);flex-wrap:wrap}
+  .mc-fields2{display:flex;gap:22px;flex-wrap:wrap}
+  .mc-field small{display:block;font-size:9px;line-height:1.3;color:#8c2634;font-weight:600;margin-bottom:2px}
+  .mc-field small em{font-style:normal;font-family:'Oxanium','Chakra Petch',sans-serif;font-size:7.5px;letter-spacing:.1em;text-transform:uppercase;color:#a63c49}
+  .mc-field b{font-size:13.5px;font-weight:700;color:#5a0c18;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+  .mc-chip{font-family:'Oxanium','Chakra Petch',sans-serif;font-size:9.5px;letter-spacing:.14em;text-transform:uppercase;padding:5px 12px;border-radius:999px;white-space:nowrap;
+    color:#136038;border:1px solid rgba(19,96,56,.35);background:rgba(60,170,110,.2);font-weight:700}
+  .mc-chip.locked{color:#8c0f20;border-color:rgba(140,15,32,.32);background:rgba(140,15,32,.1)}
+
+  /* ---- แผงฟอร์ม ---- */
+  .panel{border-radius:24px;border:1px solid var(--line);
+    background:linear-gradient(180deg,#1b080f 0%,#11050a 55%,#0c0307 100%);
+    box-shadow:0 34px 90px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.07);isolation:isolate}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 22px;
+    border-bottom:1px solid var(--line);background:rgba(255,255,255,.025);border-radius:24px 24px 0 0}
+  .panel-head .ph-l{display:flex;align-items:center;gap:12px;min-width:0}
+  .panel-head .ph-ico{width:38px;height:38px;flex:none;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:rgba(230,57,70,.14);border:1px solid rgba(255,130,145,.32);color:#ff9aa5}
+  .panel-head .ph-ico svg{width:19px;height:19px}
+  .panel-head .t small{display:block;font-size:9.5px;letter-spacing:.26em;text-transform:uppercase;color:#ff9aa5;font-weight:600}
+  .panel-head .t b{font-size:19px;font-weight:700;letter-spacing:.01em}
+  .step-pill{font-family:'Oxanium','Chakra Petch',monospace;font-size:11px;font-weight:700;color:#ffd6da;
+    border:1px solid rgba(255,130,145,.35);background:rgba(230,57,70,.12);padding:6px 12px;border-radius:999px;letter-spacing:.09em}
+  .panel-body{padding:0}
+
+  /* ผู้ใช้ Discord ที่ล็อกอิน */
+  .logged-in{display:flex;align-items:center;gap:11px;padding:12px 22px;border-bottom:1px solid var(--line);background:rgba(60,150,100,.06)}
+  .logged-in .av{overflow:hidden}
+  .logged-in .av{width:34px;height:34px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;
+    font-weight:800;color:#fff;font-size:13px;background:linear-gradient(135deg,#5865F2,#8a90ff)}
+  .logged-in b{font-size:13.5px;display:block;line-height:1.25}
+  .logged-in small{display:block;font-size:11px;color:var(--muted)}
+  .logged-in .ok{margin-left:auto;font-family:'Oxanium','Chakra Petch',sans-serif;font-size:10px;font-weight:700;letter-spacing:.1em;color:#b9edcc;white-space:nowrap;
+    border:1px solid rgba(120,210,155,.45);background:rgba(60,150,100,.16);border-radius:999px;padding:4px 10px}
+
+  /* ข้อความ "ยังไม่กรอกอะไร" ของบัตร */
+  .mc-hintbar{display:flex;align-items:center;gap:8px;padding:11px 22px;border-bottom:1px solid var(--line);
+    font-size:11.5px;color:#b9a7ad;background:rgba(255,255,255,.015)}
+  .mc-hintbar svg{width:14px;height:14px;flex:none;color:#ff9aa5}
+  .mc-hintbar b{color:#ffd6da;font-weight:600}
+
+  /* ฟอร์มแบบ секции */
+  form.apply{display:flex;flex-direction:column;margin:0}
+  .fsec{padding:16px 22px 18px;border-bottom:1px solid var(--line)}
+  .fsec:last-of-type{border-bottom:0}
+  .fsec-h{display:flex;align-items:baseline;gap:9px;margin-bottom:10px}
+  .fsec-h .n{font-family:'Oxanium','Chakra Petch',monospace;font-size:11px;font-weight:700;color:#ff8d99;letter-spacing:.06em}
+  .fsec-h b{font-family:'Chakra Petch',sans-serif;font-size:15px;font-weight:700;color:#fff;letter-spacing:.005em}
+  .fsec-h small{margin-left:auto;font-size:10.5px;color:var(--dim)}
+  .fsec-note{margin:-4px 0 12px;font-size:11.5px;color:var(--dim);line-height:1.55}
+  .fgrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .fgrid .full{grid-column:1 / -1}
+  .fld{display:flex;flex-direction:column;gap:6px;min-width:0}
+  .fld label{font-size:11.5px;letter-spacing:.02em;color:#d8c5ca;font-weight:600}
+  .fld label span{color:var(--dim);font-weight:400}
+  .fld input{height:46px;border-radius:12px;border:1px solid rgba(255,255,255,.11);background:rgba(8,3,6,.6);color:#fff;
+    padding:0 14px;font-size:14.5px;font-family:inherit;outline:none;transition:border-color .16s,box-shadow .16s,background .16s;min-width:0;width:100%}
+  .fld input::placeholder{color:#5e5057}
+  .fld input:hover{border-color:rgba(255,255,255,.2)}
+  .fld input:focus{border-color:rgba(255,120,135,.7);box-shadow:0 0 0 3px rgba(230,57,70,.18);background:rgba(12,4,8,.75)}
+  .fld input:disabled{opacity:.45;cursor:not-allowed}
+  .fld input.inv{border-color:rgba(255,120,135,.6)}
+  .fld .ferr{display:none;font-size:11px;color:#ff9aa5}
+  .fld.bad input{border-color:rgba(255,110,126,.65)}
+  .fld.bad .ferr{display:block}
+
+  /* Discord chip ภายในฟอร์ม */
+  .dc-row{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:12px;
+    border:1px solid rgba(88,101,242,.35);background:rgba(88,101,242,.1)}
+  .dc-row .dc-ic{width:32px;height:32px;border-radius:10px;flex:none;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(140deg,#6771f5,#5865F2 55%,#4750cf);color:#fff}
+  .dc-row .dc-ic svg{width:18px;height:18px}
+  .dc-row b{font-size:13px;display:block;line-height:1.25}
+  .dc-row small{font-size:11px;color:var(--muted);display:block}
+  .dc-row .dc-ok{margin-left:auto;font-family:'Oxanium','Chakra Petch',sans-serif;font-size:9.5px;font-weight:700;letter-spacing:.1em;
+    color:#b9edcc;border:1px solid rgba(120,210,155,.45);background:rgba(60,150,100,.16);border-radius:999px;padding:4px 9px;white-space:nowrap}
+
+  /* checkbox แบบการ์ด */
+  .chk{position:relative;display:flex;align-items:flex-start;gap:11px;padding:13px 14px;border-radius:13px;cursor:pointer;
+    border:1px solid rgba(255,255,255,.11);background:rgba(8,3,6,.45);transition:border-color .16s,background .16s}
+  .chk:hover{border-color:rgba(255,255,255,.2)}
+  .chk input{position:absolute;opacity:0;width:0;height:0}
+  .chk .box{width:20px;height:20px;flex:none;border-radius:6px;border:1.5px solid rgba(255,255,255,.28);display:flex;align-items:center;justify-content:center;
+    margin-top:1px;transition:all .16s;background:rgba(255,255,255,.04)}
+  .chk .box svg{width:13px;height:13px;opacity:0;transform:scale(.5);transition:all .16s;color:#fff}
+  .chk input:checked + .box{background:linear-gradient(135deg,#a51426,#e63946);border-color:transparent;box-shadow:0 0 14px rgba(230,57,70,.5)}
+  .chk input:checked + .box svg{opacity:1;transform:none}
+  .chk input:focus-visible + .box{outline:2px solid rgba(255,130,145,.85);outline-offset:2px}
+  .chk .ct b{display:block;font-size:13.5px;font-weight:700;color:#fff;line-height:1.35}
+  .chk .ct b i{font-style:normal;color:#ff9aa5;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .chk .ct small{display:block;margin-top:3px;font-size:11px;color:var(--muted);line-height:1.5}
+  .chk.bad{border-color:rgba(255,110,126,.65);background:rgba(230,57,70,.08)}
+
+  .formerr{display:none;margin:0 22px 4px;padding:11px 14px;border-radius:12px;border:1px solid rgba(255,110,126,.45);
+    background:rgba(230,57,70,.12);color:#ffd3d8;font-size:13px;line-height:1.55}
+  .formerr.on{display:block}
+
+  .fsub{display:flex;flex-direction:column;gap:8px;padding:16px 22px 18px;border-top:1px solid var(--line)}
+  .submit{display:flex;align-items:center;justify-content:center;gap:9px;height:52px;border-radius:14px;border:0;cursor:pointer;width:100%;
+    background:linear-gradient(90deg,#8c0f20,#e63946 55%,#ff7c86);color:#fff;font-weight:800;font-size:15px;letter-spacing:.02em;
+    transition:transform .16s cubic-bezier(.22,.8,.3,1),filter .16s,box-shadow .16s,opacity .2s;
+    box-shadow:0 16px 38px rgba(230,57,70,.36),inset 0 1px 0 rgba(255,255,255,.25)}
+  .submit svg{width:17px;height:17px}
+  .submit:hover{filter:brightness(1.08);transform:translateY(-1px)}
+  .submit:active{transform:scale(.985)}
+  .submit:disabled{filter:none;background:rgba(255,255,255,.09);color:#8f7f85;cursor:not-allowed;transform:none;box-shadow:none;border:1px solid rgba(255,255,255,.08)}
+  .fsub-note{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:11.5px;color:var(--dim)}
+  .fsub-note .lock{display:inline-flex;align-items:center;gap:6px}
+  .fsub-note .lock svg{width:13px;height:13px;color:#ff9aa5}
+  .note{margin:0;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:8px;justify-content:center;text-align:center}
+  .note svg{width:14px;height:14px;flex:none;color:#ff9aa5}
+  .success{display:none;margin:0 22px 16px;padding:16px;border-radius:14px;border:1px solid rgba(120,210,155,.38);
+    background:rgba(60,150,100,.11);color:#cdeed9;font-size:14px;text-align:center}
+  .success.on{display:block;animation:fadeUp .32s ease}
+  .success b{display:block;font-size:15px;margin-bottom:2px;color:#e9f9ef}
+  .success .again{margin-top:10px;background:none;border:0;color:#ffb3bb;font-size:13px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .success .again:hover{filter:brightness(1.15)}
+  .panel-foot{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;border-top:1px solid var(--line);flex-wrap:wrap}
+  .panel-foot .btn-back{margin:0;width:auto;padding:4px 0;font-size:12.5px;text-align:left;display:inline-flex;align-items:center;gap:6px}
+  .panel-foot .btn-back svg{width:14px;height:14px}
+  .panel-foot .rules-link{background:none;border:0;padding:4px 0;color:#b7a6ac;font-family:inherit;font-size:12.5px;cursor:pointer;
+    text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,150,160,.45);transition:color .15s}
+  .panel-foot .rules-link:hover{color:#fff}
+  .btn-back{display:block;width:100%;margin-top:14px;background:none;border:0;color:var(--dim);font-size:13px;cursor:pointer;padding:6px;transition:color .15s}
+  .btn-back:hover{color:#f0dfe3}
+
   /* ---- Modal กฎชุมชน ---- */
   .modal-ov{position:fixed;inset:0;z-index:200;display:none;align-items:center;justify-content:center;padding:20px;
     background:rgba(5,1,3,.84)}
@@ -438,7 +581,6 @@
     .scroll-cue{bottom:14px}
   }
   @media (max-width:920px){
-    .layout.on{grid-template-columns:1fr}
     .stp{font-size:11.5px}
     .stp-line{width:18px}
     .bg-planet{left:-300px;bottom:-340px;width:150vw}
@@ -455,12 +597,27 @@
     .gate-cta{padding:15px 14px;font-size:15px}
     .gate-brand{margin-top:46px}
   }
+  @media (max-width:640px){
+    .mc-body{grid-template-columns:1fr 104px;gap:12px}
+    .mc-avbox{min-height:104px;border-radius:13px}
+    .mc-avbox svg.mc-avph{width:42px;height:42px}
+    .fgrid{grid-template-columns:1fr}
+    .mc-top .who img{width:42px;height:42px}
+    .mc-idrow label{width:80px}
+    .mc-f b{font-size:13px}
+    .fsec{padding:14px 16px 16px}
+    .formerr{margin:0 16px 4px}
+    .fsub{padding:14px 16px 16px}
+    .panel-foot{padding:12px 16px}
+    .logged-in{padding:11px 16px}
+    .mc-hintbar{padding:10px 16px}
+  }
   @media (max-width:560px){
-    form.apply{grid-template-columns:1fr}
-    .mc-bot{flex-direction:column;align-items:flex-start}
     .stp .lbl{display:none}
     .stp.active .lbl{display:inline}
     .hero-sub{padding:0 6px}
+    .mc-idrow label{display:none}
+    .mc-fields2{gap:16px}
   }
 </style>
 </head>
@@ -629,24 +786,55 @@
     </div>
   </section>
 
-  <!-- ================= หน้า 3 : การ์ดสมาชิก + ฟอร์ม ================= -->
+  <!-- ================= หน้า 3 : บัตรสมาชิก + ฟอร์ม ================= -->
   <div class="layout" id="layout">
-    <!-- Member card -->
-    <div class="member-card" aria-label="ตัวอย่างบัตรสมาชิก LrapX">
+    <!-- บัตรสมาชิก Citizen ID -->
+    <div class="member-card" aria-label="บัตรสมาชิก LrapX Community">
+      <div class="mc-grid" aria-hidden="true"></div>
+      <div class="mc-wm" aria-hidden="true"><svg viewBox="0 0 200 200" fill="none" aria-hidden="true"><circle cx="100" cy="100" r="58" stroke="currentColor" stroke-width="3"/><ellipse cx="100" cy="100" rx="96" ry="26" transform="rotate(-24 100 100)" stroke="currentColor" stroke-width="3"/><circle cx="132" cy="66" r="10" fill="currentColor" opacity=".35"/><circle cx="72" cy="128" r="6" fill="currentColor" opacity=".3"/><circle cx="150" cy="120" r="3" fill="currentColor"/><circle cx="46" cy="62" r="2.5" fill="currentColor"/></svg></div>
       <div class="mc-top">
         <div class="who">
           <img src="../assets/logo-lrapx.png" alt="">
-          <div class="mc-brand">LrapX Community<small>Member Card</small></div>
+          <div class="mc-headt">
+            <b>บัตรประจำตัวสมาชิก</b>
+            <small>LRAPX COMMUNITY CITIZEN ID CARD</small>
+          </div>
         </div>
-        <span class="mc-tag">Member Access</span>
+        <span class="mc-tag">Preview</span>
       </div>
-      <div class="mc-mid">
+      <div class="mc-rule"></div>
+
+      <div class="mc-idrow">
+        <label>เลขประจำตัวสมาชิก<span>Resident ID</span></label>
         <div class="mc-id" id="mcId">LRX-••••••••</div>
-        <div class="mc-name" id="mcName">ชื่อสมาชิก · IC NAME</div>
       </div>
+
+      <div class="mc-body">
+        <div class="mc-data">
+          <div class="mc-f wide">
+            <small>ชื่อตัวละคร / ชื่อIC <em>(IC)</em></small>
+            <b class="ic big" id="mcIc">กรอกชื่อ IC</b>
+          </div>
+          <div class="mc-f wide">
+            <small>ชื่อและนามสกุล <em>(IC)</em></small>
+            <b class="big" id="mcFull"><span class="ph">Firstname Lastname</span></b>
+          </div>
+          <div class="mc-f"><small>ชื่อ <em>Name</em></small><b id="mcFirst"><span class="ph">—</span></b></div>
+          <div class="mc-f"><small>นามสกุล <em>Last name</em></small><b id="mcLast"><span class="ph">—</span></b></div>
+          <div class="mc-f"><small>อายุ <em>Age</em></small><b id="mcAge"><span class="ph">—</span></b></div>
+          <div class="mc-f"><small>Discord <em>Username</em></small><b id="mcDisc"><span class="ph">@username</span></b></div>
+        </div>
+        <div class="mc-avbox" id="mcAv">
+          <svg class="mc-avph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 20.5c1.6-4 4.4-6 8-6s6.4 2 8 6"/></svg>
+          <span class="mc-avtag" id="mcAvTag">Photo</span>
+        </div>
+      </div>
+
       <div class="mc-bot">
-        <div class="mc-field"><small>เริ่มต้น</small><b>14/12/2569</b></div>
-        <div class="mc-field"><small>หมดอายุ</small><b>14/12/2570</b></div>
+        <div class="mc-fields2">
+          <div class="mc-field"><small>วันออกบัตร <em>Issue</em></small><b id="mcIssue">14/12/2569</b></div>
+          <div class="mc-field"><small>หมดอายุ <em>Expiry</em></small><b>14/12/2570</b></div>
+        </div>
         <span class="mc-chip locked" id="mcChip">● รอยืนยัน</span>
       </div>
     </div>
@@ -655,51 +843,100 @@
       <!-- ---------- หน้า 3 : กรอกข้อมูล ---------- -->
       <section class="step" data-panel="3">
         <div class="panel-head">
-          <div class="t"><small>Member Access</small><b>กรอกข้อมูล</b></div>
+          <div class="ph-l">
+            <span class="ph-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M3 12h18"/></svg></span>
+            <div class="t"><small>Member Access</small><b>ทำบัตรสมาชิก</b></div>
+          </div>
           <span class="step-pill">03 / 03</span>
         </div>
-        <div class="panel-body">
-          <div class="logged-in">
-            <div class="av" id="loAv">L</div>
-            <div>
-              <b id="loName">@lrapx_member</b>
-              <small id="loSub">ยืนยันบัญชี Discord แล้ว</small>
+
+        <div class="logged-in">
+          <div class="av" id="loAv">L</div>
+          <div>
+            <b id="loName">@lrapx_member</b>
+            <small id="loSub">ยืนยันบัญชี Discord แล้ว</small>
+          </div>
+          <span class="ok">✓ DISCORD</span>
+        </div>
+
+        <div class="mc-hintbar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16.5v.01"/></svg>
+          <span>ยังไม่แน่ใจว่าต้องกรอกอะไร? ดู<b>กฎชุมชน</b>ก่อนได้เลย</span>
+        </div>
+
+        <form class="apply" id="applyForm" autocomplete="off" novalidate>
+          <!-- 01 ข้อมูลตัวละคร -->
+          <div class="fsec">
+            <div class="fsec-h"><span class="n">01</span><b>ข้อมูลตัวละคร (IC)</b><small>ใช้ชื่อนี้บนบัตรสมาชิก</small></div>
+            <div class="fgrid">
+              <div class="fld full">
+                <label for="ic">ชื่อ IC <span>(ชื่อในเกม)</span></label>
+                <input id="ic" name="ic" placeholder="เช่น LRAPX_Pro" maxlength="32" required>
+                <span class="ferr">กรอกชื่อ IC ในเกม (2–32 ตัวอักษร)</span>
+              </div>
+              <div class="fld">
+                <label for="first">Name <span>(ชื่อจริง)</span></label>
+                <input id="first" name="first" placeholder="ชื่อจริง" maxlength="50" required>
+                <span class="ferr">กรุณากรอกชื่อจริง</span>
+              </div>
+              <div class="fld">
+                <label for="last">Last name <span>(นามสกุล)</span></label>
+                <input id="last" name="last" placeholder="นามสกุล" maxlength="50" required>
+                <span class="ferr">กรุณากรอกนามสกุล</span>
+              </div>
+              <div class="fld">
+                <label for="age">อายุ <span>(ต้อง 13 ปีขึ้นไป)</span></label>
+                <input id="age" name="age" type="number" inputmode="numeric" min="13" max="99" placeholder="เช่น 18" required>
+                <span class="ferr">อายุต้องอยู่ระหว่าง 13–99 ปี</span>
+              </div>
             </div>
-            <span class="ok">✓ DISCORD</span>
           </div>
 
-          <form class="apply" id="applyForm" autocomplete="off">
-            <div class="fld">
-              <label for="ic">ชื่อ IC <span>(ชื่อในเกม)</span></label>
-              <input id="ic" name="ic" placeholder="ชื่อในเกมของคุณ" required>
+          <!-- 02 บัญชี Discord -->
+          <div class="fsec">
+            <div class="fsec-h"><span class="n">02</span><b>บัญชี Discord</b></div>
+            <div class="dc-row">
+              <span class="dc-ic"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.32 4.37a19.8 19.8 0 0 0-4.89-1.52.07.07 0 0 0-.08.04c-.21.38-.44.87-.6 1.25a18.3 18.3 0 0 0-5.5 0 12.6 12.6 0 0 0-.61-1.25.08.08 0 0 0-.08-.04 19.7 19.7 0 0 0-4.88 1.52.07.07 0 0 0-.04.03C.53 9.05-.32 13.58.1 18.06a.08.08 0 0 0 .03.05 19.9 19.9 0 0 0 5.99 3.03.08.08 0 0 0 .08-.03c.46-.63.87-1.3 1.22-2a.08.08 0 0 0-.04-.11 13.1 13.1 0 0 1-1.87-.9.08.08 0 0 1-.01-.12l.37-.3a.07.07 0 0 1 .08-.01 14.2 14.2 0 0 0 12.06 0 .07.07 0 0 1 .08 0l.37.3a.08.08 0 0 1 0 .13c-.6.35-1.22.65-1.88.9a.08.08 0 0 0-.04.1c.36.7.77 1.38 1.22 2a.08.08 0 0 0 .08.04 19.8 19.8 0 0 0 6-3.03.08.08 0 0 0 .03-.05c.5-5.18-.84-9.67-3.55-13.66a.06.06 0 0 0-.03-.03zM8.02 15.33c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.96 2.42-2.16 2.42zm7.97 0c-1.18 0-2.16-1.08-2.16-2.42 0-1.33.96-2.42 2.16-2.42 1.21 0 2.18 1.1 2.16 2.42 0 1.34-.95 2.42-2.16 2.42z"/></svg></span>
+              <div>
+                <b id="dcRowName">@lrapx_member</b>
+                <small>บัญชีนี้จะใช้ยืนยันตัวตนและรับยศสมาชิก</small>
+              </div>
+              <span class="dc-ok">✓ LINKED</span>
             </div>
-            <div class="fld">
-              <label for="first">Name <span>(ชื่อจริง)</span></label>
-              <input id="first" name="first" placeholder="ชื่อจริง" required>
-            </div>
-            <div class="fld">
-              <label for="last">Last name <span>(นามสกุล)</span></label>
-              <input id="last" name="last" placeholder="นามสกุล" required>
-            </div>
-            <div class="fld">
-              <label for="age">อายุ</label>
-              <input id="age" name="age" type="number" min="13" max="99" placeholder="เช่น 18" required>
-            </div>
-            <div class="formerr" id="formErr" role="alert"></div>
-            <button class="submit" id="submitBtn" type="submit">ส่งใบสมัคร →</button>
-          </form>
-
-          <div class="success" id="successBox">
-            <b id="successTitle">✓ ส่งใบสมัครแล้ว</b>
-            <span id="successMsg">บอทได้มอบยศ LrapX Member ให้คุณเรียบร้อยแล้ว!</span>
-            <br><button class="again" type="button" id="againBtn">สมัครสมาชิกคนใหม่อีกครั้ง</button>
           </div>
 
-          <p class="note">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-            ข้อมูล Discord จะใช้เพื่อยืนยันบัญชีและมอบยศเท่านั้น
-          </p>
-          <button class="btn-back" type="button" id="backTo2">← เปลี่ยนบัญชี Discord</button>
+          <!-- 03 ข้อตกลงสมาชิก -->
+          <div class="fsec">
+            <div class="fsec-h"><span class="n">03</span><b>ข้อตกลงสมาชิก</b></div>
+            <label class="chk" id="agreeWrap" for="agree">
+              <input type="checkbox" id="agree" name="agree">
+              <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
+              <span class="ct">
+                <b>ข้าพเจ้าได้อ่านและยอมรับ <i id="agreeRules">กฎชุมชน LrapX</i> แล้ว</b>
+                <small>ระบบจะบันทึกเวลาและยอมรับกฎ همراهกับใบสมัครของคุณ</small>
+              </span>
+            </label>
+          </div>
+
+          <div class="formerr" id="formErr" role="alert"></div>
+
+          <div class="fsub">
+            <button class="submit" id="submitBtn" type="submit" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg> ส่งใบสมัคร</button>
+            <div class="fsub-note">
+              <span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ข้อมูล Discord ใช้ยืนยันบัญชีและมอบยศเท่านั้น</span>
+            </div>
+          </div>
+        </form>
+
+        <div class="success" id="successBox">
+          <b id="successTitle">✓ ส่งใบสมัครแล้ว</b>
+          <span id="successMsg">บอทได้มอบยศ LrapX Member ให้คุณเรียบร้อยแล้ว!</span>
+          <br><button class="again" type="button" id="againBtn">สมัครสมาชิกคนใหม่อีกครั้ง</button>
+        </div>
+
+        <div class="panel-foot">
+          <button class="btn-back" type="button" id="backTo2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg> เปลี่ยนบัญชี Discord</button>
+          <button class="rules-link" type="button" id="rulesBtn2">อ่านกฎชุมชน</button>
         </div>
       </section>
     </div>
@@ -760,7 +997,11 @@
   var heroTrack = $('.hero-track');
   var heroRest = $('.hero-rest');
   var topMenu = $('#topMenu');
-  var mcId = $('#mcId'), mcName = $('#mcName'), mcChip = $('#mcChip');
+  var mcId = $('#mcId'), mcChip = $('#mcChip');
+  var mcIc = $('#mcIc'), mcFull = $('#mcFull'), mcFirst = $('#mcFirst'), mcLast = $('#mcLast'), mcAge = $('#mcAge'), mcDisc = $('#mcDisc');
+  var mcAv = $('#mcAv'), mcAvTag = $('#mcAvTag');
+  var dcRowName = $('#dcRowName');
+  var agree = $('#agree'), agreeWrap = $('#agreeWrap');
   var applyForm = $('#applyForm'), submitBtn = $('#submitBtn'), successBox = $('#successBox');
   var formErr = $('#formErr'), gateErr = $('#gateErr');
   var topAv = $('#topAv'), loAv = $('#loAv'), loName = $('#loName'), loSub = $('#loSub');
@@ -825,12 +1066,51 @@
     if(loSub) loSub.textContent = discordConnected
       ? (demoMode ? 'โหมดตัวอย่าง — ไม่ได้เชื่อม Discord จริง' : 'ยืนยันบัญชี Discord แล้ว')
       : 'ยังไม่ได้เข้าสู่ระบบ Discord';
+    /* แถว Discord ในฟอร์ม + ช่อง Discord บนบัตร + รูปโปรไฟล์ในช่อง Photo */
+    var handle = '';
+    if(discordConnected){
+      if(demoMode) handle = '@lrapx_member';
+      else {
+        var un = (discordUser && (discordUser.username || discordUser.name)) || nm || '';
+        un = String(un).replace(/\s+/g, '');
+        handle = un ? (un.indexOf('@') === 0 ? un : '@' + un) : '@lrapx_member';
+      }
+    }
+    if(dcRowName) dcRowName.textContent = handle || '@lrapx_member';
+    if(mcDisc){
+      if(handle){
+        mcDisc.className = '';
+        mcDisc.textContent = handle;
+      } else {
+        mcDisc.className = '';
+        mcDisc.innerHTML = '<span class="ph">@username</span>';
+      }
+    }
+    if(mcAv){
+      var old = mcAv.querySelector('img'), svg = mcAv.querySelector('.mc-avph');
+      if(url){
+        if(!old){
+          old = document.createElement('img');
+          old.alt = ''; old.referrerPolicy = 'no-referrer';
+          old.onerror = function(){ old.remove(); if(svg) svg.style.display = ''; };
+          mcAv.insertBefore(old, mcAv.firstChild);
+        }
+        old.src = url;
+        if(svg) svg.style.display = 'none';
+        if(mcAvTag) mcAvTag.textContent = 'Discord';
+      } else {
+        if(old) old.remove();
+        if(svg) svg.style.display = '';
+        if(mcAvTag) mcAvTag.textContent = 'Photo';
+      }
+    }
   }
 
   function connectDiscord(user, demo){
     discordConnected = true; demoMode = !!demo; discordUser = user || { name: '@lrapx_member' };
     if(mcChip){ mcChip.classList.remove('locked'); mcChip.textContent = '● ยืนยัน Discord แล้ว'; }
     setUserUI();
+    syncCard();
   }
 
   function disconnectDiscord(){
@@ -839,6 +1119,7 @@
     if(mcChip){ mcChip.classList.add('locked'); mcChip.textContent = '● รอยืนยัน'; }
     if(demoAuth){ demoAuth.disabled = false; demoAuth.textContent = DEMO_LABEL; }
     setUserUI();
+    syncCard();
   }
 
   function go(n, instant){
@@ -859,6 +1140,7 @@
     topMenu.classList.remove('on');
 
     if(current === 3){
+      if(typeof syncCard === 'function') syncCard();
       setTimeout(function(){
         var f = $('#ic');
         if(f && !f.disabled) f.focus({ preventScroll: true });
@@ -905,6 +1187,7 @@
   updateHero();
   updateTopbar();
   setUserUI();
+  syncCard();
 
   $('#startBtn').addEventListener('click', function(){ go(2); });
   $('#backTo1').addEventListener('click', function(){ go(1); });
@@ -927,6 +1210,10 @@
   $('#rulesBtn').addEventListener('click', function(){ rulesModal.classList.add('on'); });
   var gateRules = $('#gateRules');
   if(gateRules) gateRules.addEventListener('click', function(){ rulesModal.classList.add('on'); });
+  var rulesBtn2 = $('#rulesBtn2');
+  if(rulesBtn2) rulesBtn2.addEventListener('click', function(){ rulesModal.classList.add('on'); });
+  var agreeRules = $('#agreeRules');
+  if(agreeRules) agreeRules.addEventListener('click', function(e){ e.preventDefault(); e.stopPropagation(); rulesModal.classList.add('on'); });
   $('#rulesClose').addEventListener('click', closeRules);
   $('#rulesOk').addEventListener('click', closeRules);
   rulesModal.addEventListener('click', function(e){ if(e.target === rulesModal) closeRules(); });
@@ -963,12 +1250,77 @@
       .catch(function(){ /* เปิดออฟไลน์/คนละโดเมน — ใช้โหมดตัวอย่างได้ตามปกติ */ });
   }
 
+  /* =========================================================
+     หน้า 3 : บัตรสด + validation
+     ========================================================= */
+  function ph(el, text){
+    if(!el) return;
+    el.innerHTML = '<span class="ph">' + text + '</span>';
+  }
+  function syncCard(){
+    var icV = $('#ic'), fV = $('#first'), lV = $('#last'), aV = $('#age');
+    if(!icV) return;
+    var ic = icV.value.trim(), fn = fV.value.trim(), ln = lV.value.trim(), ag = aV.value.trim();
+    if(mcIc){
+      if(ic){ mcIc.className = 'ic big'; mcIc.textContent = ic.toUpperCase(); }
+      else { mcIc.className = 'ic big empty'; mcIc.textContent = 'กรอกชื่อ IC'; }
+    }
+    if(mcFull){
+      var full = (fn + ' ' + ln).trim();
+      if(full) mcFull.textContent = full;
+      else mcFull.innerHTML = '<span class="ph">Firstname Lastname</span>';
+    }
+    if(mcFirst){ if(fn) mcFirst.textContent = fn; else ph(mcFirst, '—'); }
+    if(mcLast){ if(ln) mcLast.textContent = ln; else ph(mcLast, '—'); }
+    if(mcAge){ if(ag) mcAge.textContent = ag + ' ปี'; else ph(mcAge, '—'); }
+    updateSubmitState();
+  }
+  function fieldOk(key){
+    var el = document.getElementById(key); if(!el) return false;
+    var v = el.value.trim();
+    if(key === 'ic') return v.length >= 2 && v.length <= 32;
+    if(key === 'age'){ var n = Number(v); return v !== '' && n >= 13 && n <= 99 && Math.floor(n) === n; }
+    return v.length >= 1;
+  }
+  function formValid(){
+    return fieldOk('ic') && fieldOk('first') && fieldOk('last') && fieldOk('age') &&
+           !!(agree && agree.checked) && !!discordConnected && !submitted && !submitting;
+  }
+  function updateSubmitState(){
+    if(!submitBtn) return;
+    if(submitting || submitted) return;
+    var ok = formValid();
+    submitBtn.disabled = !ok;
+  }
+  function markField(el, bad){
+    if(!el) return;
+    var fld = el.closest ? el.closest('.fld') : null;
+    if(fld) fld.classList.toggle('bad', !!bad);
+  }
+  ['ic','first','last','age'].forEach(function(k){
+    var el = document.getElementById(k); if(!el) return;
+    el.addEventListener('input', function(){
+      markField(el, el.value.trim() !== '' && !fieldOk(k));
+      syncCard();
+    });
+    el.addEventListener('blur', function(){
+      markField(el, el.value.trim() !== '' && !fieldOk(k));
+    });
+  });
+  if(agree){
+    agree.addEventListener('change', function(){
+      if(agreeWrap) agreeWrap.classList.toggle('bad', !agree.checked && false);
+      updateSubmitState();
+    });
+  }
+
   /* หน้า 3 : ส่งใบสมัคร -> อัปเดตบัตร */
   function randCode(){
     var c = '';
     for(var i = 0; i < 8; i++) c += Math.floor(Math.random() * 10);
     return c;
   }
+  var SUBMIT_HTML = submitBtn ? submitBtn.innerHTML : 'ส่งใบสมัคร';
   function setBusy(b){
     submitting = b;
     if(!submitBtn) return;
@@ -976,8 +1328,8 @@
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span> กำลังส่งใบสมัคร…';
     } else if(!submitted){
-      submitBtn.disabled = false;
-      submitBtn.textContent = 'ส่งใบสมัคร →';
+      submitBtn.innerHTML = SUBMIT_HTML;
+      updateSubmitState();
     }
   }
   function showError(msg){
@@ -992,7 +1344,7 @@
     /* เลขบัตรรูปแบบเดียวกับเว็บจริง: LRX- + 8 หลักท้ายของ Discord ID (โหมดตัวอย่างใช้เลขสุ่ม) */
     var uid = (live && discordUser && discordUser.id) ? String(discordUser.id).slice(-8) : randCode();
     mcId.textContent = 'LRX-' + uid;
-    mcName.textContent = ($('#ic').value.trim() || 'สมาชิกใหม่').toUpperCase();
+    if(mcIc) mcIc.textContent = ($('#ic').value.trim() || 'สมาชิกใหม่').toUpperCase();
     mcChip.textContent = '● Active';
     mcChip.classList.remove('locked');
     var st = $('#successTitle'), sm = $('#successMsg');
@@ -1006,7 +1358,7 @@
       }
     }
     successBox.classList.add('on');
-    submitBtn.textContent = 'ส่งใบสมัครแล้ว ✓';
+    submitBtn.innerHTML = SUBMIT_HTML.replace(/ส่งใบสมัคร/, 'ส่งใบสมัครแล้ว ✓').replace(/<svg[\s\S]*?<\/svg>/, '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>');
     submitBtn.disabled = true;
     $$('input', applyForm).forEach(function(i){ i.disabled = true; });
   }
@@ -1015,6 +1367,22 @@
     e.preventDefault();
     if(!discordConnected || submitting || submitted) return;
     if(formErr) formErr.classList.remove('on');
+    /* ตรวจความถูกต้องอีกรอบกันกรณี submit ด้วยคีย์บอร์ด */
+    var bad = false;
+    ['ic','first','last','age'].forEach(function(k){
+      var el = document.getElementById(k), ok = fieldOk(k);
+      markField(el, !ok);
+      if(!ok) bad = true;
+    });
+    if(agree && !agree.checked){
+      if(agreeWrap) agreeWrap.classList.add('bad');
+      bad = true;
+    }
+    if(bad){
+      showError('กรุณากรอกข้อมูลให้ครบและยอมรับกฎชุมชนก่อนส่งใบสมัคร');
+      updateSubmitState();
+      return;
+    }
 
     /* ฟิลด์ตรงกับ API จริงของ lrapx-community: { icName, firstName, lastName, age } */
     var payload = {
@@ -1061,14 +1429,15 @@
     disconnectDiscord();
     applyForm.reset();
     $$('input', applyForm).forEach(function(i){ i.disabled = false; });
+    $$('.fld.bad', applyForm).forEach(function(f){ f.classList.remove('bad'); });
+    if(agreeWrap) agreeWrap.classList.remove('bad');
     if(formErr) formErr.classList.remove('on');
-    submitBtn.disabled = false;
-    submitBtn.textContent = 'ส่งใบสมัคร →';
+    submitBtn.innerHTML = SUBMIT_HTML;
     successBox.classList.remove('on');
     mcId.textContent = 'LRX-••••••••';
-    mcName.textContent = 'ชื่อสมาชิก · IC NAME';
     mcChip.classList.add('locked');
     mcChip.textContent = '● รอยืนยัน';
+    syncCard();
     go(1);
   });
 
