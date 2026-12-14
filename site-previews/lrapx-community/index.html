@@ -363,32 +363,33 @@
       radial-gradient(ellipse at 8% 100%,rgba(120,20,48,.35),transparent 38%),
       linear-gradient(132deg,#110a10 0%,#260b16 47%,#0c080e 100%);
     box-shadow:0 28px 68px rgba(0,0,0,.52),0 10px 35px rgba(194,21,52,.2),inset 0 1px 0 rgba(255,255,255,.13)}
-  .mc-front{z-index:1;color:#35151c;background-color:#f4e9e7;
-    background-image:linear-gradient(90deg,rgba(255,252,250,.92) 0%,rgba(255,249,248,.83) 52%,rgba(252,239,240,.58) 100%),url('card-orbit-bg.webp');
-    background-size:100% 100%;background-position:center;border-color:rgba(151,49,66,.38);
-    box-shadow:0 28px 68px rgba(0,0,0,.42),0 10px 32px rgba(194,21,52,.12),inset 0 1px 0 rgba(255,255,255,.84)}
-  .mc-front .mc-grid{opacity:.12;background-image:linear-gradient(118deg,transparent 0 46%,rgba(111,25,43,.1) 46.2%,transparent 46.6%),
-      linear-gradient(rgba(111,25,43,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(111,25,43,.025) 1px,transparent 1px)}
-  .mc-front .mc-wm{color:#8f283b;opacity:.075}
-  .mc-front .mc-headt b{color:#431720}
-  .mc-front .mc-headt small{color:#9b3342}
-  .mc-front .mc-tag{color:#812436;background:rgba(255,255,255,.72);border-color:rgba(128,37,53,.22);box-shadow:0 4px 16px rgba(72,15,28,.08)}
-  .mc-front .mc-rule{background:linear-gradient(90deg,rgba(128,37,53,.42),rgba(128,37,53,.12) 64%,transparent)}
-  .mc-front .mc-idrow label{color:#792d3a}
-  .mc-front .mc-idrow label span{color:#a15c67}
-  .mc-front .mc-id{color:#681828;text-shadow:0 1px 0 rgba(255,255,255,.78),0 0 15px rgba(255,83,108,.14)}
-  .mc-front .mc-f small{color:#782f3b}
-  .mc-front .mc-f small em{color:#a15e69}
-  .mc-front .mc-f b{color:#421821}
-  .mc-front .mc-f b.ph{color:rgba(66,24,33,.4)}
-  .mc-front .mc-f b.ic{background:rgba(178,37,61,.075);border-color:rgba(143,36,55,.24);color:#681828}
-  .mc-front .mc-f b.ic.empty{color:rgba(66,24,33,.42)}
-  .mc-front .mc-bot{border-top-color:rgba(128,37,53,.2)}
-  .mc-front .mc-field small{color:#782f3b}
-  .mc-front .mc-field small em{color:#a15e69}
-  .mc-front .mc-field b{color:#421821}
-  .mc-front .mc-chip.locked{color:#812436;border-color:rgba(143,36,55,.25);background:rgba(178,37,61,.07)}
-  .mc-front .mc-flip-hint{color:rgba(88,30,42,.62)}
+  /* Front palette follows the mark: carbon black, signal red and clean white; the orbit art stays a quiet watermark. */
+  .mc-front{z-index:1;color:#17171a;background-color:#f0f0f1;
+    background-image:linear-gradient(90deg,rgba(250,250,251,.95) 0%,rgba(248,248,249,.87) 52%,rgba(239,238,240,.66) 100%),url('card-orbit-bg.webp');
+    background-size:100% 100%;background-position:center;border-color:rgba(220,28,47,.34);
+    box-shadow:0 28px 68px rgba(0,0,0,.42),0 10px 32px rgba(190,18,36,.13),inset 0 1px 0 rgba(255,255,255,.9)}
+  .mc-front .mc-grid{opacity:.11;background-image:linear-gradient(118deg,transparent 0 46%,rgba(27,27,30,.09) 46.2%,transparent 46.6%),
+      linear-gradient(rgba(27,27,30,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(27,27,30,.025) 1px,transparent 1px)}
+  .mc-front .mc-wm{color:#c81b2c;opacity:.065}
+  .mc-front .mc-headt b{color:#17171a}
+  .mc-front .mc-headt small{color:#a51322}
+  .mc-front .mc-tag{color:#a51322;background:rgba(255,255,255,.78);border-color:rgba(190,18,36,.23);box-shadow:0 4px 16px rgba(20,20,24,.07)}
+  .mc-front .mc-rule{background:linear-gradient(90deg,rgba(190,18,36,.42),rgba(35,35,39,.12) 64%,transparent)}
+  .mc-front .mc-idrow label{color:#333338}
+  .mc-front .mc-idrow label span{color:#77777d}
+  .mc-front .mc-id{color:#19191d;text-shadow:0 1px 0 rgba(255,255,255,.9),0 0 16px rgba(225,27,46,.12)}
+  .mc-front .mc-f small{color:#39393e}
+  .mc-front .mc-f small em{color:#85858b}
+  .mc-front .mc-f b{color:#19191d}
+  .mc-front .mc-f b.ph{color:rgba(25,25,29,.42)}
+  .mc-front .mc-f b.ic{background:rgba(225,27,46,.065);border-color:rgba(190,18,36,.24);color:#9a1422}
+  .mc-front .mc-f b.ic.empty{color:rgba(25,25,29,.44)}
+  .mc-front .mc-bot{border-top-color:rgba(32,32,36,.16)}
+  .mc-front .mc-field small{color:#39393e}
+  .mc-front .mc-field small em{color:#85858b}
+  .mc-front .mc-field b{color:#19191d}
+  .mc-front .mc-chip.locked{color:#a51322;border-color:rgba(190,18,36,.24);background:rgba(225,27,46,.055)}
+  .mc-front .mc-flip-hint{color:rgba(35,35,39,.58)}
   .mc-back{transform:rotateY(180deg);background:radial-gradient(ellipse at 50% 0%,rgba(232,44,75,.25),transparent 42%),
       linear-gradient(145deg,#0d0b12 0%,#1c0b15 55%,#09080d 100%)}
   .mc-front::after{content:"";position:absolute;z-index:8;inset:-45% auto -45% -55%;width:34%;pointer-events:none;
