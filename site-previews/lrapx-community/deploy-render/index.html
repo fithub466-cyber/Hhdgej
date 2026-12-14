@@ -345,9 +345,15 @@
   .layout{display:none;grid-template-columns:1fr;gap:18px;margin-top:20px;align-items:start;max-width:820px;margin-left:auto;margin-right:auto}
   .layout.on{display:grid;animation:fadeUp .45s cubic-bezier(.22,.8,.3,1)}
   .layout.member-only .panel{display:none}
+  .member-card-edit{display:none;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border:1px solid rgba(255,128,147,.24);border-radius:14px;background:rgba(65,10,23,.72);color:#e8c7cd;font-size:12px}
+  .layout.member-returning .member-card-edit{display:flex}
+  .member-card-edit button{flex:none;border:1px solid rgba(255,154,169,.4);border-radius:10px;padding:9px 12px;background:rgba(203,25,54,.22);color:#fff;font:inherit;font-weight:700;cursor:pointer}
+  .member-card-edit button:hover{background:rgba(203,25,54,.36)}
   .layout.member-returning .mc-f.wide,.layout.member-returning .mc-age-field{display:none!important}
   .layout.member-returning .mc-data{grid-template-columns:1fr}
   .stepper.member-only{display:none!important}
+  #cancelCardEdit{display:none}
+  .layout.member-editing #cancelCardEdit{display:inline-flex}
 
   /* ---- บัตรสมาชิก: Obsidian / Blood Moon, shared-size 3D flip card ---- */
   .member-card{position:relative;width:100%;height:410px;max-width:100%;perspective:1800px;cursor:pointer;outline:none;isolation:isolate;
@@ -922,6 +928,11 @@
       </div>
     </div>
 
+    <div class="member-card-edit" id="memberCardEditPrompt">
+      <span>ข้อมูลเดิมยังไม่ถูกบันทึกไว้ในเบราว์เซอร์นี้ เพิ่มข้อมูลลงบัตรได้ที่นี่</span>
+      <button type="button" id="editMemberCardBtn">เพิ่มข้อมูลบัตร</button>
+    </div>
+
     <div class="panel">
       <!-- ---------- หน้า 3 : กรอกข้อมูล ---------- -->
       <section class="step" data-panel="3">
@@ -996,7 +1007,7 @@
               <span class="box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg></span>
               <span class="ct">
                 <b>ข้าพเจ้าได้อ่านและยอมรับ <i id="agreeRules">กฎชุมชน LrapX</i> แล้ว</b>
-                <small>ระบบจะบันทึกเวลาและยอมรับกฎ همراهกับใบสมัครของคุณ</small>
+                <small>ข้อมูลที่กรอกจะเก็บไว้ในเบราว์เซอร์นี้เพื่อแสดงบัตรเมื่อกลับมา (ไม่ซิงก์ข้ามอุปกรณ์)</small>
               </span>
             </label>
           </div>
@@ -1005,6 +1016,7 @@
 
           <div class="fsub">
             <button class="submit" id="submitBtn" type="submit" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg> ส่งใบสมัคร</button>
+            <button class="btn-back" id="cancelCardEdit" type="button">ยกเลิก</button>
             <div class="fsub-note">
               <span class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> ข้อมูล Discord ใช้ยืนยันบัญชีและมอบยศเท่านั้น</span>
             </div>
@@ -1078,6 +1090,7 @@
   var demoMode = false;
   var discordUser = null;
   var isRegisteredMember = false;
+  var editingMemberCard = false;
   var submitting = false;
   var submitted = false;
 
@@ -1123,8 +1136,9 @@
   function setMemberOnly(active, returning){
     isRegisteredMember = !!active;
     if(layout){
-      layout.classList.toggle('member-only', isRegisteredMember);
-      layout.classList.toggle('member-returning', isRegisteredMember && !!returning);
+      layout.classList.toggle('member-only', isRegisteredMember && !editingMemberCard);
+      layout.classList.toggle('member-returning', isRegisteredMember && !!returning && !editingMemberCard);
+      layout.classList.toggle('member-editing', isRegisteredMember && editingMemberCard);
     }
     if(stepper) stepper.classList.toggle('member-only', isRegisteredMember);
     if(isRegisteredMember){
@@ -1134,6 +1148,33 @@
       if(successBox) successBox.classList.remove('on');
     }
     updateStartButton();
+  }
+  function memberCardStorageKey(userId){ return 'lrapx-member-card-v1:' + String(userId || ''); }
+  function saveMemberCardData(userId){
+    if(!userId) return;
+    try{
+      localStorage.setItem(memberCardStorageKey(userId), JSON.stringify({
+        icName: $('#ic').value.trim(), firstName: $('#first').value.trim(),
+        lastName: $('#last').value.trim(), age: $('#age').value.trim()
+      }));
+    }catch(e){ /* local storage may be disabled; card still works for this visit */ }
+  }
+  function restoreMemberCardData(userId){
+    if(!userId) return false;
+    try{
+      var data = JSON.parse(localStorage.getItem(memberCardStorageKey(userId)) || 'null');
+      if(!data || typeof data !== 'object') return false;
+      var age = Number(data.age);
+      if(typeof data.icName !== 'string' || data.icName.length < 2 || data.icName.length > 32 ||
+         typeof data.firstName !== 'string' || !data.firstName || typeof data.lastName !== 'string' || !data.lastName ||
+         !(age >= 13 && age <= 99 && Math.floor(age) === age)) return false;
+      $('#ic').value = data.icName;
+      $('#first').value = data.firstName;
+      $('#last').value = data.lastName;
+      $('#age').value = String(age);
+      syncCard();
+      return true;
+    }catch(e){ return false; }
   }
 
   /* บนโดเมนจริงของเว็บ: ลิงก์ OAuth ใช้ relative path + เปิดในแท็บเดียวกัน, ซ่อนปุ่มโหมดตัวอย่าง */
@@ -1248,6 +1289,7 @@
 
   function disconnectDiscord(){
     discordConnected = false; demoMode = false; discordUser = null;
+    editingMemberCard = false; submitted = false; submitting = false;
     setMemberOnly(false, false);
     if(gateErr) gateErr.classList.remove('on');
     if(mcChip){ mcChip.classList.add('locked'); mcChip.textContent = '● รอยืนยัน'; }
@@ -1376,7 +1418,8 @@
       .then(function(d){
         if(d && d.user){
           connectDiscord(d.user, false);
-          setMemberOnly(d.membershipStatus === 'member', d.membershipStatus === 'member');
+          var hasStoredCard = d.membershipStatus === 'member' && restoreMemberCardData(d.user.id);
+          setMemberOnly(d.membershipStatus === 'member', d.membershipStatus === 'member' && !hasStoredCard);
         }
       })
       .catch(function(){ /* เปิดออฟไลน์/คนละโดเมน — ใช้โหมดตัวอย่างได้ตามปกติ */ });
@@ -1415,14 +1458,14 @@
     return v.length >= 1;
   }
   function formValid(){
-    return fieldOk('ic') && fieldOk('first') && fieldOk('last') && fieldOk('age') &&
-           !!(agree && agree.checked) && !!discordConnected && !submitted && !submitting;
+    var fieldsValid = fieldOk('ic') && fieldOk('first') && fieldOk('last') && fieldOk('age');
+    var agreementValid = editingMemberCard || !!(agree && agree.checked);
+    return fieldsValid && agreementValid && !!discordConnected && (!submitted || editingMemberCard) && !submitting;
   }
   function updateSubmitState(){
     if(!submitBtn) return;
-    if(submitting || submitted) return;
-    var ok = formValid();
-    submitBtn.disabled = !ok;
+    if(submitting || (submitted && !editingMemberCard)) return;
+    submitBtn.disabled = !formValid();
   }
   function markField(el, bad){
     if(!el) return;
@@ -1469,10 +1512,32 @@
     formErr.textContent = msg;
     formErr.classList.add('on');
   }
+  $('#editMemberCardBtn').addEventListener('click', function(){
+    if(!isRegisteredMember || !discordConnected) return;
+    editingMemberCard = true;
+    applyForm.reset();
+    $$('input', applyForm).forEach(function(i){ i.disabled = false; });
+    $$('.fld.bad', applyForm).forEach(function(f){ f.classList.remove('bad'); });
+    if(formErr) formErr.classList.remove('on');
+    if(agreeWrap) agreeWrap.classList.remove('bad');
+    setMemberOnly(true, false);
+    submitBtn.innerHTML = 'บันทึกข้อมูลบัตร';
+    updateSubmitState();
+    go(3, true);
+  });
+  $('#cancelCardEdit').addEventListener('click', function(){
+    editingMemberCard = false;
+    applyForm.reset();
+    if(formErr) formErr.classList.remove('on');
+    submitBtn.innerHTML = SUBMIT_HTML;
+    setMemberOnly(true, true);
+    syncCard();
+  });
   function showSuccess(live){
     if(formErr) formErr.classList.remove('on');
     submitted = true;
     submitting = false;
+    if(live && discordUser && discordUser.id) saveMemberCardData(discordUser.id);
     /* เลขบัตรรูปแบบเดียวกับเว็บจริง: LRX- + 8 หลักท้ายของ Discord ID (โหมดตัวอย่างใช้เลขสุ่ม) */
     var uid = (live && discordUser && discordUser.id) ? String(discordUser.id).slice(-8) : randCode();
     mcId.textContent = 'LRX-' + uid;
@@ -1497,7 +1562,7 @@
 
   applyForm.addEventListener('submit', function(e){
     e.preventDefault();
-    if(!discordConnected || submitting || submitted) return;
+    if(!discordConnected || submitting || (submitted && !editingMemberCard)) return;
     if(formErr) formErr.classList.remove('on');
     /* ตรวจความถูกต้องอีกรอบกันกรณี submit ด้วยคีย์บอร์ด */
     var bad = false;
@@ -1506,12 +1571,12 @@
       markField(el, !ok);
       if(!ok) bad = true;
     });
-    if(agree && !agree.checked){
+    if(!editingMemberCard && agree && !agree.checked){
       if(agreeWrap) agreeWrap.classList.add('bad');
       bad = true;
     }
     if(bad){
-      showError('กรุณากรอกข้อมูลให้ครบและยอมรับกฎชุมชนก่อนส่งใบสมัคร');
+      showError(editingMemberCard ? 'กรุณากรอกชื่อ IC ชื่อ-นามสกุล และอายุให้ครบ' : 'กรุณากรอกข้อมูลให้ครบและยอมรับกฎชุมชนก่อนส่งใบสมัคร');
       updateSubmitState();
       return;
     }
@@ -1523,6 +1588,16 @@
       lastName: $('#last').value.trim(),
       age: Number($('#age').value)
     };
+
+    if(editingMemberCard){
+      saveMemberCardData(discordUser && discordUser.id);
+      editingMemberCard = false;
+      if(formErr) formErr.classList.remove('on');
+      submitBtn.innerHTML = SUBMIT_HTML;
+      syncCard();
+      setMemberOnly(true, false);
+      return;
+    }
 
     if(window.fetch){
       /* โหมดจริง: ส่งไป /api/register พร้อม session cookie */
