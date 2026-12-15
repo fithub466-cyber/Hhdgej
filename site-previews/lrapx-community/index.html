@@ -701,6 +701,34 @@
     .mc-idrow label{display:none}
     .mc-fields2{gap:16px}
   }
+
+  /* ---- premium foil identity pass: brighter artwork, gold frame, holographic seal ---- */
+  .mc-front{
+    background-image:linear-gradient(108deg,rgba(18,4,10,.94) 0%,rgba(61,7,20,.84) 48%,rgba(30,5,13,.58) 100%),url('card-orbit-bg.webp');
+    background-size:100% 100%,cover;
+    border-color:rgba(255,214,143,.68);
+    box-shadow:0 28px 68px rgba(0,0,0,.48),0 10px 34px rgba(201,17,43,.25),0 0 26px rgba(255,198,104,.12),inset 0 1px 0 rgba(255,246,218,.28)
+  }
+  .mc-front::before{content:"";position:absolute;z-index:0;inset:8px;border:1px solid rgba(255,218,155,.27);border-radius:15px;pointer-events:none;
+    background:linear-gradient(135deg,rgba(255,223,162,.66),transparent 22%) left top/52px 1px no-repeat,
+      linear-gradient(135deg,rgba(255,223,162,.66),transparent 22%) left top/1px 52px no-repeat,
+      linear-gradient(315deg,rgba(255,223,162,.58),transparent 22%) right bottom/52px 1px no-repeat,
+      linear-gradient(315deg,rgba(255,223,162,.58),transparent 22%) right bottom/1px 52px no-repeat}
+  .mc-front .mc-wm{opacity:.2;color:#ffd27e;filter:drop-shadow(0 0 14px rgba(255,171,68,.2))}
+  .mc-front .mc-grid{opacity:.16}
+  .mc-front .mc-tag{color:#ffe9b8;background:linear-gradient(135deg,rgba(255,218,149,.16),rgba(15,7,12,.72));border-color:rgba(255,218,149,.56);box-shadow:0 0 18px rgba(255,196,93,.12),inset 0 1px 0 rgba(255,248,223,.14)}
+  .mc-front .mc-rule{background:linear-gradient(90deg,rgba(255,220,154,.76),rgba(255,112,132,.34) 48%,transparent)}
+  .mc-front .mc-id{color:#fff0c9;text-shadow:0 1px 0 rgba(0,0,0,.32),0 0 20px rgba(255,203,108,.35)}
+  .mc-front .mc-idrow::after{content:"✦";flex:none;width:38px;height:38px;margin-left:auto;display:grid;place-items:center;border-radius:50%;
+    color:#ffe6a5;font-size:17px;border:1px solid rgba(255,218,139,.72);
+    background:radial-gradient(circle,rgba(255,226,156,.2) 0 38%,transparent 40%),repeating-conic-gradient(from 0deg,rgba(255,220,145,.1) 0 10deg,rgba(255,220,145,.34) 11deg 12deg,transparent 13deg 30deg);
+    box-shadow:0 0 0 3px rgba(255,213,137,.08),0 0 20px rgba(255,198,104,.2),inset 0 0 12px rgba(255,221,152,.14)}
+  .mc-front .mc-avbox{border-color:rgba(255,218,149,.68);box-shadow:0 0 0 4px rgba(255,205,115,.09),0 12px 28px rgba(0,0,0,.42),0 0 22px rgba(255,186,76,.16),inset 0 1px 0 rgba(255,255,255,.18)}
+  .mc-front .mc-avbox::before{border-color:rgba(255,231,184,.3)}
+  .mc-front .mc-avtag{color:#fff0cc;background:linear-gradient(90deg,rgba(111,57,15,.92),rgba(28,12,13,.94));border-top-color:rgba(255,218,149,.48)}
+  .mc-front .mc-chip.locked{color:#ffe7b1;border-color:rgba(255,214,143,.55);background:linear-gradient(120deg,rgba(154,95,21,.2),rgba(45,15,18,.36))}
+  .mc-front .mc-flip-hint{color:rgba(255,232,192,.82)}
+  @media(max-width:640px){.mc-front::before{inset:6px;border-radius:12px}.mc-front .mc-idrow::after{width:30px;height:30px;font-size:14px}}
 </style>
 </head>
 <body>
