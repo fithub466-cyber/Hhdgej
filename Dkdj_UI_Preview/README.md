@@ -20,8 +20,8 @@
 | `.rdg` ripple ตอนกดปุ่ม | `AttachRipple()` (วงชมพูจากจุดกด)
 | stagger `--d` บน `.page > *` | `StaggerIn()` (fade + pop ทีละบล็อก 45ms) |
 | `lrapx_logo.png` + `.brand-logo`/`.hero-logo` | `LoadLogoImage()` (raw GitHub URL + fallback rbxassetid) |
-| `.wm b` (ฟอนต์เด้ง jelly keyframes) | `FONT` + `MakeWordmark()` (สปริง Y + สเกล + หมุน ทีละตัวอักษร) |
-| คลิก `.wm` → `jump` คลื่น | WordmarkHit `MouseButton1Click` → กระโดดคลื่น + ประกายไฟ |
+| `.wm b` (ข้อความขอบแดงสไตล์โลโก้) | `MakeBrandText()` (TextStroke แดง + เงา + gradient) |
+| ตราสัญลักษณ์พื้นหลังโลโก้ | `MakeEmblem()` (ป้ายแดงเข้ม + โมโนแกรม + วงแหวนดาว) |
 
 ## หมายเหตุ
 

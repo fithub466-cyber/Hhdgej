@@ -77,8 +77,7 @@ const PAGES = {
         <img class="hero-logo" src="lrapx_logo.png" alt="LrapX Store">
         <div class="hero-brand">
           <div class="wm">${'LRAPX'.split('').map((c, i) => `<b style="--i:${i}">${c}</b>`).join('')}</div>
-          <div class="hero-row"><span class="farm-badge">STORE</span><span class="hero-tag">UI v0.2 · Farm-premium · ฟอนต์เวกเตอร์วาดเอง</span></div>
-          <div class="hero-hint">คลิกชื่อค่ายเพื่อให้มันเด้ง!</div>
+          <div class="hero-row"><span class="farm-badge">STORE</span><span class="hero-tag">UI v0.2 · Farm-premium · ธีมดำ-ชมพูพรีเมียม</span></div>
         </div>
       </div>`;
     const stats = [
@@ -228,16 +227,6 @@ function bind(root) {
   });
 }
 document.addEventListener('click', () => $$('.select.open').forEach(s => s.classList.remove('open')));
-
-/* คลิกชื่อค่าย : ตัวอักษรกระโดดเป็นคลื่น */
-document.addEventListener('click', e => {
-  const wm = e.target.closest('.wm');
-  if (!wm) return;
-  $$('b', wm).forEach((b, i) => setTimeout(() => {
-    b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
-    setTimeout(() => b.classList.remove('jump'), 640);
-  }, i * 75));
-});
 
 /* ripple : คลิกปุ่มใดก็มีวงกระจายชมพูจากจุดที่กด */
 document.addEventListener('pointerdown', e => {

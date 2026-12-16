@@ -2478,8 +2478,8 @@ local function StaggerIn(page, step)
 end
 
 ----------------------------------------------------------------
--- BRANDING : โลโก้ค่าย LrapX + ฟอนต์เวกเตอร์วาดเอง "LRAPX" (เด้งแบบสปริงเยลลี่)
--- FONT = โครงเส้นตัวอักษรวาดเองทุกตัว (ไม่พึ่งฟอนต์ระบบ/asset) · เด้งทีละตัวอักษร
+-- BRANDING : โลโก้ค่าย LrapX (รูป + ตราสัญลักษณ์วาดเองกันโหลดไม่ขึ้น)
+-- ชื่อค่าย = ข้อความจริงขอบแดงสไตล์โลโก้ (นิ่ง ไม่เด้ง)
 ----------------------------------------------------------------
 local LOGO_URL = "https://raw.githubusercontent.com/fithub466-cyber/Hhdgej/arena/37d48c1f-hhdgej/lrapx_logo.png"
 local LOGO_FALLBACK = "rbxassetid://135265237252768"
@@ -2496,114 +2496,68 @@ local function LoadLogoImage(img)
     end)
 end
 
--- โครงเส้นตัวอักษร (เซลล์กว้าง 13 × สูง 20 หน่วย · baseline 19)
-local FONT = {
-    L = {{2,1,2,19,11,19}},
-    R = {{2,19,2,1,8,1,10.5,2.5,11,5,11,6.8,10.5,8.4,8,9.5,2,9.5},{7,9.5,11,19}},
-    A = {{1.5,19,6,1,10.5,19},{3.5,13.2,8.5,13.2}},
-    P = {{2,19,2,1,8.5,1,11,3,11,7.4,8.5,9.5,2,9.5}},
-    X = {{2,1,11,19},{11,1,2,19}},
-    S = {{11,3.6,9.5,1.5,6.4,1,3.2,2.7,2,5.6,2.8,8,5.5,9.5,8.3,10.3,10.7,11.8,11.5,14.3,10.8,16.9,8.3,19,5,19,2.5,17.3,1.7,15.2}},
-    T = {{1.5,1,11.5,1},{6.5,1,6.5,19}},
-    E = {{11,1,2,1,2,19,11,19},{2,10,9,10}},
-}
-do
-    local o = {}
-    for i = 0, 22 do
-        local a = (i / 22) * math.pi * 2
-        o[#o + 1] = 6.6 + 4.8 * math.cos(a)
-        o[#o + 1] = 10 + 9 * math.sin(a)
-    end
-    FONT.O = {o}
-end
-
-local function DrawStrokes(parent, poly, unit, th, color, ox, oy)
-    ox, oy = ox or 0, oy or 0
-    for i = 1, #poly - 2, 2 do
-        local x1, y1 = poly[i] * unit + ox, poly[i + 1] * unit + oy
-        local x2, y2 = poly[i + 2] * unit + ox, poly[i + 3] * unit + oy
-        local dx, dy = x2 - x1, y2 - y1
-        local len = math.sqrt(dx * dx + dy * dy)
-        if len > 0.25 then
-            local f = make("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset((x1 + x2) / 2, (y1 + y2) / 2),
-                Size = UDim2.fromOffset(len + th, th), Rotation = math.deg(math.atan2(dy, dx)),
-                BackgroundColor3 = color, BorderSizePixel = 0, ZIndex = 2,
-            }, parent)
-            corner(f, th / 2)
-        end
-    end
-end
-
--- วาดชื่อค่ายเป็นตัวอักษรเวกเตอร์ + เด้งเด้งแบบสปริง (กดแล้วกระโดดเป็นคลื่น + ประกายไฟ)
-local function MakeWordmark(parent, text, unit, x, y)
-    local th = math.max(1.3, unit * 1.12)
-    local letters = {}
-    local cx = x
-    for i = 1, #text do
-        local ch = text:sub(i, i)
-        local polys = FONT[ch]
-        if polys then
-            local f = make("Frame", {
-                Name = "WML" .. i, Size = UDim2.fromOffset(13 * unit, 20 * unit),
-                Position = UDim2.fromOffset(cx, y), BackgroundTransparency = 1,
-                BorderSizePixel = 0, ZIndex = 4,
-            }, parent)
-            make("UIScale", {Name = "Jelly", Scale = 1}, f)
-            for _, poly in ipairs(polys) do
-                DrawStrokes(f, poly, unit, th * 2.25, BRAND_RED, unit * 0.12, unit * 0.12)   -- ขอบแดงแบบสติกเกอร์
-                DrawStrokes(f, poly, unit, th, BRAND_WHITE)                                    -- ตัวอักษรขาว
-            end
-            letters[#letters + 1] = {Frame = f, X = cx, Y = 0, V = 0, S = 1, SV = 0, Phase = (i - 1) * 0.62}
-            cx = cx + 14.6 * unit
-        end
-    end
-    local width = cx - x
-    local hit = make("TextButton", {
-        Name = "WordmarkHit", Size = UDim2.fromOffset(width, 20 * unit), Position = UDim2.fromOffset(x, y),
-        BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 6,
-    }, parent)
-    hit.MouseButton1Click:Connect(function()
-        for i, L in ipairs(letters) do
-            task.delay((i - 1) * 0.075, function()
-                L.V = L.V - 300
-                L.SV = L.SV - 7
-            end)
-        end
-        for k = 1, 5 do
-            local px = x + width * (0.15 + 0.17 * k)
-            local d = make("Frame", {
-                Size = UDim2.fromOffset(5, 5), AnchorPoint = Vector2.new(0.5, 0.5),
-                Position = UDim2.fromOffset(px, y + 10 * unit),
-                BackgroundColor3 = (k % 2 == 0) and C.Pink or BRAND_WHITE,
-                BackgroundTransparency = 0.15, BorderSizePixel = 0, ZIndex = 7,
-            }, parent)
-            corner(d, 3)
-            Tw(d, {Position = UDim2.fromOffset(px + (k - 3) * 12, y - (26 + k * 8)), BackgroundTransparency = 1}, 0.55)
-            task.delay(0.6, function() if d.Parent then d:Destroy() end end)
-        end
+-- ชื่อค่ายสไตล์โลโก้ : ตัวหนังสือขาว + เส้นขอบแดง + เงา (นิ่ง ไม่เด้ง อ่านง่าย)
+local function MakeBrandText(parent, text, size, x, y, z)
+    local sh = label(parent, "BrandShadow", text, UDim2.fromOffset(size * 6, size * 1.5), UDim2.fromOffset(x + 2, y + 3), size, Color3.fromRGB(120, 22, 28), GB)
+    sh.TextStrokeColor3 = Color3.fromRGB(120, 22, 28)
+    sh.TextStrokeTransparency = 0.55
+    sh.ZIndex = z or 2
+    local main = label(parent, "BrandText", text, UDim2.fromOffset(size * 6, size * 1.5), UDim2.fromOffset(x, y), size, BRAND_WHITE, GB)
+    main.TextStrokeColor3 = BRAND_RED
+    main.TextStrokeTransparency = 0.12
+    main.ZIndex = (z or 2) + 1
+    pcall(function()
+        make("UIGradient", {Rotation = 90, Color = ColorSequence.new({
+            ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
+            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 190, 200)),
+        })}, main)
     end)
-    AttachRipple(hit)
-    Track(RunService.Heartbeat:Connect(function(dt)
-        if not Running or not Gui.Enabled then return end
-        dt = math.min(dt or 0.016, 0.05)
-        local t = os.clock()
-        for _, L in ipairs(letters) do
-            -- สปริง 2 ตัว : ตำแหน่ง (เด้งขึ้นลง) + สเกล (บีบ-ยืดแบบเยลลี่)
-            L.V = L.V + (-46 * L.Y - 5.4 * L.V + math.sin(t * 2.3 + L.Phase) * 22) * dt
-            L.Y = L.Y + L.V * dt
-            L.SV = L.SV + (-62 * (L.S - 1) - 7.5 * L.SV) * dt
-            L.S = L.S + L.SV * dt
-            local f = L.Frame
-            if f.Parent then
-                f.Position = UDim2.fromOffset(L.X, y + L.Y)
-                f.Rotation = math.clamp(L.V * 0.045, -13, 13)
-                local j = f:FindFirstChild("Jelly")
-                if j then j.Scale = math.clamp(L.S, 0.8, 1.22) end
-            end
+    return main
+end
+
+-- ตราสัญลักษณ์ค่าย : แผ่นป้ายแดงเข้ม + โมโนแกรม + วงแหวนดาว + ประกาย
+-- (วาดในโค้ด = ใช้เป็นพื้นหลังกันกรณีโหลดรูปโลโก้ไม่ขึ้น ให้ดูตั้งใจ ไม่ใช่กรอบว่าง)
+local function MakeEmblem(parent, size, x, y, z)
+    local plate = make("Frame", {
+        Name = "Emblem", Size = UDim2.fromOffset(size, size), Position = UDim2.fromOffset(x, y),
+        BackgroundColor3 = Color3.fromRGB(28, 8, 12), BorderSizePixel = 0, ZIndex = z or 1,
+    }, parent)
+    corner(plate, size * 0.24)
+    stroke(plate, BRAND_RED, math.max(1, size * 0.035), 0.25)
+    make("UIGradient", {Rotation = 55, Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(84, 18, 26)),
+        ColorSequenceKeypoint.new(0.55, Color3.fromRGB(38, 10, 15)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(16, 6, 9)),
+    })}, plate)
+    local ring = make("Frame", {
+        Size = UDim2.fromOffset(size * 0.52, size * 0.2), Position = UDim2.fromOffset(size * 0.06, size * 0.58),
+        BackgroundTransparency = 1, BorderSizePixel = 0, Rotation = -22,
+    }, plate)
+    corner(ring, size * 0.1)
+    stroke(ring, BRAND_RED, math.max(1, size * 0.03), 0.35)
+    local planet = make("Frame", {
+        Size = UDim2.fromOffset(size * 0.26, size * 0.26), Position = UDim2.fromOffset(size * 0.14, size * 0.53),
+        BackgroundColor3 = BRAND_RED, BackgroundTransparency = 0.45, BorderSizePixel = 0,
+    }, plate)
+    corner(planet, size * 0.13)
+    make("TextLabel", {
+        Size = UDim2.fromOffset(size * 0.62, size * 0.64), Position = UDim2.fromOffset(size * 0.32, size * 0.14),
+        BackgroundTransparency = 1, Text = "L", TextColor3 = BRAND_WHITE, TextSize = size * 0.5,
+        Font = GB, TextStrokeColor3 = BRAND_RED, TextStrokeTransparency = 0.15,
+    }, plate)
+    local function sparkle(sx, sy, d, tr)
+        for _, rot in ipairs({0, 90}) do
+            local b = make("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(size * sx, size * sy),
+                Size = UDim2.fromOffset(rot == 0 and d or d * 0.28, rot == 0 and d * 0.28 or d),
+                BackgroundColor3 = BRAND_WHITE, BackgroundTransparency = tr or 0.25, BorderSizePixel = 0,
+            }, plate)
+            corner(b, d * 0.14)
         end
-    end))
-    return {Width = width, Letters = letters}
+    end
+    sparkle(0.74, 0.16, size * 0.15, 0.2)
+    sparkle(0.58, 0.33, size * 0.1, 0.45)
+    return plate
 end
 
 ----------------------------------------------------------------
@@ -2688,20 +2642,19 @@ do
 end
 
 ----------------------------------------------------------------
--- Header : โลโก้ค่าย + LRAPX (ฟอนต์เวกเตอร์เด้ง) + STORE + ค้นหา + ไฟจราจร
+-- Header : โลโก้ค่าย + LRAPX (ขอบแดงสไตล์โลโก้) + STORE + ค้นหา + ไฟจราจร
 ----------------------------------------------------------------
 local Header = make("Frame", {Name = "TopBar", Size = UDim2.new(1, 0, 0, TOP), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, ZIndex = 2}, Main)
 local HeaderBG = make("Frame", {Name = "TopBarBG", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true}, Header)
 local HeaderLeft = make("Frame", {Name = "TopBarLeft", Size = UDim2.new(0, 240, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true}, Header)
+MakeEmblem(HeaderLeft, 42, PAD - 1, 7)
 local BrandLogo = make("ImageLabel", {
-    Name = "BrandLogo", Size = UDim2.fromOffset(40, 40), Position = UDim2.fromOffset(PAD, 8),
-    BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ZIndex = 4,
+    Name = "BrandLogo", Size = UDim2.fromOffset(42, 42), Position = UDim2.fromOffset(PAD - 1, 7),
+    BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ZIndex = 5,
 }, HeaderLeft)
-corner(BrandLogo, 10)
-stroke(BrandLogo, BRAND_RED, 1.2, 0.35)
 LoadLogoImage(BrandLogo)
-local WMHead = MakeWordmark(HeaderLeft, "LRAPX", 1.18, 68, 14)
-local FarmBadge = make("TextLabel", {Name = "FarmBadge", Size = UDim2.fromOffset(44, 16), Position = UDim2.fromOffset(68 + WMHead.Width + 10, 20), BackgroundColor3 = C.Pink, Text = "STORE", TextColor3 = DARK, TextSize = 8, Font = GB, BorderSizePixel = 0}, HeaderLeft)
+MakeBrandText(HeaderLeft, "LRAPX", 27, 74, 11, 3)
+local FarmBadge = make("TextLabel", {Name = "FarmBadge", Size = UDim2.fromOffset(44, 16), Position = UDim2.fromOffset(178, 20), BackgroundColor3 = C.Pink, Text = "STORE", TextColor3 = DARK, TextSize = 8, Font = GB, BorderSizePixel = 0}, HeaderLeft)
 corner(FarmBadge, 5)
 local HeaderRight = make("Frame", {Name = "TopBarRight", Size = UDim2.new(1, -240, 1, 0), Position = UDim2.fromOffset(240, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true}, Header)
 local Crumb = label(HeaderRight, "Crumb", "LrapX  ›  แดชบอร์ด", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(22, 0), 16, C.Text, GB)
@@ -2776,18 +2729,18 @@ corner(Logo, 20)
 stroke(Logo, C.Line2, 1, 0)
 make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(32, 28, 32), Color3.fromRGB(18, 17, 19))}, Logo)
 local PillScale = make("UIScale", {Scale = 1}, Logo)
+MakeEmblem(Logo, 28, 11, 6, 11)
 local PillLogo = make("ImageLabel", {
-    Name = "PillLogo", Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(11, 7),
-    BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ZIndex = 11,
+    Name = "PillLogo", Size = UDim2.fromOffset(28, 28), Position = UDim2.fromOffset(11, 6),
+    BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ZIndex = 12,
 }, Logo)
-corner(PillLogo, 7)
 LoadLogoImage(PillLogo)
-local WMPill = MakeWordmark(Logo, "LRAPX", 0.82, 45, 9)
-local PillBadge = make("TextLabel", {Size = UDim2.fromOffset(30, 15), Position = UDim2.fromOffset(45 + WMPill.Width + 8, 12), BackgroundColor3 = C.Pink, Text = "STORE", TextColor3 = DARK, TextSize = 8, Font = GB, BorderSizePixel = 0}, Logo)
+MakeBrandText(Logo, "LRAPX", 15, 47, 9, 11)
+local PillBadge = make("TextLabel", {Size = UDim2.fromOffset(30, 15), Position = UDim2.fromOffset(108, 12), BackgroundColor3 = C.Pink, Text = "STORE", TextColor3 = DARK, TextSize = 8, Font = GB, BorderSizePixel = 0}, Logo)
 corner(PillBadge, 5)
-PillUI.Dot = make("Frame", {Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(45 + WMPill.Width + 46, 16), BackgroundColor3 = C.Card3, BorderSizePixel = 0}, Logo)
+PillUI.Dot = make("Frame", {Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(148, 16), BackgroundColor3 = C.Card3, BorderSizePixel = 0}, Logo)
 corner(PillUI.Dot, 4)
-PillUI.Status = label(Logo, "PillStatus", "IDLE", UDim2.fromOffset(70, LOGO_SIZE), UDim2.fromOffset(45 + WMPill.Width + 60, 0), 10, C.Sub, GS)
+PillUI.Status = label(Logo, "PillStatus", "IDLE", UDim2.fromOffset(54, LOGO_SIZE), UDim2.fromOffset(162, 0), 10, C.Sub, GS)
 PillUI.Rate = label(Logo, "PillRate", "--/ชม", UDim2.fromOffset(100, LOGO_SIZE), UDim2.new(1, -114, 0, 0), 11, C.Pink, GB)
 PillUI.Rate.TextXAlignment = Enum.TextXAlignment.Right
 
@@ -3287,7 +3240,8 @@ local function Dropdown(parent, order, title, desc, options, getValue, onPick)
     local pill = make("TextLabel", {AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0.5, 0), Size = UDim2.fromOffset(174, 30), BackgroundColor3 = C.PinkDim, Text = "", TextColor3 = C.PinkSoft, TextSize = 12, Font = GM, TextTruncate = Enum.TextTruncate.AtEnd, BorderSizePixel = 0}, head)
     corner(pill, 8)
     stroke(pill, Color3.fromRGB(61, 43, 50), 1, 0)
-    local chev = make("TextLabel", {Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), BackgroundTransparency = 1, Text = "▾", TextColor3 = C.Sub, TextSize = 14, Font = GB}, head)
+    local chev = make("Frame", {Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0), BackgroundTransparency = 1, BorderSizePixel = 0}, head)
+    do local setChev = MakeIcon(chev, "chevron-down", 14, 3, 3) setChev(C.Sub) end
     local hasSearch = #options > 6
     local bodyY = HEAD
     local searchBox
@@ -3413,22 +3367,21 @@ local UI = {}
 do
     local pg = NewPage("Statistics")
     local hd = Heading(pg, 0, "แดชบอร์ด", "สถานะ / สถิติ / เริ่มฟาร์ม")
-    -- โลโก้ค่ายเต็ม + ฟอนต์เวกเตอร์ LRAPX เด้ง ๆ (คลิกชื่อให้มันกระโดด)
-    local hero = Card(pg, 150, 1)
-    local glow = make("Frame", {Size = UDim2.fromOffset(124, 124), Position = UDim2.fromOffset(16, 13), BackgroundColor3 = BRAND_RED, BackgroundTransparency = 0.9, BorderSizePixel = 0}, hero)
-    corner(glow, 62)
+    -- โลโก้ค่ายเต็ม + ชื่อค่ายขอบแดงสไตล์โลโก้ + ป้าย STORE
+    local hero = Card(pg, 132, 1)
+    hero.ClipsDescendants = true
+    local glow = make("Frame", {Size = UDim2.fromOffset(150, 150), Position = UDim2.fromOffset(4, -9), BackgroundColor3 = BRAND_RED, BackgroundTransparency = 0.93, BorderSizePixel = 0}, hero)
+    corner(glow, 75)
+    MakeEmblem(hero, 104, 24, 14, 2)
     local heroLogo = make("ImageLabel", {
-        Name = "HeroLogo", Size = UDim2.fromOffset(112, 112), Position = UDim2.fromOffset(22, 19),
-        BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ZIndex = 2,
+        Name = "HeroLogo", Size = UDim2.fromOffset(104, 104), Position = UDim2.fromOffset(24, 14),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ScaleType = Enum.ScaleType.Fit, ZIndex = 3,
     }, hero)
-    corner(heroLogo, 16)
-    stroke(heroLogo, BRAND_RED, 1.4, 0.25)
     LoadLogoImage(heroLogo)
-    local WMHero = MakeWordmark(hero, "LRAPX", 2.35, 158, 28)
-    local storeTag = make("TextLabel", {Size = UDim2.fromOffset(74, 22), Position = UDim2.fromOffset(158 + WMHero.Width + 12, 52), BackgroundColor3 = C.Pink, Text = "STORE", TextColor3 = DARK, TextSize = 11, Font = GB, BorderSizePixel = 0}, hero)
-    corner(storeTag, 7)
-    label(hero, "Tag", "UI v0.2 · Farm-premium · ฟอนต์เวกเตอร์วาดเอง", UDim2.new(1, -32, 0, 18), UDim2.fromOffset(158, 102), 11, C.Sub, GM)
-    label(hero, "Hint", "คลิกชื่อค่ายเพื่อให้มันเด้ง!", UDim2.new(1, -32, 0, 18), UDim2.fromOffset(158, 124), 11, C.Pink, GM)
+    MakeBrandText(hero, "LRAPX", 52, 152, 18, 3)
+    local storeTag = make("TextLabel", {Size = UDim2.fromOffset(76, 24), Position = UDim2.fromOffset(152, 86), BackgroundColor3 = C.Pink, Text = "STORE", TextColor3 = DARK, TextSize = 12, Font = GB, BorderSizePixel = 0}, hero)
+    corner(storeTag, 8)
+    label(hero, "Tag", "UI v0.2 · Farm-premium · ธีมดำ-ชมพูพรีเมียม", UDim2.new(1, -32, 0, 24), UDim2.fromOffset(240, 86), 11, C.Sub, GM)
     SectionHeader(pg, 2, "ฟาร์ม", "play")
     -- แถบควบคุมหลักแบบเดียวกับตัวอย่าง: เลือกฟาร์ม + เริ่มฟาร์ม
     local wopts = {}
@@ -3763,10 +3716,11 @@ do
         }, head)
         corner(pill, 8)
         stroke(pill, C.Stroke, 1, 0.4)
-        local chev = make("TextLabel", {
+        local chev = make("Frame", {
             Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
-            BackgroundTransparency = 1, Text = "▾", TextColor3 = C.SubText, TextSize = 15, Font = GB,
+            BackgroundTransparency = 1, BorderSizePixel = 0,
         }, head)
+        do local setChev = MakeIcon(chev, "chevron-down", 14, 3, 3) setChev(C.SubText) end
         -- ปุ่ม Go อยู่ชั้นบนของหัวการ์ด (ZIndex 2) แตะแล้วไม่ไปกางรายการ
         local go = make("TextButton", {
             Size = UDim2.fromOffset(64, 28), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0, HEAD / 2),
