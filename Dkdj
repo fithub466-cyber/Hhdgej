@@ -2288,9 +2288,19 @@ local function MakeIcon(parent, kind, px, x, y)
     local th = math.max(1.2, px * 2 / 24)
     local sc = px / 24
     for _, poly in ipairs(paths) do
-        for i = 1, #poly - 1 do
-            local x1, y1 = poly[i][1] * sc, poly[i][2] * sc
-            local x2, y2 = poly[i + 1][1] * sc, poly[i + 1][2] * sc
+        -- LUCIDE เก็บ polyline เป็นแถวเลขแบน {x1,y1,x2,y2,...}
+        -- (รองรับทั้งแบบซ้อนคู่ {x,y} เผื่อ regenerate ข้อมูลใหม่)
+        local pts = poly
+        if type(pts[1]) == "table" then
+            local flat = {}
+            for _, p in ipairs(pts) do
+                flat[#flat + 1], flat[#flat + 2] = p[1], p[2]
+            end
+            pts = flat
+        end
+        for i = 1, #pts - 2, 2 do
+            local x1, y1 = pts[i] * sc, pts[i + 1] * sc
+            local x2, y2 = pts[i + 2] * sc, pts[i + 3] * sc
             local dx, dy = x2 - x1, y2 - y1
             local len = math.sqrt(dx * dx + dy * dy)
             if len > 0.25 then
@@ -2321,8 +2331,13 @@ local function NoteGoal(o, props, dur)
 end
 local function Tw(o, props, t)
     if not o or not o.Parent then return end
-    NoteGoal(o, props, t or 0.18)
-    TweenService:Create(o, TweenInfo.new(t or 0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
+    local dur = t or 0.18
+    NoteGoal(o, props, dur)
+    if dur <= 0 then
+        for k, v in pairs(props) do o[k] = v end
+        return
+    end
+    TweenService:Create(o, TweenInfo.new(dur, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
 end
 local function TwSmooth(o, props, t, style, dir)
     if not o or not o.Parent then return nil end

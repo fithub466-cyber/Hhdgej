@@ -27,3 +27,21 @@
   สคริปต์ใช้ `Enum.Font.Gotham` + ฟอนต์ไทย fallback ของ Roblox
 - ไอคอน Lucide v1.93.0 (ISC) — ดึงจากแพ็กเกจ `lucide-static` แล้วแปลงเป็น
   ข้อมูล polyline ฝังในสคริปต์ **ไม่มีการโหลด asset ID / HttpGet เพิ่มตอนรัน**
+
+## Runtime regression test (สำคัญ)
+
+parse ผ่าน ≠ รันผ่าน — ครั้งหนึ่งเคยปล่อยบั๊ก `attempt to index number with number`
+ใน `MakeIcon()` (ข้อมูลไอคอนเป็นแถวเลขแบน แต่โค้ดอ่านแบบคู่พิกัดซ้อน) ทั้งที่
+Luau parse OK ชุดทดสอบนี้รัน `LrapX_BuildUI()` จริงบน Lua VM พร้อม Roblox API จำลอง
+แล้วจำลองกดปุ่ม / hover / พิมพ์ / ลาก slider / กด Right Ctrl เพื่อหา error
+
+```bash
+cd Dkdj_UI_Preview/test
+npm install          # ติดตั้ง fengari (Lua VM)
+npm test              # ต้องขึ้น ✅ ... UI_BUILD_OK
+```
+
+สามารถเทียบเวอร์ชันเก่าได้ด้วย `node run_ui_test.js /path/to/old.lua`
+(เวอร์ชัน `78c16a4` จะ FAIL ด้วย `attempt to index a number value`)
+
+ข้อจำกัด: จำลองเฉพาะ API/property ที่ UI ใช้ — ไม่ได้จำลองการเรนเดอร์จริงของ Roblox
