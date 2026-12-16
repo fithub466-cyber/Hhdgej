@@ -118,6 +118,12 @@ function ObjMT:__index(k)
         end
     elseif k == "Create" then
         return function() return { Play = function() end, Cancel = function() end } end
+    elseif k == "PreloadAsync" then
+        return function(_, objs, cb)
+            if type(cb) == "function" then
+                for _, o in ipairs(objs or {}) do cb(o, ANY) end
+            end
+        end
     elseif k == "GetTextSize" then
         return function() return { X = 100, Y = 20 } end
     elseif k == "GetFocusedTextBox" then

@@ -71,6 +71,16 @@ const actionRow = (title, desc, btn) => `
 /* ---------------- pages (ตรงกับหน้าใน Dkdj.lua) ---------------- */
 const PAGES = {
   dashboard: () => {
+    const hero = `
+      <div class="hero">
+        <div class="hero-glow"></div>
+        <img class="hero-logo" src="lrapx_logo.png" alt="LrapX Store">
+        <div class="hero-brand">
+          <div class="wm">${'LRAPX'.split('').map((c, i) => `<b style="--i:${i}">${c}</b>`).join('')}</div>
+          <div class="hero-row"><span class="farm-badge">STORE</span><span class="hero-tag">UI v0.2 · Farm-premium · ฟอนต์เวกเตอร์วาดเอง</span></div>
+          <div class="hero-hint">คลิกชื่อค่ายเพื่อให้มันเด้ง!</div>
+        </div>
+      </div>`;
     const stats = [
       stat('activity', 'สถานะ', 'กำลังฟาร์ม', 'อัปเดตสด', 'live'),
       stat('coins', 'รายได้', '$20,199', '$3,200/ชม.'),
@@ -86,7 +96,7 @@ const PAGES = {
       stat('fish', 'ผลในแมพ', '3', 'ลูกในแมพ'),
     ].join('');
     return page('แดชบอร์ด', 'สถานะ / สถิติ / เริ่มฟาร์ม',
-      section('ฟาร์ม') + `<div class="section-body">
+      hero + section('ฟาร์ม') + `<div class="section-body">
         ${card('เลือกฟาร์ม', '', select('Blox Fruit', ['Melee', 'Sword', 'Gun', 'Blox Fruit']))}
         ${card('เริ่มฟาร์ม', '', toggle(true), 'Auto Farm')}
         <div class="stat-grid">${stats}</div>
@@ -219,9 +229,19 @@ function bind(root) {
 }
 document.addEventListener('click', () => $$('.select.open').forEach(s => s.classList.remove('open')));
 
+/* คลิกชื่อค่าย : ตัวอักษรกระโดดเป็นคลื่น */
+document.addEventListener('click', e => {
+  const wm = e.target.closest('.wm');
+  if (!wm) return;
+  $$('b', wm).forEach((b, i) => setTimeout(() => {
+    b.classList.remove('jump'); void b.offsetWidth; b.classList.add('jump');
+    setTimeout(() => b.classList.remove('jump'), 640);
+  }, i * 75));
+});
+
 /* ripple : คลิกปุ่มใดก็มีวงกระจายชมพูจากจุดที่กด */
 document.addEventListener('pointerdown', e => {
-  const b = e.target.closest('.tab,.toggle,.btn,.seg button,.select-btn,.chev-btn,.chip');
+  const b = e.target.closest('.tab,.toggle,.btn,.seg button,.select-btn,.chev-btn,.chip,.wm');
   if (!b) return;
   const r = b.getBoundingClientRect();
   const d = Math.max(r.width, r.height) * 1.7;

@@ -62,7 +62,10 @@ fireEvent("InputChanged", { UserInputType = Enum.UserInputType.MouseMovement,
                             Position = V3(80, 10, 0) })
 fireEvent("InputEnded", { UserInputType = Enum.UserInputType.MouseButton1,
                           Position = V3(80, 10, 0) })
-print("STAGE events done")
+fireEvent("Heartbeat", 0.016)
+fireEvent("Heartbeat", 0.016)
+fireEvent("Heartbeat", 0.016)
+print("STAGE heartbeat (spring anim) done")
 FlushDelayed()
 FlushDelayed()
 print(string.format("UI_BUILD_OK objects=%d events_fired=yes stagger_delayed_ran=yes compound_converted=${converted}", built))
