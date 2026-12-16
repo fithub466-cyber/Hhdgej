@@ -19,8 +19,8 @@
 | ไฟแดง / เหลือง / เขียว | `ShowConfirm` / `Collapse` / `ApplySize` |
 | `.rdg` ripple ตอนกดปุ่ม | `AttachRipple()` (วงชมพูจากจุดกด)
 | stagger `--d` บน `.page > *` | `StaggerIn()` (fade + pop ทีละบล็อก 45ms) |
-| `lrapx_logo.png` + `.brand-logo`/`.hero-logo` | `LoadLogoImage()` (raw GitHub URL + fallback rbxassetid) |
-| `.wm b` (ข้อความขอบแดงสไตล์โลโก้) | `MakeBrandText()` (TextStroke แดง + เงา + gradient) |
+| `lrapx_logo.png` + `.brand-logo`/`.hero-logo` | `LoadLogoImage()` (rbxassetid ชั้นล่าง + รูปต้นฉบับจาก repo ชั้นบน) |
+| `.wm b` (ชื่อค่ายฟอนต์ปกติ) | `MakeBrandText()` (ข้อความธรรมดาแบบเดิม) |
 | ตราสัญลักษณ์พื้นหลังโลโก้ | `MakeEmblem()` (ป้ายแดงเข้ม + โมโนแกรม + วงแหวนดาว) |
 
 ## หมายเหตุ

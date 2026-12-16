@@ -2486,32 +2486,28 @@ local LOGO_FALLBACK = "rbxassetid://135265237252768"
 local BRAND_RED = Color3.fromRGB(235, 48, 60)
 local BRAND_WHITE = Color3.fromRGB(255, 243, 245)
 local function LoadLogoImage(img)
-    img.Image = LOGO_URL
+    -- ชั้นล่าง : asset โลโก้ของค่าย (rbxassetid โหลดทันที)
+    img.Image = LOGO_FALLBACK
+    -- ชั้นบน : รูปโลโก้ต้นฉบับตามที่ให้มา (ถ้าโหลดได้จะทับพอดีเป๊ะ)
+    local top = make("ImageLabel", {
+        Name = img.Name .. "Top", Size = img.Size, Position = img.Position,
+        AnchorPoint = img.AnchorPoint, BackgroundTransparency = 1, BorderSizePixel = 0,
+        ScaleType = Enum.ScaleType.Fit, ZIndex = (img.ZIndex or 1) + 1,
+    }, img.Parent)
+    top.Image = LOGO_URL
     pcall(function()
-        ContentProvider:PreloadAsync({img}, function(_, status)
-            if status ~= Enum.AssetFetchStatus.Success and img.Parent then
-                img.Image = LOGO_FALLBACK
+        ContentProvider:PreloadAsync({top}, function(_, status)
+            if status ~= Enum.AssetFetchStatus.Success and top.Parent then
+                top.Visible = false
             end
         end)
     end)
 end
 
--- ชื่อค่ายสไตล์โลโก้ : ตัวหนังสือขาว + เส้นขอบแดง + เงา (นิ่ง ไม่เด้ง อ่านง่าย)
+-- ชื่อค่าย : ฟอนต์ปกติแบบเดิม (ตัวอักษรธรรมดา ไม่มีขอบ/ไม่เด้ง)
 local function MakeBrandText(parent, text, size, x, y, z)
-    local sh = label(parent, "BrandShadow", text, UDim2.fromOffset(size * 6, size * 1.5), UDim2.fromOffset(x + 2, y + 3), size, Color3.fromRGB(120, 22, 28), GB)
-    sh.TextStrokeColor3 = Color3.fromRGB(120, 22, 28)
-    sh.TextStrokeTransparency = 0.55
-    sh.ZIndex = z or 2
-    local main = label(parent, "BrandText", text, UDim2.fromOffset(size * 6, size * 1.5), UDim2.fromOffset(x, y), size, BRAND_WHITE, GB)
-    main.TextStrokeColor3 = BRAND_RED
-    main.TextStrokeTransparency = 0.12
-    main.ZIndex = (z or 2) + 1
-    pcall(function()
-        make("UIGradient", {Rotation = 90, Color = ColorSequence.new({
-            ColorSequenceKeypoint.new(0, Color3.new(1, 1, 1)),
-            ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 190, 200)),
-        })}, main)
-    end)
+    local main = label(parent, "BrandText", text, UDim2.fromOffset(size * 6, size * 1.5), UDim2.fromOffset(x, y), size, C.Text, GK)
+    main.ZIndex = z or 2
     return main
 end
 
