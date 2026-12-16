@@ -2157,23 +2157,35 @@ end))
 ----------------------------------------------------------------
 print("[LrapX] 4/5 logic loaded, building UI...")
 local function LrapX_BuildUI()
+----------------------------------------------------------------
+-- ZINC PREMIUM UI  ·  ดำสนิท + ชมพู
+-- ปรับแต่ง: ตารางสี C ด้านล่าง / UIFont / ไอคอน MakeIcon / รายการแท็บ Tabs
+-- หมายเหตุ: หัวข้อหน้า + ระบบทั้งหมดอยู่ในฟังก์ชันนี้ · โลจิกฟาร์มด้านบนไม่ถูกแตะ
+-- ไอคอนเส้นบางวาดเอง (ไม่พึ่ง asset) · แท็บแนวนอน · การ์ด · Toggle/Dropdown/Slider/Segmented
+-- ระบบย่อเป็นแถบ / ไฟจราจร / หน้าต่างยืนยัน / RightCtrl / ลากหน้าต่าง ยังครบ
+----------------------------------------------------------------
 local C = {
-    Background = Color3.fromRGB(8, 19, 15),      -- เขียวสนเข้ม
-    Sidebar    = Color3.fromRGB(14, 34, 27),
-    Panel      = Color3.fromRGB(15, 28, 23),
-    Panel2     = Color3.fromRGB(23, 42, 34),
-    Text       = Color3.fromRGB(252, 244, 228),  -- ขาวครีมอุ่น
-    SubText    = Color3.fromRGB(150, 192, 170),  -- เขียวมินต์อ่อน
-    Stroke     = Color3.fromRGB(54, 92, 73),
-    Accent     = Color3.fromRGB(198, 42, 54),    -- แดงคริสต์มาส
-    Accent2    = Color3.fromRGB(242, 192, 94),   -- ทอง
-    Off        = Color3.fromRGB(46, 70, 60),
-    Good       = Color3.fromRGB(98, 224, 140),
+    Background = Color3.fromRGB(9, 9, 11),
+    Window     = Color3.fromRGB(15, 15, 17),
+    Sidebar    = Color3.fromRGB(17, 17, 20),
+    Panel      = Color3.fromRGB(20, 20, 23),
+    Panel2     = Color3.fromRGB(29, 28, 32),
+    Panel3     = Color3.fromRGB(38, 36, 41),
+    Text       = Color3.fromRGB(244, 243, 246),
+    SubText    = Color3.fromRGB(142, 139, 147),
+    Muted      = Color3.fromRGB(98, 95, 104),
+    Stroke     = Color3.fromRGB(52, 50, 56),
+    Accent     = Color3.fromRGB(255, 143, 168),
+    Accent2    = Color3.fromRGB(255, 198, 210),
+    AccentDim  = Color3.fromRGB(64, 37, 45),
+    Off        = Color3.fromRGB(48, 46, 52),
+    Good       = Color3.fromRGB(96, 220, 150),
 }
--- ฟอนต์ทั้ง UI เปลี่ยนที่นี่ที่เดียว: ตัวอังกฤษเป็น serif แบบในรูป · ภาษาไทยจะใช้ฟอนต์ไทย fallback ของ Roblox เอง
--- (ถ้าอยากลองตัวอื่น เช่น Enum.Font.Antique หรือ Enum.Font.Garamond แก้บรรทัดเดียวนี้)
-local UIFont = Enum.Font.Merriweather
-local GB, GM, GR, GK, GS = UIFont, UIFont, UIFont, UIFont, UIFont
+local UIFont = Enum.Font.Gotham
+local UIBold = Enum.Font.GothamBold
+local GB, GM, GR, GK, GS = UIBold, UIFont, UIFont, UIBold, UIFont
+local WHITE = Color3.new(1, 1, 1)
+local DARK  = Color3.fromRGB(20, 18, 21)
 
 local function make(className, props, parent)
     local o = Instance.new(className)
@@ -2181,15 +2193,12 @@ local function make(className, props, parent)
     o.Parent = parent
     return o
 end
-
 local function corner(p, r)
-    make("UICorner", {CornerRadius = UDim.new(0, r or 8)}, p)
+    make("UICorner", {CornerRadius = UDim.new(0, r or 10)}, p)
 end
-
 local function stroke(p, color, th, tr)
     return make("UIStroke", {Color = color or C.Stroke, Thickness = th or 1, Transparency = tr or 0}, p)
 end
-
 local function label(parent, name, text, size, pos, ts, color, font)
     return make("TextLabel", {
         Name = name, Size = size, Position = pos, BackgroundTransparency = 1, Text = text,
@@ -2199,7 +2208,13 @@ local function label(parent, name, text, size, pos, ts, color, font)
     }, parent)
 end
 
--- จำเป้าหมายของ tween ล่าสุดของแต่ละ property ไว้ เพื่อให้ตอนเฟดทั้งหน้าต่างจบ ค่าที่ tween อื่นตั้งไว้ไม่ถูกทับด้วยค่าเก่า
+-- ปิดระบบไล่เฉดขาว→ดำแบบเดิม เพื่อให้สีชมพู/เทาของธีมนี้แสดงจริง
+local function Grad() return nil end
+local function StyleText() return end
+
+----------------------------------------------------------------
+-- Tween / Fade
+----------------------------------------------------------------
 local TweenGoal = setmetatable({}, {__mode = "k"})
 local function NoteGoal(o, props, dur)
     local g = TweenGoal[o]
@@ -2207,14 +2222,11 @@ local function NoteGoal(o, props, dur)
     local e = os.clock() + dur
     for k, v in pairs(props) do g[k] = {v = v, e = e} end
 end
-
 local function Tw(o, props, t)
     if not o or not o.Parent then return end
     NoteGoal(o, props, t or 0.18)
     TweenService:Create(o, TweenInfo.new(t or 0.18, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), props):Play()
 end
-
--- tween แบบนุ่ม ๆ (ใช้กับย่อ/ขยายหน้าต่าง) · คืน tween เพื่อให้ Cancel ได้
 local function TwSmooth(o, props, t, style, dir)
     if not o or not o.Parent then return nil end
     NoteGoal(o, props, t or 0.35)
@@ -2222,77 +2234,7 @@ local function TwSmooth(o, props, t, style, dir)
     tw:Play()
     return tw
 end
-
-----------------------------------------------------------------
--- ตัวอักษรทุกตัว: ขาว + เฉดดำด้านล่าง (UIGradient แนวตั้ง) · ปรับตามความสูงของตัวอักษรจริง
-----------------------------------------------------------------
-local WHITE = Color3.new(1, 1, 1)
-local SHADE = Color3.fromRGB(40, 40, 40)      -- สีเฉดล่างสุดของตัวอักษร (ยิ่งเข้มยิ่งดำ)
-
--- (เดิมใช้ไล่สีทอง-แดงที่หัวข้อ) ตอนนี้ทุกข้อความใช้เฉดขาว→ดำเหมือนกันผ่าน StyleText ด้านล่าง จึงไม่ต้องทำอะไรที่นี่
-local function Grad() return nil end
-
--- จุดไล่สี: a..b = ช่วงความสูงของตัวอักษรในกรอบ (0..1) · strength = ความเข้มของเฉด (0..1)
-local function ShadeKeys(a, b, strength)
-    local EPS = 0.002
-    local endCol = WHITE:Lerp(SHADE, strength)
-    local t2 = math.clamp(a + (b - a) * 0.3, EPS, 1 - 3 * EPS)
-    local t3 = math.clamp(b, t2 + EPS, 1 - EPS)
-    return {
-        ColorSequenceKeypoint.new(0, WHITE),
-        ColorSequenceKeypoint.new(t2, WHITE),
-        ColorSequenceKeypoint.new(t3, endCol),
-        ColorSequenceKeypoint.new(1, endCol),
-    }
-end
-
-local ShadeKey = setmetatable({}, {__mode = "k"})
-local function FitShade(d, g)
-    if not g.Parent then return end
-    local h = d.AbsoluteSize.Y
-    local a, b = 0.12, 1
-    local multi = false
-    if h >= 4 then
-        local th = d.TextBounds.Y
-        if th <= 0 then th = d.TextSize * 1.25 end
-        multi = th > d.TextSize * 1.9
-        local ratio = math.min(th / h, 1)
-        local ya = d.TextYAlignment
-        if ya == Enum.TextYAlignment.Top then a, b = 0, ratio
-        elseif ya == Enum.TextYAlignment.Bottom then a, b = 1 - ratio, 1
-        else a, b = (1 - ratio) / 2, (1 + ratio) / 2 end
-    end
-    local strength = math.clamp((d.TextSize - 9) / 14, 0.55, 1)
-    if multi then strength *= 0.6 end
-    local key = string.format("%.3f|%.3f|%.2f", a, b, strength)
-    if ShadeKey[g] == key then return end
-    ShadeKey[g] = key
-    g.Color = ColorSequence.new(ShadeKeys(a, b, strength))
-end
-
-local Styled = setmetatable({}, {__mode = "k"})
-local function StyleText(d)
-    if Styled[d] then return end
-    if d.Text == "" and not d:IsA("TextBox") then return end   -- ปุ่ม/กรอบที่ไม่มีข้อความ
-    Styled[d] = true
-    for _, c in ipairs(d:GetChildren()) do
-        if c:IsA("UIGradient") then c:Destroy() end
-    end
-    local secondary = (d.TextColor3 == C.SubText)             -- ข้อความรอง: ยังขาวเหมือนกัน แต่จางลงนิดหน่อย
-    d.TextColor3 = WHITE
-    if secondary then d.TextTransparency = 0.32 end
-    if d:IsA("TextBox") then d.PlaceholderColor3 = Color3.fromRGB(196, 202, 199) end
-    local g = make("UIGradient", {Rotation = 90}, d)
-    FitShade(d, g)
-    d:GetPropertyChangedSignal("AbsoluteSize"):Connect(function() FitShade(d, g) end)
-    d:GetPropertyChangedSignal("TextBounds"):Connect(function() FitShade(d, g) end)
-end
-
-----------------------------------------------------------------
--- เฟดทั้งกลุ่ม (ย่อ/ขยาย/สลับแท็บ/ซ่อน-แสดง): จำค่าโปร่งใสเดิมของทุกชิ้น แล้วไล่เข้า/ออกพร้อมกันแบบสมูท
-----------------------------------------------------------------
 local ActiveFades = {}
-
 local function FadeProps(inst)
     if inst:IsA("UIStroke") then return {"Transparency"} end
     if inst:IsA("ScrollingFrame") then return {"BackgroundTransparency", "ScrollBarImageTransparency"} end
@@ -2301,7 +2243,6 @@ local function FadeProps(inst)
     if inst:IsA("GuiObject") then return {"BackgroundTransparency"} end
     return nil
 end
-
 local function CollectFade(root)
     local list = {}
     local function add(inst)
@@ -2316,8 +2257,6 @@ local function CollectFade(root)
     for _, d in ipairs(root:GetDescendants()) do add(d) end
     return list
 end
-
--- fadeIn = true: จากโปร่งใสเต็ม -> ค่าเดิม · false: จากค่าเดิม -> โปร่งใสเต็ม แล้วเรียก done (เช่นซ่อนวัตถุ) ก่อนคืนค่าเดิม
 local function FadeTree(root, fadeIn, dur, done)
     local prev = ActiveFades[root]
     if prev then prev.Finish() end
@@ -2325,7 +2264,7 @@ local function FadeTree(root, fadeIn, dur, done)
     local finished, conn = false, nil
     local t0 = os.clock()
     local handle = {}
-    local function apply(a)   -- a = 1 เห็นเต็ม · 0 โปร่งใสเต็ม
+    local function apply(a)
         for _, r in ipairs(list) do
             local inst = r.inst
             if inst.Parent then
@@ -2342,7 +2281,6 @@ local function FadeTree(root, fadeIn, dur, done)
         if conn then conn:Disconnect() end
         if ActiveFades[root] == handle then ActiveFades[root] = nil end
         if done then pcall(done) end
-        -- คืนค่าเดิม · ถ้ามี tween อื่นตั้งเป้าหมายของ property นี้ไว้ระหว่าง/ก่อนเฟดจบ ให้ใช้เป้าหมายนั้นแทนค่าเก่า
         for _, r in ipairs(list) do
             local goals = TweenGoal[r.inst]
             if goals then
@@ -2365,78 +2303,129 @@ local function FadeTree(root, fadeIn, dur, done)
     end)
     return handle
 end
-
--- ปุ่ม hover
 local function Hover(b, base, over)
     b.MouseEnter:Connect(function() Tw(b, {BackgroundColor3 = over}, 0.12) end)
     b.MouseLeave:Connect(function() Tw(b, {BackgroundColor3 = base}, 0.15) end)
 end
 
--- ไอคอนแบบเส้นบาง (line icon) วาดเองจากรูปทรง ไม่ต้องพึ่ง asset ID / อิโมจิ · พิกัดทั้งหมด 0..1 ของกรอบไอคอน
+----------------------------------------------------------------
+-- ไอคอนเส้นบางพรีเมียม (วาดเองจากเส้น/กรอบ ไม่ใช้ asset / อิโมจิ)
+----------------------------------------------------------------
 local function MakeIcon(parent, kind, px, x, y)
-    local box = make("Frame", {Name = "Icon", Size = UDim2.fromOffset(px, px), Position = UDim2.fromOffset(x, y), BackgroundTransparency = 1, BorderSizePixel = 0}, parent)
+    local box = make("Frame", {
+        Name = "Icon", Size = UDim2.fromOffset(px, px), Position = UDim2.fromOffset(x, y),
+        BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2,
+    }, parent)
     local fills, strokes = {}, {}
-    local th = math.max(1.4, px * 0.085)
-
-    -- เส้นตรง ปลายมน
+    local th = math.max(1.1, px * 0.075)
     local function line(x1, y1, x2, y2, w)
         local t = w or th
         local dx, dy = (x2 - x1) * px, (y2 - y1) * px
         local f = make("Frame", {
             AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale((x1 + x2) / 2, (y1 + y2) / 2),
             Size = UDim2.fromOffset(math.sqrt(dx * dx + dy * dy) + t, t),
-            Rotation = math.deg(math.atan2(dy, dx)), BackgroundColor3 = WHITE, BorderSizePixel = 0,
+            Rotation = math.deg(math.atan2(dy, dx)), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 2,
         }, box)
-        make("UICorner", {CornerRadius = UDim.new(0.5, 0)}, f)
+        corner(f, t / 2)
         fills[#fills + 1] = f
+        return f
     end
-    -- กรอบเส้น (สี่เหลี่ยมมุมมน / วงรี) ไม่ทึบ
     local function outline(cx, cy, w, h, r, rot)
         local f = make("Frame", {
             AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(cx, cy),
             Size = UDim2.fromOffset(math.max(1, w * px - th), math.max(1, h * px - th)),
-            Rotation = rot or 0, BackgroundTransparency = 1, BorderSizePixel = 0,
+            Rotation = rot or 0, BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 2,
         }, box)
-        make("UICorner", {CornerRadius = UDim.new(0, r * px)}, f)
+        corner(f, math.max(1, r * px))
         strokes[#strokes + 1] = make("UIStroke", {Color = WHITE, Thickness = th, ApplyStrokeMode = Enum.ApplyStrokeMode.Border}, f)
+        return f
     end
     local function circle(cx, cy, d) outline(cx, cy, d, d, d / 2) end
-
-    if kind == "bars" then            -- กราฟสถิติ
+    local function dot(cx, cy, d)
+        local f = make("Frame", {
+            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(cx, cy),
+            Size = UDim2.fromOffset(d * px, d * px), BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 2,
+        }, box)
+        corner(f, d * px / 2)
+        fills[#fills + 1] = f
+    end
+    if kind == "grid" then
+        outline(0.3, 0.3, 0.3, 0.3, 0.06) outline(0.7, 0.3, 0.3, 0.3, 0.06)
+        outline(0.3, 0.7, 0.3, 0.3, 0.06) outline(0.7, 0.7, 0.3, 0.3, 0.06)
+    elseif kind == "bank" then
+        line(0.08, 0.36, 0.5, 0.12) line(0.5, 0.12, 0.92, 0.36)
+        line(0.18, 0.42, 0.18, 0.82) line(0.4, 0.42, 0.4, 0.82)
+        line(0.6, 0.42, 0.6, 0.82) line(0.82, 0.42, 0.82, 0.82)
+        line(0.08, 0.88, 0.92, 0.88)
+    elseif kind == "clipboard" then
+        outline(0.5, 0.56, 0.66, 0.72, 0.09) outline(0.5, 0.16, 0.3, 0.16, 0.05)
+        line(0.3, 0.46, 0.7, 0.46) line(0.3, 0.62, 0.7, 0.62) line(0.3, 0.78, 0.56, 0.78)
+    elseif kind == "fish" then
+        outline(0.45, 0.5, 0.62, 0.44, 0.22)
+        line(0.76, 0.5, 0.94, 0.3) line(0.76, 0.5, 0.94, 0.7) dot(0.27, 0.45, 0.08)
+    elseif kind == "sprout" then
+        line(0.5, 0.9, 0.5, 0.42)
+        outline(0.31, 0.32, 0.32, 0.2, 0.1, -28) outline(0.69, 0.42, 0.32, 0.2, 0.1, 28)
+        dot(0.5, 0.14, 0.09)
+    elseif kind == "refresh" then
+        circle(0.5, 0.5, 0.66) line(0.84, 0.2, 0.88, 0.42) line(0.88, 0.42, 0.66, 0.36)
+    elseif kind == "file" then
+        outline(0.48, 0.5, 0.62, 0.76, 0.05) line(0.6, 0.12, 0.82, 0.34) line(0.6, 0.34, 0.82, 0.34)
+    elseif kind == "search" then
+        circle(0.42, 0.42, 0.52) line(0.63, 0.63, 0.88, 0.88)
+    elseif kind == "chevron" then
+        line(0.28, 0.4, 0.5, 0.62) line(0.5, 0.62, 0.72, 0.4)
+    elseif kind == "play" then
+        line(0.32, 0.18, 0.32, 0.82) line(0.32, 0.18, 0.8, 0.5) line(0.8, 0.5, 0.32, 0.82)
+    elseif kind == "bars" then
         line(0.16, 0.14, 0.16, 0.86) line(0.16, 0.86, 0.9, 0.86)
         line(0.3, 0.62, 0.46, 0.44) line(0.46, 0.44, 0.6, 0.56) line(0.6, 0.56, 0.84, 0.24)
-    elseif kind == "sword" then       -- ดาบ
-        line(0.34, 0.66, 0.84, 0.16, th * 1.5)
-        line(0.2, 0.52, 0.48, 0.8)
-        line(0.31, 0.69, 0.14, 0.86)
-    elseif kind == "fruit" then       -- ผลไม้
-        circle(0.5, 0.6, 0.62)
-        line(0.5, 0.3, 0.5, 0.14)
-        outline(0.68, 0.17, 0.26, 0.13, 0.065, -25)
-    elseif kind == "up" then          -- ลูกศรขึ้นสองชั้น
+    elseif kind == "chart" then
+        line(0.14, 0.12, 0.14, 0.88) line(0.14, 0.88, 0.9, 0.88)
+        line(0.3, 0.88, 0.3, 0.58) line(0.48, 0.88, 0.48, 0.38)
+        line(0.66, 0.88, 0.66, 0.62) line(0.84, 0.88, 0.84, 0.24)
+    elseif kind == "sword" then
+        line(0.34, 0.66, 0.84, 0.16, th * 1.5) line(0.2, 0.52, 0.48, 0.8) line(0.31, 0.69, 0.14, 0.86)
+    elseif kind == "fruit" then
+        circle(0.5, 0.6, 0.62) line(0.5, 0.3, 0.5, 0.14) outline(0.68, 0.17, 0.26, 0.13, 0.065, -25)
+    elseif kind == "up" then
         line(0.2, 0.46, 0.5, 0.2) line(0.5, 0.2, 0.8, 0.46)
         line(0.2, 0.78, 0.5, 0.52) line(0.5, 0.52, 0.8, 0.78)
-    elseif kind == "gift" then        -- กล่องของขวัญ
-        outline(0.5, 0.7, 0.78, 0.46, 0.06)
-        outline(0.5, 0.4, 0.92, 0.2, 0.05)
-        line(0.5, 0.3, 0.5, 0.93)
-        outline(0.36, 0.16, 0.24, 0.13, 0.065, -28)
-        outline(0.64, 0.16, 0.24, 0.13, 0.065, 28)
-    elseif kind == "gear" then        -- เฟือง
-        circle(0.5, 0.5, 0.52)
-        circle(0.5, 0.5, 0.2)
+    elseif kind == "gift" then
+        outline(0.5, 0.7, 0.78, 0.46, 0.06) outline(0.5, 0.4, 0.92, 0.2, 0.05)
+        line(0.5, 0.3, 0.5, 0.93) outline(0.36, 0.16, 0.24, 0.13, 0.065, -28) outline(0.64, 0.16, 0.24, 0.13, 0.065, 28)
+    elseif kind == "gear" or kind == "settings" then
+        circle(0.5, 0.5, 0.52) circle(0.5, 0.5, 0.2)
         for k = 0, 7 do
             local a = math.rad(k * 45)
             line(0.5 + 0.3 * math.cos(a), 0.5 + 0.3 * math.sin(a), 0.5 + 0.43 * math.cos(a), 0.5 + 0.43 * math.sin(a), th * 1.8)
         end
-    elseif kind == "pin" then         -- หมุดตำแหน่ง (วาร์ป)
-        circle(0.5, 0.38, 0.56)
-        circle(0.5, 0.38, 0.2)
-        line(0.3, 0.57, 0.5, 0.92) line(0.7, 0.57, 0.5, 0.92)
-    elseif kind == "candy" then       -- ลูกอม
+    elseif kind == "pin" then
+        circle(0.5, 0.38, 0.56) circle(0.5, 0.38, 0.2) line(0.3, 0.57, 0.5, 0.92) line(0.7, 0.57, 0.5, 0.92)
+    elseif kind == "candy" then
         circle(0.5, 0.5, 0.46)
         line(0.28, 0.5, 0.06, 0.3) line(0.06, 0.3, 0.06, 0.7) line(0.06, 0.7, 0.28, 0.5)
         line(0.72, 0.5, 0.94, 0.3) line(0.94, 0.3, 0.94, 0.7) line(0.94, 0.7, 0.72, 0.5)
+    elseif kind == "coin" then
+        circle(0.5, 0.5, 0.7) circle(0.5, 0.5, 0.4) line(0.5, 0.28, 0.5, 0.72)
+    elseif kind == "clock" then
+        circle(0.5, 0.5, 0.68) line(0.5, 0.5, 0.5, 0.24) line(0.5, 0.5, 0.7, 0.6)
+    elseif kind == "skull" then
+        circle(0.5, 0.44, 0.6) dot(0.37, 0.44, 0.1) dot(0.63, 0.44, 0.1) line(0.36, 0.76, 0.64, 0.76)
+    elseif kind == "bag" then
+        outline(0.5, 0.6, 0.68, 0.56, 0.06) outline(0.5, 0.24, 0.28, 0.22, 0.11)
+    elseif kind == "bolt" then
+        line(0.56, 0.1, 0.3, 0.54) line(0.3, 0.54, 0.52, 0.54) line(0.52, 0.54, 0.42, 0.9)
+        line(0.42, 0.9, 0.72, 0.42) line(0.72, 0.42, 0.5, 0.42) line(0.5, 0.42, 0.56, 0.1)
+    elseif kind == "spark" then
+        line(0.5, 0.08, 0.5, 0.92, th * 0.8) line(0.08, 0.5, 0.92, 0.5, th * 0.8)
+        line(0.26, 0.26, 0.74, 0.74, th * 0.6) line(0.74, 0.26, 0.26, 0.74, th * 0.6)
+    elseif kind == "target" then
+        circle(0.5, 0.5, 0.72) circle(0.5, 0.5, 0.38) dot(0.5, 0.5, 0.12)
+    elseif kind == "wallet" then
+        outline(0.5, 0.5, 0.78, 0.56, 0.08) line(0.5, 0.5, 0.9, 0.5) dot(0.76, 0.64, 0.08)
+    elseif kind == "user" then
+        circle(0.5, 0.32, 0.3) outline(0.5, 0.78, 0.62, 0.34, 0.17)
     else
         circle(0.5, 0.5, 0.5)
     end
@@ -2446,26 +2435,21 @@ local function MakeIcon(parent, kind, px, x, y)
     end, box
 end
 
+----------------------------------------------------------------
 -- ScreenGui
+----------------------------------------------------------------
 local Gui = make("ScreenGui", {Name = "LrapX_UI", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 999})
 pcall(function() Gui.IgnoreGuiInset = true end)
-
 local function KillStale(parent)
-    if parent then
-        local o = parent:FindFirstChild("LrapX_UI")
-        if o then o:Destroy() end
-    end
+    if parent then local o = parent:FindFirstChild("LrapX_UI") if o then o:Destroy() end end
 end
 pcall(function() KillStale(CoreGui) end)
 pcall(function() KillStale(gethui and gethui()) end)
 pcall(function() KillStale(LP:FindFirstChild("PlayerGui")) end)
-
 do
     local ok = pcall(function() Gui.Parent = (gethui and gethui()) or CoreGui end)
     if not ok or not Gui.Parent then Gui.Parent = LP:WaitForChild("PlayerGui") end
 end
-
--- Cleanup
 local function Cleanup()
     Running = false
     Config.AutoFarm = false
@@ -2478,194 +2462,124 @@ local function Cleanup()
 end
 env.LrapX_Cleanup = Cleanup
 
+----------------------------------------------------------------
 -- ขนาดหน้าต่าง
+----------------------------------------------------------------
 local cam = Workspace.CurrentCamera
 local vp = cam and cam.ViewportSize or Vector2.new(1280, 720)
-local NormalSize = Vector2.new(math.min(1060, vp.X - 30), math.min(500, vp.Y - 30))
-local LargeSize  = Vector2.new(math.min(1200, vp.X - 20), math.min(580, vp.Y - 20))
-local SideW = NormalSize.X < 900 and 190 or 232
-local TOP = 56
+local NormalSize = Vector2.new(math.min(940, vp.X - 40), math.min(620, vp.Y - 40))
+local LargeSize  = Vector2.new(math.min(1120, vp.X - 20), math.min(700, vp.Y - 20))
+local SideW = 0   -- ไม่มี Sidebar แล้ว (คงชื่อไว้เพื่อโค้ดหน้า Teleport)
+local TOP, TABH, FOOTER = 56, 52, 46
 local Collapsed, Large = false, false
 
 local Main = make("Frame", {
-    Name = "MainFrame",
-    Size = UDim2.fromOffset(NormalSize.X, NormalSize.Y),
-    AnchorPoint = Vector2.new(0.5, 0),
-    Position = UDim2.new(0.5, 0, 0, math.max(8, (vp.Y - NormalSize.Y) / 2)),
-    BackgroundColor3 = WHITE, BackgroundTransparency = 0.05,
-    BorderSizePixel = 0, ClipsDescendants = true, Active = true,
+    Name = "MainFrame", Size = UDim2.fromOffset(NormalSize.X, NormalSize.Y),
+    AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, math.max(8, (vp.Y - NormalSize.Y) / 2)),
+    BackgroundColor3 = C.Window, BackgroundTransparency = 0, BorderSizePixel = 0,
+    ClipsDescendants = true, Active = true,
 }, Gui)
-stroke(Main, C.Stroke, 1, 0.15)
--- พื้นหลังไล่เฉดเขียวสน เฉียงจากซ้ายบนไปขวาล่าง
+corner(Main, 16)
+stroke(Main, C.Stroke, 1, 0.3)
 make("UIGradient", {Rotation = 55, Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(34, 78, 61)),
-    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(14, 33, 26)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(7, 15, 12)),
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(24, 23, 26)),
+    ColorSequenceKeypoint.new(0.55, Color3.fromRGB(16, 15, 18)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(10, 10, 12)),
 })}, Main)
-local MainScale = make("UIScale", {Scale = 1}, Main)   -- ใช้ตอนย่อ/ขยาย (ย่อเข้าหาแถบด้านบนตรงกลาง)
+local MainScale = make("UIScale", {Scale = 1}, Main)
 
--- หิมะตก = เกล็ดหิมะ 6 แฉก วาดเองจากเส้นบาง ๆ (ไม่ใช้อิโมจิ ไม่ใช้เม็ดกลม):
---   * เกล็ดเล็ก = ดาว 6 แฉกเรียบ ๆ · เกล็ดใหญ่ใกล้กล้อง = มีกิ่งแตกที่ทุกแฉกแบบผลึกน้ำแข็ง + จุดกลาง
---   * หลายระยะลึก: เกล็ดไกลเล็ก/จาง/ช้า  เกล็ดใกล้ใหญ่/ชัด/เร็ว (ขยับต่างกันให้เกิดมิติ)
---   * ลมเปลี่ยนตามเวลาและกระโชกเป็นช่วง ๆ  เกล็ดใกล้โดนลมมากกว่าเกล็ดไกล
---   * แต่ละเกล็ดส่ายซ้ายขวาด้วยจังหวะต่างกัน (ซ้อน 2 คลื่น) หมุนช้า ๆ คนละทิศ และความเร็วตกแกว่งเล็กน้อย
---   * ชั้นหน้าสุดเป็นเกล็ดใหญ่จาง ๆ ลอยทับแบบกล้องไม่โฟกัส
-local rng = Random.new()
-local SNOW_WHITE = Color3.fromRGB(240, 248, 255)
-
-local function Lerp(a, b, t) return a + (b - a) * t end
-
-local function WindAt(t)
-    local gust = 1 + 0.6 * math.noise(t * 0.45, 11.3)
-    return (math.noise(t * 0.09, 4.2) * 70 + math.sin(t * 0.31) * 8) * gust
-end
-
--- cfg: Count, ZMin, ZMax (0 = ไกล, 1 = ใกล้), SizeMin, SizeMax (ขนาดเกล็ด px), VMin, VMax (px/วิ), W, H (ขนาดโดยประมาณตอนเริ่ม)
---      PadX (ขอบที่ไม่ให้เกล็ดเข้า), Wind, Speed, Sway (ตัวคูณ)
---      Branch (โอกาสมีกิ่งแตก 0..1 · เฉพาะเกล็ดที่ใหญ่พอ), Soft (เกล็ดใหญ่จางลอยหน้าสุด)
-local NewSnow
+----------------------------------------------------------------
+-- ประกายดาวจาง ๆ บนพื้นหลัง (แบบในตัวอย่าง · ไม่ใช่หิมะ)
+----------------------------------------------------------------
+local Sparkles = {}
 do
-    -- เส้นบาง ๆ หนึ่งเส้นในเกล็ด: (cx, cy) = จุดกึ่งกลางเส้น วัดจากกลางเกล็ด (px) · rot = องศา
-    local function FlakeBar(parent, cx, cy, len, th, rot, tr)
-        return make("Frame", {
-            AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, cx, 0.5, cy),
-            Size = UDim2.fromOffset(len, th), Rotation = rot,
-            BackgroundColor3 = SNOW_WHITE, BackgroundTransparency = tr, BorderSizePixel = 0,
-        }, parent)
-    end
-
-    -- สร้างเกล็ด 1 เม็ด: d = เส้นผ่านศูนย์กลาง px · branch = มีกิ่งแตก · soft = เกล็ดใหญ่จาง
-    local function MakeFlake(layer, d, z, branch, soft)
-        local box = make("Frame", {
-            Size = UDim2.fromOffset(d, d), AnchorPoint = Vector2.new(0.5, 0.5), BackgroundTransparency = 1,
-            BorderSizePixel = 0, Rotation = rng:NextNumber(0, 360),
+    local layer = make("Frame", {
+        Name = "SparkleLayer", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1,
+        BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 0,
+    }, Main)
+    local rng = Random.new()
+    for i = 1, 30 do
+        local d = rng:NextNumber(3, 9)
+        local s = make("Frame", {
+            Size = UDim2.fromOffset(d, d), AnchorPoint = Vector2.new(0.5, 0.5),
+            Position = UDim2.fromScale(rng:NextNumber(), rng:NextNumber()),
+            BackgroundTransparency = 1, BorderSizePixel = 0, ZIndex = 0,
         }, layer)
-        local th = math.max(1, math.floor(d / 12))
-        local tr = soft and rng:NextNumber(0.74, 0.86) or Lerp(0.62, 0.2, z)
-        -- 3 เส้นไขว้กัน = 6 แฉก
-        for _, rot in ipairs({0, 60, 120}) do FlakeBar(box, 0, 0, d, th, rot, tr) end
-        -- กิ่งแตก: ทุกแฉกมีกิ่งคู่เฉียงออกด้านนอก
-        if branch then
-            local rb, bl, ang = d * 0.34, d * 0.17, math.rad(52)
-            for k = 0, 5 do
-                local a = math.rad(k * 60)
-                local bx, by = math.cos(a) * rb, math.sin(a) * rb
-                for _, sgn in ipairs({-1, 1}) do
-                    local ba = a + sgn * ang
-                    FlakeBar(box, bx + math.cos(ba) * bl / 2, by + math.sin(ba) * bl / 2, bl, th, math.deg(ba), tr)
-                end
-            end
+        local parts = {}
+        local tr = rng:NextNumber(0.7, 0.9)
+        local function bar(len, thick, rot)
+            local f = make("Frame", {
+                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+                Size = UDim2.fromOffset(len, thick), Rotation = rot,
+                BackgroundColor3 = Color3.fromRGB(214, 126, 145), BackgroundTransparency = tr,
+                BorderSizePixel = 0, ZIndex = 0,
+            }, s)
+            corner(f, thick / 2)
+            parts[#parts + 1] = f
         end
-        -- จุดกลางเกล็ด
-        if d >= 9 then
-            local h = math.max(2, math.floor(d * 0.2))
-            local hub = make("Frame", {
-                AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromOffset(h, h),
-                BackgroundColor3 = SNOW_WHITE, BackgroundTransparency = tr, BorderSizePixel = 0,
-            }, box)
-            corner(hub, h)
-        end
-        return box
+        bar(d, 1.2, 0) bar(d * 0.7, 1.2, 90)
+        Sparkles[i] = {Parts = parts, Base = tr, Phase = rng:NextNumber(0, 6.28), Speed = rng:NextNumber(0.6, 1.5)}
     end
-
-    NewSnow = function(layer, cfg)
-        local sys = {
-            Layer = layer, Flakes = {},
-            PadX = cfg.PadX or -14, Wind = cfg.Wind or 1, Speed = cfg.Speed or 1, Sway = cfg.Sway or 1,
-        }
-        local lo, hi = sys.PadX, cfg.W - sys.PadX
-        for i = 1, cfg.Count do
-            local z = Lerp(cfg.ZMin, cfg.ZMax, rng:NextNumber() ^ 0.85)
-            local d = math.floor(Lerp(cfg.SizeMin, cfg.SizeMax, z) * rng:NextNumber(0.85, 1.15) + 0.5)
-            local branch = cfg.Soft or (d >= 12 and rng:NextNumber() < (cfg.Branch or 0))
-            local obj = MakeFlake(layer, d, z, branch, cfg.Soft)
-            local a1 = Lerp(3, 15, z) * rng:NextNumber(0.6, 1.1)
-            local spin = rng:NextNumber(14, 40) * (rng:NextNumber() < 0.5 and -1 or 1)
-            if cfg.Soft then spin *= 0.5 end
-            sys.Flakes[i] = {
-                obj = obj, size = d, z = z,
-                x = lo + rng:NextNumber() * (hi - lo), y = rng:NextNumber() * cfg.H,
-                vy = Lerp(cfg.VMin, cfg.VMax, z) * rng:NextNumber(0.85, 1.15),
-                a1 = a1, f1 = rng:NextNumber(0.5, 1.3), p1 = rng:NextNumber(0, 6.28),
-                a2 = a1 * 0.4, f2 = rng:NextNumber(1.9, 2.8), p2 = rng:NextNumber(0, 6.28),
-                spin = spin,
-            }
+    Track(RunService.Heartbeat:Connect(function()
+        if not Running or not Gui.Enabled then return end
+        local t = os.clock()
+        for _, s in ipairs(Sparkles) do
+            local a = s.Base + 0.1 * math.sin(t * s.Speed + s.Phase)
+            for _, p in ipairs(s.Parts) do p.BackgroundTransparency = math.clamp(a, 0, 1) end
         end
-        return sys
-    end
+    end))
 end
 
-local function StepSnow(sys, t, dt, wind)
-    local sz = sys.Layer.AbsoluteSize
-    if sz.X < 10 or sz.Y < 10 then return end
-    local W, H = sz.X, sz.Y
-    local lo, hi = sys.PadX, W - sys.PadX
-    local span = hi - lo
-    local ww = wind * sys.Wind
-    for _, f in ipairs(sys.Flakes) do
-        local flutter = 1 + 0.18 * math.sin(t * 1.1 + f.p2)
-        f.y += f.vy * sys.Speed * flutter * dt
-        f.x += ww * (0.25 + 0.9 * f.z) * dt
-        if f.y > H + f.size then
-            f.y = -f.size - rng:NextNumber(0, 24)
-            f.x = lo + rng:NextNumber() * span
-        end
-        if f.x > hi then f.x -= span elseif f.x < lo then f.x += span end
-        local sx = (math.sin(t * f.f1 + f.p1) * f.a1 + math.sin(t * f.f2 + f.p2) * f.a2) * sys.Sway
-        f.obj.Position = UDim2.fromOffset(f.x + sx, f.y)
-        if f.spin ~= 0 then f.obj.Rotation = (f.obj.Rotation + f.spin * dt) % 360 end
-    end
-end
-
--- (หิมะสร้างในแถวหัวข้อด้านล่าง ไม่ได้คลุมทั้งหน้าต่างแล้ว)
-
+----------------------------------------------------------------
 -- Header
-local Header = make("Frame", {Name = "TopBar", Size = UDim2.new(1, 0, 0, TOP), BackgroundTransparency = 1, BorderSizePixel = 0}, Main)
-local HeaderBG = make("Frame", {Name = "TopBarBG", Size = UDim2.fromScale(1, 1), BackgroundColor3 = WHITE, BackgroundTransparency = 0.1, BorderSizePixel = 0}, Header)
-make("UIGradient", {Rotation = 0, Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, Color3.fromRGB(38, 88, 69)),
-    ColorSequenceKeypoint.new(0.45, Color3.fromRGB(23, 55, 44)),
-    ColorSequenceKeypoint.new(1, Color3.fromRGB(14, 34, 28)),
-})}, HeaderBG)
-
--- หิมะตก: เฉพาะแถวหัวข้อ (ชื่อ + ทั้งแถว) ไม่ตกที่แท็บ/ฟังก์ชันในแท็บ
--- ชั้นหลัง: อยู่หลังตัวหนังสือ (สร้างก่อน HeaderLeft / HeaderRight)
-local SnowBackLayer = make("Frame", {Name = "SnowBack", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true}, Header)
-local SnowBack = NewSnow(SnowBackLayer, {
-    Count = 20, ZMin = 0.05, ZMax = 0.8, SizeMin = 7, SizeMax = 20, VMin = 8, VMax = 26,
-    Branch = 0.85, W = NormalSize.X, H = TOP,
-})
-
-local HeaderLeft = make("Frame", {Name = "TopBarLeft", Size = UDim2.new(0, SideW, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0}, Header)
-make("ImageLabel", {
-    Name = "HeaderLogo", Size = UDim2.fromOffset(44, 44), Position = UDim2.fromOffset(10, 6),
-    BackgroundTransparency = 1, Image = "rbxassetid://135265237252768", ScaleType = Enum.ScaleType.Fit,
+----------------------------------------------------------------
+local Header = make("Frame", {Name = "TopBar", Size = UDim2.new(1, 0, 0, TOP), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true, ZIndex = 2}, Main)
+local HeaderBG = make("Frame", {Name = "TopBarBG", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true}, Header)
+local HeaderLeft = make("Frame", {Name = "TopBarLeft", Size = UDim2.new(0, 260, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0, Active = true}, Header)
+local setLogoIcon = MakeIcon(HeaderLeft, "sprout", 20, 16, 18)
+setLogoIcon(C.Accent)
+label(HeaderLeft, "HubTitle", "Zinc", UDim2.fromOffset(58, 26), UDim2.fromOffset(42, 15), 19, C.Text, GK)
+local FarmBadge = make("TextLabel", {
+    Name = "FarmBadge", Size = UDim2.fromOffset(46, 20), Position = UDim2.fromOffset(106, 18),
+    BackgroundColor3 = C.Accent, Text = "FARM", TextColor3 = DARK, TextSize = 10, Font = GB, BorderSizePixel = 0,
 }, HeaderLeft)
-Grad(label(HeaderLeft, "HubTitle", "LrapX", UDim2.fromOffset(120, 24), UDim2.fromOffset(62, 5), 21, Color3.new(1, 1, 1), GK))
-label(HeaderLeft, "HubSubtitle", "Farm-premium", UDim2.fromOffset(SideW - 112, 18), UDim2.fromOffset(62, 30), SideW < 210 and 11 or 12, C.SubText)
-local Badge = make("TextLabel", {
-    Name = "VersionBadge", Size = UDim2.fromOffset(36, 16), Position = UDim2.fromOffset(SideW - 46, 31),
-    BackgroundColor3 = C.Good, Text = "v0.1", TextColor3 = Color3.fromRGB(8, 30, 22),
-    TextSize = 10, Font = GB, BorderSizePixel = 0,
-}, HeaderLeft)
-corner(Badge, 8)
+corner(FarmBadge, 6)
 
 local HeaderRight = make("Frame", {
-    Name = "TopBarRight", Size = UDim2.new(1, -SideW, 1, 0), Position = UDim2.fromOffset(SideW, 0),
-    BackgroundTransparency = 1, BorderSizePixel = 0,
+    Name = "TopBarRight", Size = UDim2.new(1, -260, 1, 0), Position = UDim2.fromOffset(260, 0),
+    BackgroundTransparency = 1, BorderSizePixel = 0, Active = true,
 }, Header)
-local Crumb = label(HeaderRight, "Crumb", "LrapX  ›  Farming", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(22, 0), 16, C.Text, GB)
-local TopLine = make("Frame", {Name = "TopLine", Size = UDim2.new(1, 0, 0, 2), Position = UDim2.new(0, 0, 1, -2), BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = 0.2, BorderSizePixel = 0}, Header)
-make("UIGradient", {Color = ColorSequence.new({
-    ColorSequenceKeypoint.new(0, C.Accent), ColorSequenceKeypoint.new(0.5, C.Accent2), ColorSequenceKeypoint.new(1, Color3.fromRGB(46, 160, 96)),
-})}, TopLine)
+local Crumb = label(HeaderRight, "Crumb", "Zinc  ›  ฟาร์ม", UDim2.new(1, -120, 1, 0), UDim2.fromOffset(22, 0), 16, C.Text, GB)
+Crumb.Visible = false
 
--- ไฟจราจร (ขวาบน: เขียว เหลือง แดง)
+local Search = make("TextBox", {
+    Name = "SearchBox", Size = UDim2.fromOffset(170, 28), AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -122, 0.5, 0), BackgroundColor3 = C.Panel2, BorderSizePixel = 0,
+    PlaceholderText = "ค้นหาแท็บ...", PlaceholderColor3 = C.Muted, Text = "",
+    TextColor3 = C.Text, TextSize = 12, Font = GR, ClearTextOnFocus = false,
+    TextXAlignment = Enum.TextXAlignment.Left, Visible = false, ZIndex = 4,
+}, HeaderRight)
+corner(Search, 8)
+stroke(Search, C.Stroke, 1, 0.4)
+make("UIPadding", {PaddingLeft = UDim.new(0, 10)}, Search)
+local SearchBtn = make("TextButton", {
+    Name = "SearchBtn", Size = UDim2.fromOffset(28, 28), AnchorPoint = Vector2.new(1, 0.5),
+    Position = UDim2.new(1, -88, 0.5, 0), BackgroundTransparency = 1, Text = "",
+    AutoButtonColor = false, BorderSizePixel = 0, ZIndex = 4,
+}, HeaderRight)
+local setSearchIcon = MakeIcon(SearchBtn, "search", 18, 5, 5)
+setSearchIcon(C.SubText)
+SearchBtn.MouseEnter:Connect(function() setSearchIcon(C.Accent) end)
+SearchBtn.MouseLeave:Connect(function() setSearchIcon(C.SubText) end)
+SearchBtn.MouseButton1Click:Connect(function()
+    Search.Visible = not Search.Visible
+    if Search.Visible then pcall(function() Search:CaptureFocus() end) end
+end)
+
 local Lights = make("Frame", {
     Name = "Lights", Size = UDim2.fromOffset(58, 14), AnchorPoint = Vector2.new(1, 0.5),
-    Position = UDim2.new(1, -16, 0.5, 0), BackgroundTransparency = 1,
+    Position = UDim2.new(1, -18, 0.5, 0), BackgroundTransparency = 1, ZIndex = 4,
 }, HeaderRight)
-
 local function LightDot(x, color, name)
     local b = make("TextButton", {
         Name = name, Size = UDim2.fromOffset(14, 14), Position = UDim2.fromOffset(x, 0),
@@ -2674,99 +2588,100 @@ local function LightDot(x, color, name)
     corner(b, 7)
     return b
 end
-local GreenDot  = LightDot(0,  Color3.fromRGB(63, 214, 114), "Green")
-local YellowDot = LightDot(22, Color3.fromRGB(255, 189, 68), "Yellow")
-local RedDot    = LightDot(44, Color3.fromRGB(255, 95, 87),  "Red")
+local RedDot    = LightDot(0,  Color3.fromRGB(255, 95, 110), "Red")
+local YellowDot = LightDot(22, Color3.fromRGB(255, 190, 80),  "Yellow")
+local GreenDot  = LightDot(44, Color3.fromRGB(96, 220, 150),  "Green")
+local TopLine = make("Frame", {
+    Name = "TopLine", Size = UDim2.new(1, 0, 0, 1), Position = UDim2.new(0, 0, 1, -1),
+    BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.45, BorderSizePixel = 0,
+}, Header)
 
--- ชั้นหน้า: เม็ดเบลอใหญ่ ๆ ลอยทับในแถวหัวข้อ (ไม่รับการแตะ)
-local SnowFrontLayer = make("Frame", {Name = "SnowFront", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 30}, Header)
-local SnowFront = NewSnow(SnowFrontLayer, {
-    Count = 4, ZMin = 0.85, ZMax = 1, SizeMin = 22, SizeMax = 30, VMin = 30, VMax = 50,
-    Soft = true, W = NormalSize.X, H = TOP,
-})
+----------------------------------------------------------------
+-- Body · TabBar · Content · Footer
+----------------------------------------------------------------
+local Body = make("Frame", {
+    Name = "Body", Size = UDim2.new(1, 0, 1, -TOP - FOOTER), Position = UDim2.fromOffset(0, TOP),
+    BackgroundTransparency = 1, BorderSizePixel = 0,
+}, Main)
+local TabBar = make("ScrollingFrame", {
+    Name = "TabBar", Size = UDim2.new(1, 0, 0, TABH), BackgroundTransparency = 1, BorderSizePixel = 0,
+    ScrollBarThickness = 0, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.X,
+    ScrollingDirection = Enum.ScrollingDirection.X, ClipsDescendants = true,
+}, Body)
+make("UIListLayout", {
+    FillDirection = Enum.FillDirection.Horizontal, VerticalAlignment = Enum.VerticalAlignment.Center,
+    Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder,
+}, TabBar)
+make("UIPadding", {PaddingLeft = UDim.new(0, 16), PaddingRight = UDim.new(0, 16)}, TabBar)
+local Content = make("Frame", {
+    Name = "ContentArea", Size = UDim2.new(1, 0, 1, -TABH), Position = UDim2.fromOffset(0, TABH),
+    BackgroundTransparency = 1, BorderSizePixel = 0,
+}, Body)
 
-local Body = make("Frame", {Name = "Body", Size = UDim2.new(1, 0, 1, -TOP), Position = UDim2.fromOffset(0, TOP), BackgroundTransparency = 1, BorderSizePixel = 0}, Main)
+local BottomBar = make("Frame", {
+    Name = "Footer", Size = UDim2.new(1, 0, 0, FOOTER), Position = UDim2.new(0, 0, 1, -FOOTER),
+    BackgroundTransparency = 1, BorderSizePixel = 0,
+}, Main)
+make("Frame", {Size = UDim2.new(1, 0, 0, 1), BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.5, BorderSizePixel = 0}, BottomBar)
+local HiddenDot = make("Frame", {Size = UDim2.fromOffset(12, 12), Position = UDim2.fromOffset(20, 17), BackgroundColor3 = C.Off, BorderSizePixel = 0}, BottomBar)
+corner(HiddenDot, 6)
+local HiddenLabel = label(BottomBar, "Hidden", "Hidden", UDim2.fromOffset(90, FOOTER), UDim2.fromOffset(42, 0), 12, C.SubText, GM)
+local FooterLevel = label(BottomBar, "Level", "Lv. 1", UDim2.fromOffset(62, FOOTER), UDim2.new(1, -270, 0, 0), 11, C.Muted, GR)
+FooterLevel.TextXAlignment = Enum.TextXAlignment.Right
+local Brand = label(BottomBar, "Brand", "Zinc Farm", UDim2.fromOffset(92, FOOTER), UDim2.new(1, -190, 0, 0), 12, C.SubText, GS)
+Brand.TextXAlignment = Enum.TextXAlignment.Right
+local KeyBadge = make("TextLabel", {
+    Size = UDim2.fromOffset(76, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -18, 0.5, 0),
+    BackgroundColor3 = C.Panel2, Text = "Right Ctrl", TextColor3 = C.SubText, TextSize = 10, Font = GB, BorderSizePixel = 0,
+}, BottomBar)
+corner(KeyBadge, 6)
+stroke(KeyBadge, C.Stroke, 1, 0.5)
 
 local function ApplySize()
     local sz = Large and LargeSize or NormalSize
     TwSmooth(Main, {Size = UDim2.fromOffset(sz.X, sz.Y)}, 0.45, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
 end
 
--- แถบย่อ (ตอนกดปุ่มเหลือง): โลโก้ + ชื่อค่าย + จุดสถานะ + สถานะ + เงินเฉลี่ย/ชม. · แตะเพื่อเปิด ลากย้ายได้
+----------------------------------------------------------------
+-- แถบย่อ (Pill)
+----------------------------------------------------------------
 local PILL_W, LOGO_SIZE = 330, 40
 local PillUI = {}
 local Logo = make("TextButton", {
     Name = "CollapsedPill", Size = UDim2.fromOffset(PILL_W, LOGO_SIZE),
     AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10),
-    BackgroundColor3 = WHITE, BackgroundTransparency = 0.05, BorderSizePixel = 0, AutoButtonColor = false,
-    Text = "", Visible = false, ZIndex = 10,
+    BackgroundColor3 = C.Panel, BackgroundTransparency = 0, BorderSizePixel = 0,
+    AutoButtonColor = false, Text = "", Visible = false, ZIndex = 10,
 }, Gui)
 corner(Logo, 20)
-stroke(Logo, C.Accent2, 1, 0.5)
-make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(32, 74, 58), Color3.fromRGB(11, 26, 20))}, Logo)
+stroke(Logo, C.Stroke, 1, 0.3)
+make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(32, 30, 34), Color3.fromRGB(15, 14, 17))}, Logo)
 local PillScale = make("UIScale", {Scale = 1}, Logo)
-
--- หิมะในแถบย่อ (สร้างก่อนองค์ประกอบอื่นเพื่อให้อยู่ด้านหลังตัวหนังสือ)
--- เม็ดอยู่เฉพาะช่วงตรงกลางแถบ (PadX = 22) ไม่ให้หลุดออกนอกขอบโค้งมนของแถบ
-local SnowPillLayer = make("Frame", {Name = "PillSnow", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true}, Logo)
-local SnowPill = NewSnow(SnowPillLayer, {
-    Count = 20, ZMin = 0.05, ZMax = 0.8, SizeMin = 7, SizeMax = 20, VMin = 8, VMax = 26,
-    Branch = 0.85, PadX = 14, W = PILL_W, H = LOGO_SIZE,
-})
--- ชั้นหน้า: เม็ดเบลอใหญ่ลอยทับ เหมือนตอนขยาย
-local SnowPillFrontLayer = make("Frame", {Name = "PillSnowFront", Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, BorderSizePixel = 0, ClipsDescendants = true, ZIndex = 30}, Logo)
-local SnowPillFront = NewSnow(SnowPillFrontLayer, {
-    Count = 4, ZMin = 0.85, ZMax = 1, SizeMin = 20, SizeMax = 28, VMin = 30, VMax = 50,
-    Soft = true, PadX = 14, W = PILL_W, H = LOGO_SIZE,
-})
-
--- ตัวขยับหิมะทั้งหมด (หน้าต่างเต็ม = ชั้นหลัง+ชั้นหน้า · ย่ออยู่ = หิมะในแถบ)
-do
-    local lastT = os.clock()
-    Track(RunService.Heartbeat:Connect(function()
-        local now = os.clock()
-        local dt = math.min(now - lastT, 0.1)
-        lastT = now
-        if not Running or not Gui.Enabled then return end
-        local wind = WindAt(now)
-        if Main.Visible then
-            StepSnow(SnowBack, now, dt, wind)
-            StepSnow(SnowFront, now, dt, wind)
-        elseif Logo.Visible then
-            StepSnow(SnowPill, now, dt, wind)
-            StepSnow(SnowPillFront, now, dt, wind)
-        end
-    end))
-end
-make("ImageLabel", {
-    Name = "PillLogo", Size = UDim2.fromOffset(26, 26), Position = UDim2.fromOffset(11, 7), BackgroundTransparency = 1,
-    Image = "rbxassetid://135265237252768", ScaleType = Enum.ScaleType.Crop,
-}, Logo)
-Grad(label(Logo, "PillName", "LrapX", UDim2.fromOffset(62, LOGO_SIZE), UDim2.fromOffset(46, 0), 15, Color3.new(1, 1, 1), GK))
-PillUI.Dot = make("Frame", {Size = UDim2.fromOffset(9, 9), Position = UDim2.fromOffset(116, 15), BackgroundColor3 = C.Off, BorderSizePixel = 0}, Logo)
+local setPillIcon = MakeIcon(Logo, "sprout", 20, 11, 10)
+setPillIcon(C.Accent)
+label(Logo, "PillName", "Zinc", UDim2.fromOffset(46, LOGO_SIZE), UDim2.fromOffset(38, 0), 15, C.Text, GK)
+local PillBadge = make("TextLabel", {Size = UDim2.fromOffset(36, 16), Position = UDim2.fromOffset(86, 12), BackgroundColor3 = C.Accent, Text = "FARM", TextColor3 = DARK, TextSize = 8, Font = GB, BorderSizePixel = 0}, Logo)
+corner(PillBadge, 5)
+PillUI.Dot = make("Frame", {Size = UDim2.fromOffset(9, 9), Position = UDim2.fromOffset(136, 15), BackgroundColor3 = C.Off, BorderSizePixel = 0}, Logo)
 corner(PillUI.Dot, 5)
-PillUI.Status = label(Logo, "PillStatus", "IDLE", UDim2.fromOffset(96, LOGO_SIZE), UDim2.fromOffset(132, 0), 11, C.Text, GS)
-PillUI.Rate = label(Logo, "PillRate", "--/ชม", UDim2.fromOffset(100, LOGO_SIZE), UDim2.new(1, -114, 0, 0), 12, C.Accent2, GB)
+PillUI.Status = label(Logo, "PillStatus", "IDLE", UDim2.fromOffset(90, LOGO_SIZE), UDim2.fromOffset(152, 0), 11, C.SubText, GS)
+PillUI.Rate = label(Logo, "PillRate", "--/ชม", UDim2.fromOffset(100, LOGO_SIZE), UDim2.new(1, -114, 0, 0), 12, C.Accent, GB)
 PillUI.Rate.TextXAlignment = Enum.TextXAlignment.Right
 
 local SavedPos, PillDragged = nil, false
-
--- ย่อ/ขยายแบบเฟด + ย่อขนาดเข้าหาแถบด้านบนตรงกลาง (ไม่ปุ๊บปั๊บ) · Animating กันกดซ้ำระหว่างเล่น
 local Animating, AnimId = false, 0
 local PILL_POS = UDim2.new(0.5, 0, 0, 10)
 local function BeginAnim()
     Animating = true
     AnimId += 1
     local id = AnimId
-    task.delay(1.2, function() if AnimId == id then Animating = false end end)   -- กันค้างถ้ามีอะไรพลาดกลางทาง
+    task.delay(1.2, function() if AnimId == id then Animating = false end end)
 end
 local function EndAnim() Animating = false end
-
 local function Collapse()
     if Animating or Collapsed then return end
     BeginAnim()
     Collapsed = true
-    -- ย่อแล้วแถบไปอยู่ด้านบนตรงกลางจอ (ลากย้ายต่อได้) · จำตำแหน่งหน้าต่างเดิมไว้ตอนเปิดกลับ
     SavedPos = Main.Position
     PillDragged = false
     Logo.Position = PILL_POS
@@ -2785,7 +2700,6 @@ local function Collapse()
         EndAnim()
     end)
 end
-
 local function Expand()
     if Animating or not Collapsed then return end
     BeginAnim()
@@ -2794,17 +2708,14 @@ local function Expand()
     local lp, ls = Logo.AbsolutePosition, Logo.AbsoluteSize
     local target
     if SavedPos and not PillDragged then
-        -- ไม่ได้ลากแถบ -> กลับไปตำแหน่งเดิมของหน้าต่าง
         target = SavedPos
     else
-        -- ลากแถบไปที่อื่นแล้ว -> เปิดหน้าต่างตรงจุดนั้น
         local cam2 = Workspace.CurrentCamera
         local vps = cam2 and cam2.ViewportSize or vp
         local left = math.clamp(lp.X + ls.X / 2 - sz.X / 2, 0, math.max(0, vps.X - sz.X))
         local top = math.clamp(lp.Y - 4, 0, math.max(0, vps.Y - sz.Y))
         target = UDim2.new(0, left + sz.X / 2, 0, top)
     end
-    -- หน้าต่างเริ่มจากจุดของแถบ (ย่อเล็ก) แล้วค่อย ๆ ใหญ่ขึ้น + เฟดเข้า ขณะที่แถบเฟดออก
     Main.Position = UDim2.new(0, lp.X + ls.X / 2, 0, lp.Y)
     MainScale.Scale = 0.5
     Main.Visible = true
@@ -2817,7 +2728,6 @@ local function Expand()
     TwSmooth(MainScale, {Scale = 1}, 0.42, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
     task.delay(0.44, EndAnim)
 end
-
 do
     local down, moved, dStart, lStart = false, false, nil, nil
     Logo.InputBegan:Connect(function(input)
@@ -2845,68 +2755,59 @@ do
     end))
 end
 
--- หน้าต่างยืนยันก่อนปิดสคริปต์
-local RED = Color3.fromRGB(255, 95, 87)
+----------------------------------------------------------------
+-- หน้าต่างยืนยันก่อนปิด
+----------------------------------------------------------------
+local RED = Color3.fromRGB(255, 95, 110)
 local Confirm = make("Frame", {
     Name = "CloseConfirm", Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(0, 0, 0),
     BackgroundTransparency = 1, BorderSizePixel = 0, Visible = false, ZIndex = 50,
 }, Gui)
 local Scrim = make("TextButton", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "", AutoButtonColor = false, ZIndex = 50}, Confirm)
-
 local CBox = make("Frame", {
     Size = UDim2.fromOffset(340, 196), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-    BackgroundColor3 = WHITE, BorderSizePixel = 0, Active = true, ZIndex = 51,
+    BackgroundColor3 = C.Panel, BorderSizePixel = 0, Active = true, ZIndex = 51,
 }, Confirm)
 corner(CBox, 14)
-make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(30, 66, 53), Color3.fromRGB(12, 27, 22))}, CBox)
-stroke(CBox, C.Stroke, 1, 0.15)
+stroke(CBox, C.Stroke, 1, 0.3)
 local CScale = make("UIScale", {Scale = 0.92}, CBox)
-
 local CIcon = make("Frame", {
     Size = UDim2.fromOffset(46, 46), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 20),
     BackgroundColor3 = RED, BackgroundTransparency = 0.85, BorderSizePixel = 0,
 }, CBox)
 corner(CIcon, 23)
 stroke(CIcon, RED, 1.2, 0.45)
-make("TextLabel", {
-    Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "!", TextColor3 = RED, TextSize = 26, Font = GK,
-}, CIcon)
-
-local CTitle = label(CBox, "T", "ปิดสคริปต์ LrapX?", UDim2.new(1, -40, 0, 26), UDim2.fromOffset(20, 76), 18, C.Text, GK)
+make("TextLabel", {Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Text = "!", TextColor3 = RED, TextSize = 26, Font = GK}, CIcon)
+local CTitle = label(CBox, "T", "ปิดสคริปต์ Zinc?", UDim2.new(1, -40, 0, 26), UDim2.fromOffset(20, 76), 18, C.Text, GK)
 CTitle.TextXAlignment = Enum.TextXAlignment.Center
 local CDesc = label(CBox, "D", "ฟาร์มทั้งหมดจะหยุด และ UI จะถูกลบออก\nต้องรันสคริปต์ใหม่ถ้าจะกลับมาใช้", UDim2.new(1, -40, 0, 34), UDim2.fromOffset(20, 104), 12, C.SubText, GR)
 CDesc.TextXAlignment = Enum.TextXAlignment.Center
 CDesc.TextWrapped = true
 CDesc.TextTruncate = Enum.TextTruncate.None
-
 local CancelBtn = make("TextButton", {
     Size = UDim2.fromOffset(145, 38), Position = UDim2.fromOffset(20, 146), BackgroundColor3 = C.Panel2,
     Text = "ยกเลิก", TextColor3 = C.Text, TextSize = 14, Font = GS, AutoButtonColor = false, BorderSizePixel = 0,
 }, CBox)
 corner(CancelBtn, 9)
-stroke(CancelBtn, C.Stroke, 1, 0.2)
-Hover(CancelBtn, C.Panel2, C.Off)
-
+stroke(CancelBtn, C.Stroke, 1, 0.4)
+Hover(CancelBtn, C.Panel2, C.Panel3)
 local OkBtn = make("TextButton", {
     Size = UDim2.fromOffset(145, 38), Position = UDim2.fromOffset(175, 146), BackgroundColor3 = RED,
     Text = "ปิดสคริปต์", TextColor3 = Color3.new(1, 1, 1), TextSize = 14, Font = GB, AutoButtonColor = false, BorderSizePixel = 0,
 }, CBox)
 corner(OkBtn, 9)
-Hover(OkBtn, RED, Color3.fromRGB(255, 125, 116))
-
+Hover(OkBtn, RED, Color3.fromRGB(255, 135, 145))
 local function ShowConfirm()
     CScale.Scale = 0.92
     Confirm.BackgroundTransparency = 1
     Confirm.Visible = true
-    Tw(Confirm, {BackgroundTransparency = 0.45}, 0.2)
+    Tw(Confirm, {BackgroundTransparency = 0.5}, 0.2)
     Tw(CScale, {Scale = 1}, 0.2)
 end
 local function HideConfirm()
     Tw(Confirm, {BackgroundTransparency = 1}, 0.15)
     Tw(CScale, {Scale = 0.94}, 0.15)
-    task.delay(0.16, function()
-        if Confirm.Parent then Confirm.Visible = false end
-    end)
+    task.delay(0.16, function() if Confirm.Parent then Confirm.Visible = false end end)
 end
 CancelBtn.MouseButton1Click:Connect(HideConfirm)
 Scrim.MouseButton1Click:Connect(HideConfirm)
@@ -2914,61 +2815,65 @@ OkBtn.MouseButton1Click:Connect(Cleanup)
 Track(UIS.InputBegan:Connect(function(input)
     if input.KeyCode == Enum.KeyCode.Escape and Confirm.Visible then HideConfirm() end
 end))
-
-GreenDot.MouseButton1Click:Connect(function()
-    Large = not Large
-    ApplySize()
-end)
+GreenDot.MouseButton1Click:Connect(function() Large = not Large ApplySize() end)
 YellowDot.MouseButton1Click:Connect(Collapse)
 RedDot.MouseButton1Click:Connect(ShowConfirm)
 
--- Sidebar
-local Sidebar = make("Frame", {Name = "Sidebar", Size = UDim2.new(0, SideW, 1, 0), BackgroundColor3 = WHITE, BackgroundTransparency = 0.12, BorderSizePixel = 0}, Body)
-make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(28, 66, 52), Color3.fromRGB(10, 25, 20))}, Sidebar)
-local Search = make("TextBox", {
-    Name = "SearchBox", Size = UDim2.new(1, -16, 0, 34), Position = UDim2.fromOffset(8, 10),
-    BackgroundColor3 = C.Panel, BackgroundTransparency = 0.1, BorderSizePixel = 0,
-    PlaceholderText = "Search menu...", PlaceholderColor3 = C.SubText, Text = "",
-    TextColor3 = C.Text, TextSize = 13, Font = GR, ClearTextOnFocus = false,
-    TextXAlignment = Enum.TextXAlignment.Left,
-}, Sidebar)
-corner(Search, 9)
-stroke(Search, C.Stroke, 1, 0.3)
-make("UIPadding", {PaddingLeft = UDim.new(0, 10)}, Search)
-
-local Menu = make("ScrollingFrame", {
-    Name = "MenuList", Size = UDim2.new(1, -16, 1, -130), Position = UDim2.fromOffset(8, 54),
-    BackgroundTransparency = 1, BorderSizePixel = 0, ScrollBarThickness = 2, ScrollBarImageColor3 = C.SubText,
-    CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-}, Sidebar)
-make("UIListLayout", {Padding = UDim.new(0, 5), SortOrder = Enum.SortOrder.LayoutOrder}, Menu)
-
--- โปรไฟล์ล่างซ้าย
-local Footer = make("Frame", {
-    Name = "ProfileCard", Size = UDim2.new(1, -16, 0, 62), Position = UDim2.new(0, 8, 1, -70),
-    BackgroundColor3 = C.Panel, BackgroundTransparency = 0.1, BorderSizePixel = 0,
-}, Sidebar)
-corner(Footer, 10)
-stroke(Footer, C.Stroke, 1, 0.4)
-local Avatar = make("ImageLabel", {Name = "Avatar", Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(10, 12), BackgroundColor3 = C.Panel2, BorderSizePixel = 0, Image = ""}, Footer)
-corner(Avatar, 19)
-label(Footer, "DisplayName", LP.DisplayName, UDim2.new(1, -58, 0, 18), UDim2.fromOffset(56, 6), 13, C.Text, GB)
-label(Footer, "UserName", "@" .. LP.Name, UDim2.new(1, -58, 0, 15), UDim2.fromOffset(56, 23), 11, C.SubText)
-local FooterLevel = label(Footer, "Level", "Lv. 1", UDim2.new(1, -58, 0, 16), UDim2.fromOffset(56, 39), 11, C.Accent, GB)
-task.spawn(function()
-    local ok, img = pcall(function()
-        return Players:GetUserThumbnailAsync(LP.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
-    end)
-    if ok and img and Avatar.Parent then Avatar.Image = img end
-end)
-
--- Content
-local Content = make("Frame", {Name = "ContentArea", Size = UDim2.new(1, -SideW, 1, 0), Position = UDim2.fromOffset(SideW, 0), BackgroundTransparency = 1, BorderSizePixel = 0}, Body)
-
-local Pages, NavBtns, NavHeads, NavIcons, NavLabels = {}, {}, {}, {}, {}
-local ICON_DIM = Color3.fromRGB(205, 210, 207)
-local NavIconKind = {Statistics = "bars", Teleport = "pin", Farming = "sword", Fruits = "fruit", ["Auto Stats"] = "up", Codes = "gift", Settings = "gear"}
+----------------------------------------------------------------
+-- แท็บแนวนอน (มีเส้นคั่นกลุ่ม + ช่องค้นหา)
+----------------------------------------------------------------
+local Pages, NavBtns, NavStrokes, NavIcons, NavLabels, NavHeads, NavText = {}, {}, {}, {}, {}, {}, {}
+local SelectPage   -- ประกาศล่วงหน้า : ปุ่มแท็บถูกสร้างก่อนนิยามฟังก์ชัน
+local ICON_DIM = Color3.fromRGB(126, 122, 131)
 local CurrentPage = "Farming"
+do
+    local Tabs = {
+        { {"Statistics", "แดชบอร์ด", "grid"}, {"Teleport", "วาร์ป", "pin"} },
+        { {"Farming", "ฟาร์ม", "sword"}, {"Fruits", "ผลปีศาจ", "fruit"}, {"Auto Stats", "อัพสเตตัส", "up"} },
+        { {"Codes", "โค้ด", "gift"}, {"Settings", "ตั้งค่า", "gear"} },
+    }
+    local order = 0
+    for gi, sec in ipairs(Tabs) do
+        if gi > 1 then
+            order += 1
+            local sep = make("Frame", {
+                Name = "TabSep", Size = UDim2.fromOffset(1, 20), BackgroundColor3 = C.Stroke,
+                BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = order,
+            }, TabBar)
+            NavHeads[#NavHeads + 1] = sep
+        end
+        for _, item in ipairs(sec) do
+            order += 1
+            local key, txt, ico = item[1], item[2], item[3]
+            local b = make("TextButton", {
+                Name = key:gsub("%s", "") .. "Tab", Size = UDim2.fromOffset(116, 36),
+                BackgroundColor3 = C.Panel2, BackgroundTransparency = 1, BorderSizePixel = 0,
+                Text = "", LayoutOrder = order, AutoButtonColor = false,
+            }, TabBar)
+            corner(b, 9)
+            NavBtns[key] = b
+            NavStrokes[key] = stroke(b, C.Stroke, 1, 1)
+            NavIcons[key] = MakeIcon(b, ico, 16, 12, 10)
+            NavIcons[key](ICON_DIM)
+            NavLabels[key] = label(b, "TabName", txt, UDim2.new(1, -36, 1, 0), UDim2.fromOffset(34, 0), 12, C.SubText, GS)
+            NavText[key] = txt
+            b.MouseButton1Click:Connect(function() SelectPage(key) end)
+            b.MouseEnter:Connect(function()
+                if CurrentPage ~= key then Tw(b, {BackgroundTransparency = 0.6}, 0.1) end
+            end)
+            b.MouseLeave:Connect(function()
+                if CurrentPage ~= key then Tw(b, {BackgroundTransparency = 1}, 0.1) end
+            end)
+        end
+    end
+    Search:GetPropertyChangedSignal("Text"):Connect(function()
+        local q = Search.Text:lower()
+        for n, b in pairs(NavBtns) do
+            b.Visible = (q == "") or ((NavText[n] or ""):lower():find(q, 1, true) ~= nil) or (n:lower():find(q, 1, true) ~= nil)
+        end
+        for _, h in ipairs(NavHeads) do h.Visible = (q == "") end
+    end)
+end
 
 local function NewPage(name)
     local p = make("ScrollingFrame", {
@@ -2982,41 +2887,32 @@ local function NewPage(name)
     return p
 end
 
--- สลับแท็บ: หน้าเดิมเฟดออก -> หน้าใหม่เฟดเข้า + เลื่อนขึ้นเบา ๆ · ปุ่มแท็บ/ไอคอน/ชื่อหัวข้อเปลี่ยนแบบค่อย ๆ
 local PageToken = 0
-local function SelectPage(name, instant)
+function SelectPage(name, instant)
     local prev = CurrentPage
     CurrentPage = name
     for n, b in pairs(NavBtns) do
         local on = (n == name)
-        if instant then   -- ตอนเปิดสคริปต์: ตั้งค่าเลย ไม่ต้อง tween
-            b.BackgroundColor3 = on and C.Accent or C.Panel2
-            b.BackgroundTransparency = on and 0.15 or 0.45
-            if NavLabels[n] then NavLabels[n].TextTransparency = on and 0 or 0.28 end
+        if instant then
+            b.BackgroundTransparency = on and 0.35 or 1
+            NavStrokes[n].Transparency = on and 0.35 or 1
+            NavLabels[n].TextColor3 = on and C.Text or C.SubText
         else
-            TwSmooth(b, {BackgroundColor3 = on and C.Accent or C.Panel2, BackgroundTransparency = on and 0.15 or 0.45}, 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-            if NavLabels[n] then Tw(NavLabels[n], {TextTransparency = on and 0 or 0.28}, 0.25) end        end
-        if NavIcons[n] then NavIcons[n](on and WHITE or ICON_DIM) end
+            TwSmooth(b, {BackgroundTransparency = on and 0.35 or 1}, 0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+            Tw(NavStrokes[n], {Transparency = on and 0.35 or 1}, 0.25)
+            NavLabels[n].TextColor3 = on and C.Text or C.SubText
+        end
+        if NavIcons[n] then NavIcons[n](on and C.Accent or ICON_DIM) end
     end
     local newPg = Pages[name]
     if instant then
         for n, p in pairs(Pages) do p.Visible = (n == name) end
-        Crumb.Text = "LrapX  ›  " .. name
+        Crumb.Text = "Zinc  ›  " .. (NavText[name] or name)
         return
     end
     if prev == name or not newPg then return end
-
     PageToken += 1
     local my = PageToken
-
-    -- ชื่อหัวข้อด้านบน: เฟดออก -> เปลี่ยนข้อความ -> เฟดเข้า
-    Tw(Crumb, {TextTransparency = 1}, 0.1)
-    task.delay(0.11, function()
-        if not Crumb.Parent then return end
-        Crumb.Text = "LrapX  ›  " .. CurrentPage
-        Tw(Crumb, {TextTransparency = 0}, 0.2)
-    end)
-
     local revealed = false
     local function reveal()
         if revealed or my ~= PageToken then return end
@@ -3040,46 +2936,8 @@ local function SelectPage(name, instant)
         end
     end
     if not anyOld then reveal() end
-end
-
-do
-    local Sections = {
-        {"GENERAL", {"Statistics", "Teleport"}},
-        {"FARM", {"Farming", "Fruits", "Auto Stats"}},
-        {"OTHER", {"Codes", "Settings"}},
-    }
-    local order = 0
-    for _, sec in ipairs(Sections) do
-        order += 1
-        local h = label(Menu, "Section_" .. sec[1], sec[1], UDim2.new(1, -8, 0, 24), UDim2.fromOffset(8, 0), 10, C.Accent2, GB)
-        h.LayoutOrder = order
-        table.insert(NavHeads, h)
-        for _, item in ipairs(sec[2]) do
-            order += 1
-            -- ปุ่มแท็บ: ไอคอนอยู่ซ้าย (x=14) · ชื่อแท็บเป็นป้ายแยกเริ่มที่ x=44 -> ไม่ทับกันแล้ว
-            -- (เดิมใช้ UIPadding ซ้าย 42 บนปุ่ม ซึ่งดันไอคอนที่เป็นลูกไปทับชื่อแท็บด้วย)
-            local b = make("TextButton", {
-                Name = (item:gsub("%s", "")) .. "Button", Size = UDim2.new(1, -4, 0, 38),
-                BackgroundColor3 = C.Panel2, BackgroundTransparency = 0.45, BorderSizePixel = 0,
-                Text = "", LayoutOrder = order, AutoButtonColor = false,
-            }, Menu)
-            corner(b, 8)
-            NavBtns[item] = b
-            NavIcons[item] = MakeIcon(b, NavIconKind[item] or "bars", 18, 14, 10)
-            NavLabels[item] = label(b, "TabName", item, UDim2.new(1, -52, 1, 0), UDim2.fromOffset(44, 0), 14, C.Text, GS)
-            b.MouseButton1Click:Connect(function() SelectPage(item) end)
-            b.MouseEnter:Connect(function()
-                if CurrentPage ~= item then Tw(b, {BackgroundTransparency = 0.25}, 0.1) end
-            end)
-            b.MouseLeave:Connect(function()
-                if CurrentPage ~= item then Tw(b, {BackgroundTransparency = 0.45}, 0.1) end
-            end)
-        end
-    end
-    Search:GetPropertyChangedSignal("Text"):Connect(function()
-        local q = Search.Text:lower()
-        for n, b in pairs(NavBtns) do b.Visible = (q == "") or (n:lower():find(q, 1, true) ~= nil) end
-        for _, h in ipairs(NavHeads) do h.Visible = (q == "") end
+    task.delay(0.11, function()
+        if Crumb.Parent then Crumb.Text = "Zinc  ›  " .. (NavText[CurrentPage] or CurrentPage) end
     end)
 end
 
@@ -3087,56 +2945,90 @@ end
 -- คอมโพเนนต์
 ----------------------------------------------------------------
 local function Card(parent, h, order)
-    local f = make("Frame", {Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = WHITE, BackgroundTransparency = 0.2, BorderSizePixel = 0, LayoutOrder = order or 0}, parent)
-    corner(f, 9)
-    stroke(f, C.Stroke, 1, 0.35)
-    make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(32, 66, 53), Color3.fromRGB(14, 29, 24))}, f)
+    local f = make("Frame", {
+        Size = UDim2.new(1, 0, 0, h), BackgroundColor3 = C.Panel, BackgroundTransparency = 0,
+        BorderSizePixel = 0, LayoutOrder = order or 0,
+    }, parent)
+    corner(f, 10)
+    stroke(f, C.Stroke, 1, 0.45)
+    make("UIGradient", {Rotation = 90, Color = ColorSequence.new(Color3.fromRGB(26, 25, 29), Color3.fromRGB(18, 18, 21))}, f)
     return f
 end
-
 local function Heading(parent, order, title, sub)
-    local f = make("Frame", {Size = UDim2.new(1, 0, 0, 46), BackgroundTransparency = 1, LayoutOrder = order}, parent)
-    local t = label(f, "Title", title, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, -2), 24, Color3.new(1, 1, 1), GK)
-    Grad(t)
-    label(f, "Sub", sub, UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 29), 12, C.SubText, GM)
+    local f = make("Frame", {Size = UDim2.new(1, 0, 0, 52), BackgroundTransparency = 1, LayoutOrder = order}, parent)
+    label(f, "Title", title, UDim2.new(1, 0, 0, 30), UDim2.fromOffset(0, -2), 26, C.Text, GK)
+    label(f, "Sub", sub, UDim2.new(1, 0, 0, 18), UDim2.fromOffset(0, 32), 12, C.SubText, GM)
     return f
 end
-
+-- หัวข้อเซ็กชัน (▷ ชื่อ + เส้น + ปุ่มพับ/กาง)
+local function SectionHeader(parent, order, title)
+    local bar = make("Frame", {Name = "SectionBar", Size = UDim2.new(1, 0, 0, 38), BackgroundTransparency = 1, LayoutOrder = order}, parent)
+    bar:SetAttribute("LrapXSection", true)
+    local setTri = MakeIcon(bar, "play", 12, 2, 13)
+    setTri(C.Accent)
+    label(bar, "SectionName", title, UDim2.new(1, -70, 0, 20), UDim2.fromOffset(20, 9), 13, C.Text, GB)
+    make("Frame", {Size = UDim2.new(1, -60, 0, 1), Position = UDim2.fromOffset(0, 37), BackgroundColor3 = C.Stroke, BackgroundTransparency = 0.45, BorderSizePixel = 0}, bar)
+    local chevBtn = make("TextButton", {
+        Size = UDim2.fromOffset(30, 26), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, 0, 0.5, 0),
+        BackgroundColor3 = C.Panel2, BackgroundTransparency = 0.4, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
+    }, bar)
+    corner(chevBtn, 7)
+    stroke(chevBtn, C.Stroke, 1, 0.45)
+    local setChev = MakeIcon(chevBtn, "chevron", 14, 8, 6)
+    setChev(C.SubText)
+    local collapsed = false
+    chevBtn.MouseButton1Click:Connect(function()
+        collapsed = not collapsed
+        local nextOrder = math.huge
+        for _, c in ipairs(parent:GetChildren()) do
+            if c ~= bar and c:GetAttribute("LrapXSection") and c.LayoutOrder > order then
+                nextOrder = math.min(nextOrder, c.LayoutOrder)
+            end
+        end
+        for _, c in ipairs(parent:GetChildren()) do
+            if c ~= bar and c:IsA("GuiObject") and c.LayoutOrder > order and c.LayoutOrder < nextOrder then
+                c.Visible = not collapsed
+            end
+        end
+        Tw(chevBtn, {Rotation = collapsed and -90 or 0}, 0.2)
+    end)
+    return bar
+end
 local function Toggle(parent, order, title, desc, value, cb)
     local row = Card(parent, 58, order)
-    label(row, "Title", title, UDim2.new(1, -90, 0, 20), UDim2.fromOffset(14, 9), 15, C.Text, GS)
-    label(row, "Desc", desc, UDim2.new(1, -90, 0, 16), UDim2.fromOffset(14, 30), 12, C.SubText, GR)
+    label(row, "Title", title, UDim2.new(1, -100, 0, 20), UDim2.fromOffset(14, 9), 15, C.Text, GS)
+    label(row, "Desc", desc, UDim2.new(1, -100, 0, 16), UDim2.fromOffset(14, 30), 12, C.SubText, GR)
     local track = make("TextButton", {
-        Size = UDim2.fromOffset(44, 24), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
+        Size = UDim2.fromOffset(50, 26), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
         BackgroundColor3 = value and C.Accent or C.Off, Text = "", AutoButtonColor = false, BorderSizePixel = 0,
     }, row)
-    corner(track, 12)
+    corner(track, 13)
     local knob = make("Frame", {
-        Size = UDim2.fromOffset(18, 18),
-        Position = value and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3),
-        BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0,
+        Size = UDim2.fromOffset(20, 20),
+        Position = value and UDim2.fromOffset(27, 3) or UDim2.fromOffset(3, 3),
+        BackgroundColor3 = value and DARK or WHITE, BorderSizePixel = 0,
     }, track)
-    corner(knob, 9)
+    corner(knob, 10)
     local function set(v)
         value = v
         Tw(track, {BackgroundColor3 = v and C.Accent or C.Off})
-        Tw(knob, {Position = v and UDim2.fromOffset(23, 3) or UDim2.fromOffset(3, 3)})
+        Tw(knob, {Position = v and UDim2.fromOffset(27, 3) or UDim2.fromOffset(3, 3)})
+        knob.BackgroundColor3 = v and DARK or WHITE
         if cb then cb(v) end
     end
     track.MouseButton1Click:Connect(function() set(not value) end)
     return {Set = set}
 end
-
 local function Stepper(parent, order, title, desc, min, max, step, get, set, fmt)
     local card = Card(parent, 58, order)
     label(card, "Title", title, UDim2.new(1, -190, 0, 20), UDim2.fromOffset(14, 9), 15, C.Text, GS)
     label(card, "Desc", desc, UDim2.new(1, -190, 0, 16), UDim2.fromOffset(14, 30), 12, C.SubText, GR)
     local box = make("Frame", {
-        Size = UDim2.fromOffset(150, 30), AnchorPoint = Vector2.new(1, 0.5),
-        Position = UDim2.new(1, -14, 0.5, 0), BackgroundColor3 = C.Panel2, BorderSizePixel = 0,
+        Size = UDim2.fromOffset(150, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
+        BackgroundColor3 = C.Panel2, BorderSizePixel = 0,
     }, card)
     corner(box, 8)
-    stroke(box, C.Stroke, 1, 0.4)
+    stroke(box, C.Stroke, 1, 0.5)
     local val = make("TextLabel", {
         Size = UDim2.new(1, -60, 1, 0), Position = UDim2.fromOffset(30, 0), BackgroundTransparency = 1,
         Text = "", TextColor3 = C.Text, TextSize = 13, Font = GM,
@@ -3154,47 +3046,91 @@ local function Stepper(parent, order, title, desc, min, max, step, get, set, fmt
         }, box)
         b.MouseButton1Click:Connect(function() bump(d) end)
     end
-    btn("-", 0, -1)
-    btn("+", 120, 1)
+    btn("-", 0, -1) btn("+", 120, 1)
     render()
 end
-
+-- สไลเดอร์พรีเมียม (แบบในตัวอย่าง: แถบชมพู + ปุ่มกลม + ค่าด้านขวา)
+local function Slider(parent, order, title, desc, min, max, step, get, set, fmt)
+    local card = Card(parent, 86, order)
+    label(card, "Title", title, UDim2.new(1, -120, 0, 20), UDim2.fromOffset(14, 10), 15, C.Text, GS)
+    label(card, "Desc", desc, UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, 31), 12, C.SubText, GR)
+    local val = label(card, "Value", "", UDim2.fromOffset(90, 20), UDim2.new(1, -104, 0, 10), 13, C.Accent, GB)
+    val.TextXAlignment = Enum.TextXAlignment.Right
+    local track = make("Frame", {
+        Name = "SliderTrack", Size = UDim2.new(1, -28, 0, 6), Position = UDim2.fromOffset(14, 62),
+        BackgroundColor3 = C.Off, BorderSizePixel = 0, Active = true,
+    }, card)
+    corner(track, 3)
+    local fill = make("Frame", {Size = UDim2.fromScale(0.5, 1), BackgroundColor3 = C.Accent, BorderSizePixel = 0}, track)
+    corner(fill, 3)
+    local knob = make("Frame", {
+        Size = UDim2.fromOffset(14, 14), AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
+        BackgroundColor3 = WHITE, BorderSizePixel = 0, ZIndex = 3,
+    }, track)
+    corner(knob, 7)
+    local dragging = false
+    local function render()
+        local v = math.clamp(get() or min, min, max)
+        local a = (max > min) and ((v - min) / (max - min)) or 0
+        fill.Size = UDim2.fromScale(a, 1)
+        knob.Position = UDim2.fromScale(a, 0.5)
+        val.Text = fmt and fmt(v) or tostring(v)
+    end
+    local function applyX(x)
+        local a = math.clamp(x / math.max(track.AbsoluteSize.X, 1), 0, 1)
+        local raw = min + (max - min) * a
+        local v = math.floor(raw / step + 0.5) * step
+        v = math.clamp(math.floor(v * 100 + 0.5) / 100, min, max)
+        set(v)
+        render()
+    end
+    track.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            applyX(input.Position.X - track.AbsolutePosition.X)
+        end
+    end)
+    Track(UIS.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            applyX(input.Position.X - track.AbsolutePosition.X)
+        end
+    end))
+    Track(UIS.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end))
+    render()
+end
 local function Segmented(parent, order, title, desc, options, getValue, onPick)
     local card = Card(parent, 92, order)
     label(card, "Title", title, UDim2.new(1, -28, 0, 20), UDim2.fromOffset(14, 9), 15, C.Text, GS)
     label(card, "Desc", desc, UDim2.new(1, -28, 0, 16), UDim2.fromOffset(14, 29), 12, C.SubText, GR)
     local bar = make("Frame", {Position = UDim2.fromOffset(14, 50), Size = UDim2.new(1, -28, 0, 32), BackgroundColor3 = C.Panel2, BorderSizePixel = 0}, card)
     corner(bar, 9)
-    stroke(bar, C.Stroke, 1, 0.4)
+    stroke(bar, C.Stroke, 1, 0.5)
     local n = #options
-    local pill = make("Frame", {Size = UDim2.new(1 / n, -6, 1, -6), Position = UDim2.new(0, 3, 0, 3), BackgroundColor3 = Color3.new(1, 1, 1), BorderSizePixel = 0}, bar)
+    local pill = make("Frame", {Size = UDim2.new(1 / n, -6, 1, -6), Position = UDim2.new(0, 3, 0, 3), BackgroundColor3 = C.Accent, BorderSizePixel = 0}, bar)
     corner(pill, 7)
-    make("UIGradient", {Color = ColorSequence.new(C.Accent, C.Accent2)}, pill)
     local btns = {}
     local function refresh(instant)
         local cur = getValue()
         for i, o in ipairs(options) do
-            if o == cur then
-                Tw(pill, {Position = UDim2.new((i - 1) / n, 3, 0, 3)}, instant and 0 or 0.22)
-            end
-            local tt = (o == cur) and 0 or 0.4
-            if instant then btns[i].TextTransparency = tt else Tw(btns[i], {TextTransparency = tt}, 0.2) end
+            if o == cur then Tw(pill, {Position = UDim2.new((i - 1) / n, 3, 0, 3)}, instant and 0 or 0.22) end
+            btns[i].TextColor3 = (o == cur) and DARK or C.SubText
+            btns[i].TextTransparency = 0
         end
     end
     for i, o in ipairs(options) do
         local b = make("TextButton", {
             Size = UDim2.new(1 / n, 0, 1, 0), Position = UDim2.new((i - 1) / n, 0, 0, 0), BackgroundTransparency = 1,
-            Text = o, TextSize = 13, Font = GM, TextColor3 = C.Text, AutoButtonColor = false, ZIndex = 2,
+            Text = o, TextSize = 13, Font = GM, TextColor3 = C.SubText, AutoButtonColor = false, ZIndex = 2,
         }, bar)
         btns[i] = b
-        b.MouseButton1Click:Connect(function()
-            onPick(o)
-            refresh()
-        end)
+        b.MouseButton1Click:Connect(function() onPick(o) refresh() end)
     end
     refresh(true)
 end
-
 local function ChipGroup(parent, order, title, desc, options, state, onChange)
     local nrows = math.ceil(#options / 3)
     local gh = nrows * 34 + (nrows - 1) * 8
@@ -3211,18 +3147,18 @@ local function ChipGroup(parent, order, title, desc, options, state, onChange)
         counter.Text = n .. " เลือก"
     end
     for i, o in ipairs(options) do
-        local chip = make("TextButton", {LayoutOrder = i, BackgroundColor3 = C.Panel2, BackgroundTransparency = 0, Text = "", AutoButtonColor = false, BorderSizePixel = 0}, grid)
+        local chip = make("TextButton", {LayoutOrder = i, BackgroundColor3 = C.Panel2, Text = "", AutoButtonColor = false, BorderSizePixel = 0}, grid)
         corner(chip, 8)
-        local st = stroke(chip, C.Stroke, 1, 0.3)
-        local dot = make("Frame", {Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(12, 13), BackgroundColor3 = C.Off, BorderSizePixel = 0}, chip)
-        corner(dot, 4)
+        local st = stroke(chip, C.Stroke, 1, 0.45)
+        local dotF = make("Frame", {Size = UDim2.fromOffset(8, 8), Position = UDim2.fromOffset(12, 13), BackgroundColor3 = C.Off, BorderSizePixel = 0}, chip)
+        corner(dotF, 4)
         local txt = label(chip, "T", o, UDim2.new(1, -34, 1, 0), UDim2.fromOffset(28, 0), 13, C.Text, GM)
         local function render(instant)
             local on = state[o]
             local t = instant and 0 or 0.18
-            Tw(chip, {BackgroundColor3 = on and C.Accent or C.Panel2, BackgroundTransparency = on and 0.8 or 0}, t)
-            Tw(st, {Color = on and C.Accent or C.Stroke, Thickness = on and 1.6 or 1, Transparency = on and 0 or 0.3}, t)
-            Tw(dot, {BackgroundColor3 = on and C.Accent or C.Off}, t)
+            Tw(chip, {BackgroundColor3 = on and C.Accent or C.Panel2, BackgroundTransparency = on and 0.82 or 0}, t)
+            Tw(st, {Color = on and C.Accent or C.Stroke, Thickness = on and 1.6 or 1, Transparency = on and 0 or 0.45}, t)
+            Tw(dotF, {BackgroundColor3 = on and C.Accent or C.Off}, t)
             Tw(txt, {TextTransparency = on and 0 or 0.35}, t)
         end
         render(true)
@@ -3235,7 +3171,6 @@ local function ChipGroup(parent, order, title, desc, options, state, onChange)
     end
     count()
 end
-
 local function Dropdown(parent, order, title, desc, options, getValue, onPick)
     local HEAD = 56
     local card = Card(parent, HEAD, order)
@@ -3245,27 +3180,26 @@ local function Dropdown(parent, order, title, desc, options, getValue, onPick)
     label(head, "Desc", desc, UDim2.new(1, -270, 0, 16), UDim2.fromOffset(14, 30), 12, C.SubText, GR)
     local pill = make("TextLabel", {
         AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -40, 0.5, 0), Size = UDim2.fromOffset(190, 28),
-        BackgroundColor3 = C.Panel2, Text = "", TextColor3 = C.Text, TextSize = 12, Font = GM,
+        BackgroundColor3 = C.AccentDim, Text = "", TextColor3 = C.Accent2, TextSize = 12, Font = GM,
         TextTruncate = Enum.TextTruncate.AtEnd, BorderSizePixel = 0,
     }, head)
     corner(pill, 8)
-    stroke(pill, C.Stroke, 1, 0.4)
+    stroke(pill, C.Stroke, 1, 0.5)
     local chev = make("TextLabel", {
         Size = UDim2.fromOffset(20, 20), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -12, 0.5, 0),
         BackgroundTransparency = 1, Text = "▾", TextColor3 = C.SubText, TextSize = 15, Font = GB,
     }, head)
-
     local hasSearch = #options > 6
     local bodyY = HEAD
     local searchBox
     if hasSearch then
         searchBox = make("TextBox", {
             Position = UDim2.fromOffset(12, HEAD + 2), Size = UDim2.new(1, -24, 0, 30), BackgroundColor3 = C.Panel2,
-            PlaceholderText = "ค้นหา...", PlaceholderColor3 = C.SubText, Text = "", TextColor3 = C.Text,
+            PlaceholderText = "ค้นหา...", PlaceholderColor3 = C.Muted, Text = "", TextColor3 = C.Text,
             TextSize = 12, Font = GR, ClearTextOnFocus = false, TextXAlignment = Enum.TextXAlignment.Left, BorderSizePixel = 0,
         }, card)
         corner(searchBox, 8)
-        stroke(searchBox, C.Stroke, 1, 0.4)
+        stroke(searchBox, C.Stroke, 1, 0.5)
         make("UIPadding", {PaddingLeft = UDim.new(0, 10)}, searchBox)
         bodyY = HEAD + 38
     end
@@ -3277,43 +3211,35 @@ local function Dropdown(parent, order, title, desc, options, getValue, onPick)
     }, card)
     make("UIListLayout", {Padding = UDim.new(0, 3), SortOrder = Enum.SortOrder.LayoutOrder}, list)
     local fullH = bodyY + listH + 10
-
     local rows = {}
     local open = false
     local setOpen
-
     local function refresh()
         local cur = getValue()
         for _, r in ipairs(rows) do
             local sel = (r.Value == cur)
             r.Sel = sel
             r.Bar.Visible = sel
-            Tw(r.Btn, {BackgroundColor3 = sel and C.Accent or C.Panel2, BackgroundTransparency = sel and 0.78 or 1}, 0.12)
+            Tw(r.Btn, {BackgroundColor3 = sel and C.AccentDim or C.Panel2, BackgroundTransparency = sel and 0 or 1}, 0.12)
             r.Name.TextTransparency = sel and 0 or 0.3
             r.BadgeL.TextTransparency = sel and 0 or 0.3
             if sel then pill.Text = r.Text end
         end
     end
-
     for i, o in ipairs(options) do
         local btn = make("TextButton", {LayoutOrder = i, Size = UDim2.new(1, -6, 0, 34), BackgroundColor3 = C.Panel2, BackgroundTransparency = 1, Text = "", AutoButtonColor = false, BorderSizePixel = 0}, list)
         corner(btn, 8)
-        local bar = make("Frame", {Size = UDim2.fromOffset(3, 18), Position = UDim2.fromOffset(4, 8), BackgroundColor3 = C.Accent, BorderSizePixel = 0, Visible = false}, btn)
-        corner(bar, 2)
-        local badgeL = make("TextLabel", {Size = UDim2.fromOffset(80, 20), Position = UDim2.fromOffset(14, 7), BackgroundColor3 = C.Panel, Text = o.Badge, TextColor3 = C.Text, TextSize = 10, Font = GB, BorderSizePixel = 0}, btn)
+        local barF = make("Frame", {Size = UDim2.fromOffset(3, 18), Position = UDim2.fromOffset(4, 8), BackgroundColor3 = C.Accent, BorderSizePixel = 0, Visible = false}, btn)
+        corner(barF, 2)
+        local badgeL = make("TextLabel", {Size = UDim2.fromOffset(80, 20), Position = UDim2.fromOffset(14, 7), BackgroundColor3 = C.Panel2, Text = o.Badge, TextColor3 = C.SubText, TextSize = 10, Font = GB, BorderSizePixel = 0}, btn)
         corner(badgeL, 6)
         local nm = label(btn, "N", o.Text, UDim2.new(1, -110, 1, 0), UDim2.fromOffset(104, 0), 13, C.Text, GM)
-        local r = {Btn = btn, Bar = bar, BadgeL = badgeL, Name = nm, Value = o.Value, Text = o.Text, Badge = o.Badge, Sel = false}
+        local r = {Btn = btn, Bar = barF, BadgeL = badgeL, Name = nm, Value = o.Value, Text = o.Text, Badge = o.Badge, Sel = false}
         rows[i] = r
         btn.MouseEnter:Connect(function() if not r.Sel then Tw(btn, {BackgroundTransparency = 0.55}, 0.1) end end)
         btn.MouseLeave:Connect(function() if not r.Sel then Tw(btn, {BackgroundTransparency = 1}, 0.1) end end)
-        btn.MouseButton1Click:Connect(function()
-            onPick(o.Value)
-            refresh()
-            setOpen(false)
-        end)
+        btn.MouseButton1Click:Connect(function() onPick(o.Value) refresh() setOpen(false) end)
     end
-
     setOpen = function(v)
         open = v
         Tw(card, {Size = UDim2.new(1, 0, 0, v and fullH or HEAD)}, 0.22)
@@ -3330,7 +3256,6 @@ local function Dropdown(parent, order, title, desc, options, getValue, onPick)
         end
     end
     head.MouseButton1Click:Connect(function() setOpen(not open) end)
-
     if searchBox then
         searchBox:GetPropertyChangedSignal("Text"):Connect(function()
             local q = searchBox.Text:lower()
@@ -3341,14 +3266,13 @@ local function Dropdown(parent, order, title, desc, options, getValue, onPick)
     end
     refresh()
 end
-
 local function ActionRow(parent, order, title, desc, btnText, cb)
     local row = Card(parent, 58, order)
     label(row, "Title", title, UDim2.new(1, -150, 0, 20), UDim2.fromOffset(14, 9), 15, C.Text, GS)
     label(row, "Desc", desc, UDim2.new(1, -150, 0, 16), UDim2.fromOffset(14, 30), 12, C.SubText, GR)
     local b = make("TextButton", {
         Size = UDim2.fromOffset(110, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
-        BackgroundColor3 = C.Accent, Text = btnText, TextColor3 = Color3.new(1, 1, 1), TextSize = 13, Font = GB,
+        BackgroundColor3 = C.Accent, Text = btnText, TextColor3 = DARK, TextSize = 13, Font = GB,
         AutoButtonColor = false, BorderSizePixel = 0,
     }, row)
     corner(b, 8)
@@ -3359,25 +3283,24 @@ local function ActionRow(parent, order, title, desc, btnText, cb)
     end)
     return b
 end
-
 local function InputRow(parent, order, title, desc, placeholder, btnText, cb)
     local row = Card(parent, 58, order)
     label(row, "Title", title, UDim2.new(1, -300, 0, 20), UDim2.fromOffset(14, 9), 15, C.Text, GS)
     label(row, "Desc", desc, UDim2.new(1, -300, 0, 16), UDim2.fromOffset(14, 30), 12, C.SubText, GR)
     local b = make("TextButton", {
         Size = UDim2.fromOffset(64, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -14, 0.5, 0),
-        BackgroundColor3 = C.Accent, Text = btnText, TextColor3 = Color3.new(1, 1, 1), TextSize = 13, Font = GB,
+        BackgroundColor3 = C.Accent, Text = btnText, TextColor3 = DARK, TextSize = 13, Font = GB,
         AutoButtonColor = false, BorderSizePixel = 0,
     }, row)
     corner(b, 8)
     local box = make("TextBox", {
         Size = UDim2.fromOffset(170, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -86, 0.5, 0),
-        BackgroundColor3 = C.Panel2, PlaceholderText = placeholder, PlaceholderColor3 = C.SubText, Text = "",
+        BackgroundColor3 = C.Panel2, PlaceholderText = placeholder, PlaceholderColor3 = C.Muted, Text = "",
         TextColor3 = C.Text, TextSize = 12, Font = GR, ClearTextOnFocus = false, BorderSizePixel = 0,
         TextXAlignment = Enum.TextXAlignment.Left,
     }, row)
     corner(box, 8)
-    stroke(box, C.Stroke, 1, 0.4)
+    stroke(box, C.Stroke, 1, 0.5)
     make("UIPadding", {PaddingLeft = UDim.new(0, 10)}, box)
     local function submit()
         if cb(box.Text) then box.Text = "" end
@@ -3386,15 +3309,39 @@ local function InputRow(parent, order, title, desc, placeholder, btnText, cb)
     box.FocusLost:Connect(function(enter) if enter then submit() end end)
 end
 
-----------------------------------------------------------------
--- หน้าต่าง ๆ
-----------------------------------------------------------------
+-- เติมไอคอนเล็ก ๆ ให้หัวข้อการ์ดที่เป็นตัวพิมพ์ใหญ่ (ทำให้ดูพรีเมียมเหมือนตัวอย่าง)
+local function DecorateTitles()
+    for _, d in ipairs(Gui:GetDescendants()) do
+        if d:IsA("TextLabel") and d.Name == "Title" and d.Text ~= "" and d.TextSize <= 11
+            and d.Parent and d.Parent:IsA("GuiObject") then
+            local px, py = d.Position.X.Offset, d.Position.Y.Offset
+            local setI = MakeIcon(d.Parent, "spark", 12, px, py + 3)
+            setI(C.Muted)
+            d.Position = UDim2.new(d.Position.X.Scale, px + 18, d.Position.Y.Scale, py)
+            d.Size = UDim2.new(d.Size.X.Scale, d.Size.X.Offset - 18, d.Size.Y.Scale, d.Size.Y.Offset)
+        end
+    end
+end
 local UI = {}
 
 -- Statistics
 do
     local pg = NewPage("Statistics")
-    local hd = Heading(pg, 1, "Statistics", "ภาพรวมการฟาร์มแบบเรียลไทม์")
+    local hd = Heading(pg, 0, "แดชบอร์ด", "สถานะ / สถิติ / เริ่มฟาร์ม")
+    SectionHeader(pg, 1, "ฟาร์ม")
+    -- แถบควบคุมหลักแบบเดียวกับตัวอย่าง: เลือกฟาร์ม + เริ่มฟาร์ม
+    local wopts = {}
+    for _, w in ipairs({"Melee", "Sword", "Gun", "Blox Fruit"}) do
+        table.insert(wopts, {Text = w, Badge = "WEAPON", Value = w})
+    end
+    Dropdown(pg, 2, "เลือกฟาร์ม", "เลือกอาวุธหลักที่จะใช้ฟาร์ม", wopts,
+        function() return Config.Weapon end,
+        function(v) Config.Weapon = v Save() end)
+    Toggle(pg, 3, "เริ่มฟาร์ม", "เปิด/ปิดออโต้ฟาร์ม (บันทึกอัตโนมัติ)", Config.AutoFarm, function(v)
+        Config.AutoFarm = v
+        if not v then State.Mob, State.HoldPos = nil, nil end
+        Save()
+    end)
     -- ป้าย LIVE + จุดเขียว (กะพริบเบาๆ)
     local live = make("Frame", {
         Name = "LivePill", Size = UDim2.fromOffset(72, 26), AnchorPoint = Vector2.new(1, 0),
@@ -3413,12 +3360,18 @@ do
             task.wait(0.9)
         end
     end)
-    local grid = make("Frame", {Size = UDim2.new(1, 0, 0, 296), BackgroundTransparency = 1, LayoutOrder = 2}, pg)
-    make("UIGridLayout", {CellSize = UDim2.new(1 / 3, -7, 0, 92), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder}, grid)
+    local grid = make("Frame", {Size = UDim2.new(1, 0, 0, 284), BackgroundTransparency = 1, LayoutOrder = 4}, pg)
+    make("UIGridLayout", {CellSize = UDim2.new(1 / 4, -8, 0, 88), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder}, grid)
+    local CARD_ICONS = {"chart", "target", "clock", "clipboard", "bars", "sword", "coin", "up", "wallet", "candy", "bolt", "fruit"}
+    local cardSuffix = {}
     local function StatCard(i, title, size)
-        local c = Card(grid, 92, i)
-        label(c, "CardTitle", title, UDim2.new(1, -24, 0, 20), UDim2.fromOffset(12, 10), 10, C.SubText, GB)
-        return label(c, "CardValue", "--", UDim2.new(1, -24, 0, 34), UDim2.fromOffset(12, 38), size, C.Text, GK)
+        local c = Card(grid, 88, i)
+        local setI = MakeIcon(c, CARD_ICONS[i] or "spark", 13, 12, 11)
+        setI(C.SubText)
+        label(c, "CardTitle", title, UDim2.new(1, -36, 0, 18), UDim2.fromOffset(30, 9), 10, C.SubText, GB)
+        local v = label(c, "CardValue", "--", UDim2.new(1, -24, 0, 30), UDim2.fromOffset(12, 36), size, C.Text, GK)
+        cardSuffix[i] = label(c, "CardSuffix", "", UDim2.new(1, -24, 0, 14), UDim2.fromOffset(12, 68), 10, C.Accent, GB)
+        return v
     end
     UI.CardLevel    = StatCard(1, "LEVEL", 22)
     UI.CardStatus   = StatCard(2, "STATUS", 15)
@@ -3429,9 +3382,13 @@ do
     UI.CardBeli     = StatCard(7, "BELI", 22)
     UI.CardRate     = StatCard(8, "BELI / ชม.", 22)
     UI.CardGain     = StatCard(9, "EARNED (SESSION)", 22)
+    UI.CardCandy    = StatCard(10, "CANDY", 20)
+    UI.CardMastery  = StatCard(11, "MASTERY", 20)
+    UI.CardFruit    = StatCard(12, "FRUITS", 20)
+    UI.CardSuffixes = cardSuffix
 
     local ch = 52 + #CandyShop * 30 + 58
-    local cc = Card(pg, ch, 3)
+    local cc = Card(pg, ch, 5)
     label(cc, "Title", "CHRISTMAS CANDY", UDim2.new(1, -160, 0, 18), UDim2.fromOffset(14, 14), 11, C.SubText, GB)
     UI.CandyCount = label(cc, "Count", "--", UDim2.fromOffset(160, 30), UDim2.new(1, -174, 0, 8), 24, Color3.new(1, 1, 1), GK)
     Grad(UI.CandyCount)
@@ -3477,7 +3434,8 @@ end
 -- Farming
 do
     local pg = NewPage("Farming")
-    Heading(pg, 1, "Farming", "ตั้งค่าและควบคุมออโต้ฟาร์ม")
+    Heading(pg, 0, "ฟาร์ม", "ตั้งค่าและควบคุมออโต้ฟาร์ม")
+    SectionHeader(pg, 1, "ฟาร์ม")
 
     local card = Card(pg, 46 + 5 * 28 + 8, 2)
     label(card, "Title", "LIVE STATUS", UDim2.new(1, -60, 0, 18), UDim2.fromOffset(14, 12), 11, C.SubText, GB)
@@ -3525,12 +3483,12 @@ do
     Segmented(pg, 9, "Mastery Weapon", "Blox Fruit = ใช้สกิล · Sword = ดาบตีปกติ · Melee = หมัดตีปกติ", {"Blox Fruit", "Sword", "Melee"},
         function() return Config.MasteryWeapon end,
         function(v) Config.MasteryWeapon = v Save() end)
-    Stepper(pg, 10, "Switch at HP", "สลับไปอาวุธมาสเตอรี่เมื่อเลือดมอนเหลือไม่เกิน · 10-80%", 10, 80, 5,
+    Slider(pg, 10, "Switch at HP", "สลับไปอาวุธมาสเตอรี่เมื่อเลือดมอนเหลือไม่เกิน · 10-80%", 10, 80, 5,
         function() return Config.MasteryHP end,
         function(v) Config.MasteryHP = v Save() end,
         function(v) return v .. "%" end)
     ChipGroup(pg, 11, "Fruit Skills", "สกิลผลปีศาจที่จะกด (สกิลที่ล็อก/ไม่มีจะถูกข้ามเอง)", {"Z", "X", "C", "V", "F"}, Config.MasterySkills, function() Save() end)
-    Stepper(pg, 12, "Skill Delay", "เว้นระหว่างการกดสกิลแต่ละปุ่ม · 0.1-1 วินาที", 0.1, 1, 0.1,
+    Slider(pg, 12, "Skill Delay", "เว้นระหว่างการกดสกิลแต่ละปุ่ม · 0.1-1 วินาที", 0.1, 1, 0.1,
         function() return Config.SkillDelay end,
         function(v) Config.SkillDelay = v Save() end,
         function(v) return string.format("%.1fs", v) end)
@@ -3552,7 +3510,8 @@ end
 -- Codes
 do
     local pg = NewPage("Codes")
-    Heading(pg, 1, "Codes", "ใส่โค้ดรางวัลอัตโนมัติ (เฉพาะเกมที่เล่นอยู่)")
+    Heading(pg, 0, "โค้ด", "ใส่โค้ดรางวัลอัตโนมัติ (เฉพาะเกมที่เล่นอยู่)")
+    SectionHeader(pg, 1, "โค้ดรางวัล")
     local st = Card(pg, 78, 2)
     label(st, "Title", "STATUS", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 8), 11, C.SubText, GB)
     UI.CodesGame = label(st, "Game", "GAME: -", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 26), 12, C.SubText, GM)
@@ -3581,7 +3540,8 @@ end
 -- Fruits
 do
     local pg = NewPage("Fruits")
-    Heading(pg, 1, "Fruits", "ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล")
+    Heading(pg, 0, "ผลปีศาจ", "ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล")
+    SectionHeader(pg, 1, "ผลปีศาจ")
     local st = Card(pg, 78, 2)
     label(st, "Title", "STATUS", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 8), 11, C.SubText, GB)
     UI.FruitMsg = label(st, "F", "-", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 26), 13, C.Text, GM)
@@ -3599,7 +3559,7 @@ do
         Config.AutoRoll = v
         Save()
     end)
-    Stepper(pg, 7, "Roll Interval", "เว้นกี่วินาทีต่อการสุ่ม · 5-300", 5, 300, 5,
+    Slider(pg, 7, "Roll Interval", "เว้นกี่วินาทีต่อการสุ่ม · 5-300", 5, 300, 5,
         function() return Config.RollInterval end,
         function(v) Config.RollInterval = v Save() end,
         function(v) return v .. "s" end)
@@ -3610,7 +3570,8 @@ end
 -- พิกัดเกาะเขียนจากความจำของแมพ First Sea (ยังไม่ได้ยืนยันในเกม) · พิกัด NPC เควสดึงจากตาราง Quests/Bosses ด้านบน
 do
     local pg = NewPage("Teleport")
-    Heading(pg, 1, "Teleport", "วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น")
+    Heading(pg, 0, "วาร์ป", "วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น")
+    SectionHeader(pg, 1, "ตำแหน่ง")
 
     local Islands = {
         {Name = "Pirate Starter",  Lv = "Lv 1-9",     Pos = V(1071.28, 16.31, 1426.85)},
@@ -3886,33 +3847,31 @@ end
 -- Auto Stats
 do
     local pg = NewPage("Auto Stats")
-    Heading(pg, 1, "Auto Stats", "เลือกได้หลายสถานะพร้อมกัน บันทึกอัตโนมัติ")
+    Heading(pg, 0, "อัพสเตตัส", "เลือกได้หลายสถานะพร้อมกัน บันทึกอัตโนมัติ")
+    SectionHeader(pg, 1, "สถานะ")
     ChipGroup(pg, 2, "Stats", "แต้มจะถูกอัพให้ทุกสถานะที่เลือก", StatNames, Config.AutoStats, function() Save() end)
 end
 
 -- Settings
 do
     local pg = NewPage("Settings")
-    Heading(pg, 1, "Settings", "ปรับค่าการลอยและความเร็วการโจมตี")
-    Stepper(pg, 2, "Hover Height", "ความสูงเหนือหัวมอน (studs) · 3-20", 3, 20, 1,
+    Heading(pg, 0, "ตั้งค่า", "ปรับค่าการลอยและความเร็วการโจมตี")
+    SectionHeader(pg, 1, "ทั่วไป")
+    Slider(pg, 2, "Hover Height", "ความสูงเหนือหัวมอน (studs) · 3-20", 3, 20, 1,
         function() return Config.HoverHeight end,
         function(v) Config.HoverHeight = v Save() end,
         function(v) return v .. " studs" end)
-    Stepper(pg, 3, "Attack Delay", "ระยะห่างระหว่างการโจมตี · 0.05-0.5 วินาที", 0.05, 0.5, 0.05,
+    Slider(pg, 3, "Attack Delay", "ระยะห่างระหว่างการโจมตี · 0.05-0.5 วินาที", 0.05, 0.5, 0.05,
         function() return Config.AttackDelay end,
         function(v) Config.AttackDelay = v Save() end,
         function(v) return string.format("%.2fs", v) end)
     local note = Card(pg, 50, 4)
-    label(note, "N", "RightCtrl = ซ่อน/แสดง   ·   ปุ่มเขียว = ขยาย   ปุ่มเหลือง = ย่อเป็นแถบ   ปุ่มแดง = ปิดสคริปต์", UDim2.new(1, -28, 1, 0), UDim2.fromOffset(14, 0), 12, C.SubText, GM)
+    label(note, "N", "Right Ctrl = ซ่อน/แสดง   ·   ไฟแดง = ปิด   ไฟเหลือง = ย่อเป็นแถบ   ไฟเขียว = ขยาย", UDim2.new(1, -28, 1, 0), UDim2.fromOffset(14, 0), 12, C.SubText, GM)
 end
 
--- ทำตัวอักษรทุกตัวในหน้าต่าง (รวมแถบย่อ/หน้าต่างยืนยัน) ให้เป็นสีขาวไล่เฉดดำด้านล่าง
-for _, d in ipairs(Gui:GetDescendants()) do
-    if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
-        local okS, errS = pcall(StyleText, d)
-        if not okS then warn("[LrapX] StyleText: " .. tostring(errS)) break end
-    end
-end
+-- ธีมใหม่ใช้สีจริง (ขาว/เทา/ชมพู) จึงไม่ไล่เฉดขาว→ดำแบบเดิม
+-- แต่งหัวข้อการ์ดด้วยไอคอนเส้นบางให้เหมือนตัวอย่างพรีเมียม
+DecorateTitles()
 
 SelectPage("Farming", true)
 FadeTree(Main, true, 0.5)   -- เปิดสคริปต์ครั้งแรกให้ค่อย ๆ เฟดเข้า
@@ -3988,16 +3947,28 @@ task.spawn(function()
             PillUI.Dot.BackgroundColor3 = (Config.AutoFarm or busy) and C.Good or C.Off
             PillUI.Rate.Text = rateTxt
             FooterLevel.Text = "Lv. " .. lv
+            HiddenLabel.Text = Config.AutoFarm and "Farming" or "Hidden"
+            HiddenDot.BackgroundColor3 = Config.AutoFarm and C.Good or C.Off
+            if UI.CardSuffixes then
+                UI.CardSuffixes[1].Text = "เลเวล"
+                UI.CardSuffixes[7].Text = rateTxt
+                UI.CardSuffixes[9].Text = "เซสชันนี้"
+                UI.CardSuffixes[12].Text = "ลูกในแมพ"
+            end
 
             local cl = CodeList()
             local nSent = 0
             for _, c in ipairs(cl) do if Config.Redeemed[c] then nSent += 1 end end
             UI.CodesMsg.Text = nSent .. "/" .. #cl .. " ส่งแล้ว · " .. CodeInfo.Msg
             UI.CodesGame.Text = "GAME: " .. GameName
-            UI.FruitMsg.Text = "พบผล " .. FruitInfo.Count .. " ลูก · " .. FruitInfo.Msg            UI.RollMsg.Text = "สุ่มผล: " .. RollInfo.Msg
+            UI.FruitMsg.Text = "พบผล " .. FruitInfo.Count .. " ลูก · " .. FruitInfo.Msg
+            UI.RollMsg.Text = "สุ่มผล: " .. RollInfo.Msg
+            UI.CardFruit.Text = tostring(FruitInfo.Count)
+            UI.CardMastery.Text = Config.AutoMastery and "ON" or "OFF"
 
             local candy = GetCandy()
             UI.CandyCount.Text = candy and tostring(candy) or "ไม่พบค่า"
+            UI.CardCandy.Text = candy and tostring(candy) or "--"
             UI.CandyMsg.Text = CandyInfo.Msg
             for i, it in ipairs(CandyShop) do
                 local r = UI.CandyRows[i]
