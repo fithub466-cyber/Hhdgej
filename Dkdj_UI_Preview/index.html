@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zinc Farm — UI Preview</title>
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div class="stage">
+  <div class="win" id="win">
+    <div class="sparkles" id="sparkles"></div>
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-icon" data-icon="sprout"></span>
+        <span class="brand-name">Zinc</span>
+        <span class="farm-badge">FARM</span>
+      </div>
+      <div class="top-actions">
+        <input id="searchInput" class="search-input" type="text" placeholder="ค้นหาแท็บ..." spellcheck="false">
+        <button class="icon-btn" id="searchBtn" title="ค้นหาแท็บ"><i data-icon="search"></i></button>
+        <div class="lights">
+          <button class="light red"    id="lightRed"    title="ปิดสคริปต์"></button>
+          <button class="light yellow" id="lightYellow" title="ย่อเป็นแถบ"></button>
+          <button class="light green"  id="lightGreen"  title="ขยาย / ย่อหน้าต่าง"></button>
+        </div>
+      </div>
+    </header>
+
+    <nav class="tabs" id="tabs"></nav>
+
+    <main class="content" id="content"></main>
+
+    <footer class="footer">
+      <div class="f-left"><span class="status-dot" id="statusDot"></span><span id="hiddenLabel">Hidden</span></div>
+      <div class="f-right"><span class="lvl" id="lvl">Lv. 2,450</span><span class="brand-foot">Zinc Farm</span><kbd>Right Ctrl</kbd></div>
+    </footer>
+  </div>
+
+  <button class="pill" id="pill">
+    <i data-icon="sprout"></i><b>Zinc</b><em>FARM</em>
+    <span class="p-dot" id="pillDot"></span><span id="pillStatus">FARMING</span>
+    <span class="p-rate" id="pillRate">$3,200/ชม.</span>
+  </button>
+
+  <div class="confirm" id="confirm">
+    <div class="confirm-box">
+      <div class="confirm-ico">!</div>
+      <h3>ปิดสคริปต์ Zinc?</h3>
+      <p>ฟาร์มทั้งหมดจะหยุด และ UI จะถูกลบออก<br>ต้องรันสคริปต์ใหม่ถ้าจะกลับมาใช้</p>
+      <div class="confirm-row">
+        <button class="btn ghost" id="confirmCancel">ยกเลิก</button>
+        <button class="btn danger" id="confirmOk">ปิดสคริปต์</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+  <p class="hint">Live preview · กดแท็บ / toggle / slider / ไฟจราจร / <kbd>Right Ctrl</kbd> เพื่อทดสอบ</p>
+</div>
+<script src="icons.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
