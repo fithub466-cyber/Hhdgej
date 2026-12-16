@@ -3,7 +3,21 @@
 LrapX_Debug = false
 LrapX_warn = function(...) if LrapX_Debug == true then warn(...) end end
 LrapX_print = function(...) if LrapX_Debug == true then print(...) end end
-local fishFarmLoaded = getgenv().FishFarmLoaded
+-- ===== [Safe Mode] ค่าที่ตั้งก่อนรันสคริปต์ได้ =====
+-- LrapX_SafeMode = false เพื่อกลับไปใช้พฤติกรรมเดิมทุกอย่าง
+LrapX_SafeMode = (LrapX_SafeMode ~= false)
+LrapX_HideExecutor = LrapX_HideExecutor == true -- ปิดไว้: การลบ identifyexecutor เองเป็นรอยที่ตรวจจับได้
+LrapX_RespawnCooldown = LrapX_RespawnCooldown or 2.5
+LrapX_HopCooldown = LrapX_HopCooldown or 60
+-- [FIX] เดิมอ่านค่า getgenv().FishFarmLoaded แต่ไม่เคยเช็ก -> รันสคริปต์ซ้ำได้ 2 instance
+-- ทำให้ remote/การเดินทาง/การเหวี่ยงเบ็ดซ้อนกันเป็น 2 เท่าทุกเฟรม
+-- ใช้ game.JobId ด้วย เพราะ getgenv() อยู่ข้ามการย้ายเซิร์ฟเวอร์: ถ้าเช็กแค่ flag จะโหลดไม่ขึ้นเลยหลังเข้าเกมใหม่
+local fishFarmLoadedJob = getgenv().FishFarmLoadedJobId
+if fishFarmLoadedJob == game.JobId then
+	warn("[LrapX] สคริปต์กำลังทำงานอยู่ในเซิร์ฟเวอร์นี้แล้ว ข้ามการโหลดซ้ำ (กดปุ่มปิด UI เดิมก่อนถ้าจะโหลดใหม่)")
+	return
+end
+getgenv().FishFarmLoadedJobId = game.JobId
 getgenv().FishFarmLoaded = true
 do
 	local str = ""
@@ -19,11 +33,14 @@ do
 		n = now
 	end
 end
-if getgenv then
-	getgenv().identifyexecutor = nil
-end
-if getfenv then
-	getfenv().identifyexecutor = nil
+-- [Safe Mode] แตะ getgenv()/getfenv().identifyexecutor เฉพาะตอนขอชัดเจน
+if LrapX_HideExecutor then
+	if getgenv then
+		getgenv().identifyexecutor = nil
+	end
+	if getfenv then
+		getfenv().identifyexecutor = nil
+	end
 end
 task.spawn(function()
 	local Players = game:GetService("Players")
@@ -263,6 +280,26 @@ do
 	end
 end
 EnableAntiKick(false)
+-- ===== [Safe Mode] กันสแปมรีโมตรีเกิด / ย้ายเซิร์ฟเวอร์ =====
+LrapX_LastRespawnAt, LrapX_LastHopAt = 0, 0
+function LrapX_RespawnAllowed()
+	if not LrapX_SafeMode then return true end
+	if tick() - (LrapX_LastRespawnAt or 0) < (LrapX_RespawnCooldown or 2.5) then return false end
+	LrapX_LastRespawnAt = tick()
+	return true
+end
+function LrapX_RequestRespawn()
+	if not LrapX_RespawnAllowed() then return false end
+	pcall(function() Net.send("request_respawn") end)
+	pcall(function() Net.send("death_screen_request_respawn") end)
+	return true
+end
+function LrapX_HopAllowed()
+	if not LrapX_SafeMode then return true end
+	if tick() - (LrapX_LastHopAt or 0) < (LrapX_HopCooldown or 60) then return false end
+	LrapX_LastHopAt = tick()
+	return true
+end
 local flag2
 flag2 = false
 local n2
@@ -4685,8 +4722,9 @@ do
 	v2.MouseButton1Click:Connect(function()
 		fn11()
 		task.wait(0.3)
-		ScreenGui:Destroy()
-		getgenv().FishFarmLoaded = false
+			ScreenGui:Destroy()
+			getgenv().FishFarmLoaded = false
+			getgenv().FishFarmLoadedJobId = nil
 	end)
 	tbl7.BankBalanceBtn = { SetDesc = function(arg, bank)
 		label.Text = "เงินในธนาคาร: " .. bank
@@ -5182,7 +5220,9 @@ do
 	-- เหวี่ยงไม่ติด/ไม่มีมินิเกมจะรอนานเท่าค่านี้ ยิ่งน้อยยิ่งเหวี่ยงใหม่ไว แต่ถ้าน้อยไปอาจตัดมินิเกมที่ขึ้นช้า
 	LrapX_CastWait = 12
 	-- บ่อ 40+: จบมินิเกมแล้วเหวี่ยงเบ็ดทันที (true/false)
-	LrapX_InstantRecast = true
+	-- [Safe Mode] ปิดไว้: เดิมส่ง reel_ended แล้ว equip_ammo_on_item + throw_rod ในเฟรมเดียวกัน = ไม่มี cooldown เหวี่ยงเบ็ด
+	-- ต้องการกลับไปใช้ค่าเดิม: ตั้ง LrapX_SafeMode = false และ LrapX_InstantRecast = true ก่อนรัน
+	LrapX_InstantRecast = (LrapX_InstantRecast == true) and not LrapX_SafeMode
 	tbl9 = {
 		-- บ่อ 1+: Pos เปลี่ยนตามโหมด (Sky = ดึงรถไป LrapX_Z1SkyPoint แล้วเลื่อนขึ้น ~50 studs, Full Underground = ความสูงประมาณบ่อ 70+, Normal = พื้นดินปกติ)
 		["Level 1 +"] = LrapX_MakeModeZone("Level 1 +", {
@@ -5671,6 +5711,8 @@ do
 		end
 	end)
 	SwitchToSmallestServer = function()
+		-- [Safe Mode] กันย้ายเซิร์ฟเวอร์ถี่เกินไป (ทั้งสัญญาณบอทและ Roblox teleport rate limit)
+		if not LrapX_HopAllowed() then return end
 		local tbl14 = {}
 		local response = game:HttpGet(string.format("https://games.roblox.com/v1/games/%d/servers/Public?sortOrder=Asc&limit=100", game.PlaceId))
 		local ok, result = pcall(function()
@@ -8941,14 +8983,14 @@ do
 			end
 			if arg3 then
 				if humanoid then
-					humanoid.WalkSpeed = 32
+					humanoid.WalkSpeed = (LrapX_SafeMode and 20) or 32 -- [Safe Mode] คงความเร็วเดินตามค่าปกติของเกม (20)
 				end
 				if humanoid and humanoid.Sit then
 					tbl13:ExitVehicle()
 					task.wait(0.1)
 				end
 				if humanoid then
-					humanoid.WalkSpeed = 32
+					humanoid.WalkSpeed = (LrapX_SafeMode and 20) or 32 -- [Safe Mode] คงความเร็วเดินตามค่าปกติของเกม (20)
 				end
 			end
 			local flag8 = false
@@ -12644,9 +12686,9 @@ do
 						local h = ch and ch:FindFirstChildOfClass("Humanoid")
 						if h then h.Health = 0 end
 					end)
-					pcall(function() Net.send("request_respawn") end)
-					pcall(function() Net.send("death_screen_request_respawn") end)
-					local w = 0
+				-- [Safe Mode] เดิมลูปนี้ยิงรีโมตรีเกิด 2 ตัว x สูงสุด 20 รอบรวด (~40 ครั้งใน ~20 วิ)
+				LrapX_RequestRespawn()
+				local w = 0
 					while w < 4 do
 						task.wait(0.5)
 						w += 0.5
@@ -12731,7 +12773,7 @@ do
 		local n14
 		if n13 < n12 then
 			if flag8 and humanoid then
-				humanoid.WalkSpeed = 32
+				humanoid.WalkSpeed = (LrapX_SafeMode and 20) or 32 -- [Safe Mode] คงความเร็วเดินตามค่าปกติของเกม (20)
 			end
 			tbl13:WithdrawFromBank(math.max(0, n12 - n13) + n13, flag8)
 			n14 = math.floor(tbl13:GetMoney() or 0)
@@ -13250,16 +13292,17 @@ do
 							local frame = deathScreenHolder:FindFirstChild("Frame")
 							frame = frame and frame:FindFirstChild("RespawnButtonFrame")
 							frame = frame and frame:FindFirstChild("RespawnButton")
-							if frame then
+						-- [Safe Mode] เดิมยิง death_screen_request_respawn ทุก 0.15 วิ (~6-7 ครั้ง/วินาที) ตลอดเวลาที่จอตายขึ้น
+						if frame and LrapX_RespawnAllowed() then
+							pcall(function()
+								Net.send("death_screen_request_respawn")
+							end)
+							if firesignal then
 								pcall(function()
-									Net.send("death_screen_request_respawn")
+									firesignal(frame.MouseButton1Click)
 								end)
-								if firesignal then
-									pcall(function()
-										firesignal(frame.MouseButton1Click)
-									end)
-								end
 							end
+						end
 						end
 					end
 				end
@@ -19109,7 +19152,9 @@ task.spawn(function()
 	end
 end)
 pcall(function()
-	if flag then
+	-- [Safe Mode] VirtualUser:CaptureFocus/ClickButton2 = automation ที่เกม/แอนตี้ชีทตรวจจับได้
+	-- ค่าที่เซฟไว้ (AntiKick) ยังโหลดมาได้ แต่จะไม่เปิดใช้จนกว่า LrapX_SafeMode = false
+	if flag and not LrapX_SafeMode then
 		EnableAntiKick(true)
 	end
 end)
