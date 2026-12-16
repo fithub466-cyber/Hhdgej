@@ -3153,6 +3153,7 @@ local function Dropdown(parent, order, title, desc, options, getValue, onPick)
         end)
     end
     refresh()
+    if pill.Text == "" and rows[1] then pill.Text = rows[1].Text end
 end
 local function ActionRow(parent, order, title, desc, btnText, cb)
     local row = Card(parent, 58, order)
