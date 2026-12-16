@@ -10,6 +10,12 @@
 -- ==== แบบบรรทัดเดียว (copy บรรทัดนี้บรรทัดเดียวไปวางก็ได้) ====
 -- loadstring(game:HttpGet("https://raw.githubusercontent.com/fithub466-cyber/Hhdgej/arena/37d48c1f-hhdgej/BlockSpinFarm.lua"))()
 
+-- ==== ปรับค่าระบบ Sky ของบ่อ Level 1+ (ใส่ก่อนบรรทัด loadstring ถ้าต้องการ) ====
+-- LrapX_Z1SkyPoint    = Vector3.new(200.04, 242.08, -828.53) -- พิกัดที่ดึงรถไป
+-- LrapX_Z1SkyLift     = 50                                   -- เลื่อนรถขึ้นอีกกี่ studs แล้วตกปลา
+-- LrapX_Z1SkyPullTime = 1.2                                   -- วินาทีที่ใช้ดึงรถ
+-- LrapX_Z1SkyCast     = Vector3.new(220.248, 249.843, -785.510) -- จุดเหวี่ยงเบ็ด (ถ้าต้องย้าย)
+
 -- ==== แบบมี pcall + URL สำรอง (แนะนำ) ====
 local URLS = {
 	-- เวอร์ชันล่าสุดบน working branch (อัปเดตตามโค้ดที่แก้)

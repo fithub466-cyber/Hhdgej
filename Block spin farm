@@ -5161,6 +5161,18 @@ do
 	LrapX_SkyLower = 0
 	-- เวลารอ (วินาที) ก่อนยกรถขึ้นจุดตกปลาโหมด Sky (เดิม 1)
 	LrapX_SkyLiftWait = 1
+	-- ===== [บ่อ 1+ โหมด Sky] เดินทางใต้ดินปกติ -> ดึงรถไปพิกัด -> เลื่อนขึ้น ~50 studs -> ตกปลา =====
+	-- ห้าม TP/PivotTo ยกรถ : ใช้การ "ดึง" (ลากทีละเฟรม) ทั้ง 2 ขั้นตอน
+	LrapX_Z1SkyPoint = LrapX_Z1SkyPoint or Vector3.new(200.04, 242.08, -828.53) -- พิกัดที่ให้ดึงรถไปก่อน
+	LrapX_Z1SkyLift = LrapX_Z1SkyLift or 50                                     -- เลื่อนรถขึ้นอีกกี่ studs แล้วค่อยตก
+	LrapX_Z1SkyPullTime = LrapX_Z1SkyPullTime or 1.2                             -- วินาทีที่ใช้ดึงรถไปพิกัด
+	LrapX_Z1SkyNoPreLift = LrapX_Z1SkyNoPreLift ~= false                         -- ไม่เลื่อน/TP รถขึ้นก่อนถึงพิกัด
+	function LrapX_IsZ1Sky()
+		return tbl4.ZoneSelect == "Level 1 +" and LrapX_EffMode("Level 1 +") == "Sky"
+	end
+	function LrapX_Z1SkyTopY()
+		return LrapX_Z1SkyPoint.Y + LrapX_Z1SkyLift - (LrapX_SkyLower or 0)
+	end
 	-- ลดระดับรถตอนออกจากจุดขายปลา (วินาที ยิ่งมากยิ่งช้า) และเวลารอหลังขาย (เดิม 0.3 / 1)
 	-- ลดความสูงตอนยกรถขึ้นจุดขายปลา (studs) ; ยิ่งมากยิ่งต่ำ ถ้าต่ำไปจนขายไม่ติดให้ลดเลข 0 = ความสูงเดิม 249.839
 	LrapX_SellLower = 5
@@ -5172,9 +5184,10 @@ do
 	-- บ่อ 40+: จบมินิเกมแล้วเหวี่ยงเบ็ดทันที (true/false)
 	LrapX_InstantRecast = true
 	tbl9 = {
-		-- บ่อ 1+: Pos เปลี่ยนตามโหมด (Sky = ความสูงเท่าบ่อ 40+, Full Underground = ความสูงประมาณบ่อ 70+, Normal = พื้นดินปกติ)
+		-- บ่อ 1+: Pos เปลี่ยนตามโหมด (Sky = ดึงรถไป LrapX_Z1SkyPoint แล้วเลื่อนขึ้น ~50 studs, Full Underground = ความสูงประมาณบ่อ 70+, Normal = พื้นดินปกติ)
 		["Level 1 +"] = LrapX_MakeModeZone("Level 1 +", {
-			Sky = Vector3.new(221.534, 292.382 - LrapX_SkyLower, -780.938),
+			-- [ใหม่] จุดตกปลาจริง = พิกัดที่ดึงรถ + LrapX_Z1SkyLift (เดินทางยังไปใต้ดินเหมือนเดิม เพราะ Y > 245)
+			Sky = Vector3.new(LrapX_Z1SkyPoint.X, LrapX_Z1SkyTopY(), LrapX_Z1SkyPoint.Z),
 			-- [Full Underground บ่อ 1+] จุดฟาร์ม X/Z = (203.787, -705.952) ความสูงเท่าบ่อ 40+ Full Underground (242.217 ; เบ็ด Ultimate 241.717) แล้วยกขึ้นอีก 2 studs
 			["Full Underground"] = function()
 				-- [FIX รถสูงเกินที่บ่อ 1+] ความสูงยกจุดฟาร์มบ่อ 1+ (ค่าเริ่มต้น 1.2 ; เดิม 2 สูงเกินไป) ปรับได้ด้วย LrapX_Z1Lift เช่น 0.5 / 1.5
@@ -5183,7 +5196,8 @@ do
 			end,
 			Normal = Vector3.new(204.3, 255.186, -841.4),
 		}, {
-			Sky = { Vector3.new(220.24868774414062, 249.84375, -785.5100708007812) },
+			-- [บ่อ 1+ Sky] ตั้ง LrapX_Z1SkyCast = Vector3.new(...) ก่อนรัน ถ้าต้องการย้ายจุดเหวี่ยงเบ็ดให้เข้ากับพิกัดใหม่
+			Sky = { LrapX_Z1SkyCast or Vector3.new(220.24868774414062, 249.84375, -785.5100708007812) },
 			Normal = { Vector3.new(220.24868774414062, 249.84375, -785.5100708007812) },
 			-- จุดที่เบ็ดเหวี่ยงไปของ Full Underground บ่อ 1+
 			["Full Underground"] = { Vector3.new(205.16679382324219, 249.84375, -766.73699951171875) },
@@ -6663,6 +6677,60 @@ do
 		LrapX_MoveLock = 0
 		fn4()
 	end
+	-- ===== [บ่อ 1+ โหมด Sky] ดึงรถไปพิกัด 3 มิติแบบลากทีละเฟรม (ไม่ใช่ TP) =====
+	-- เหมือน SmoothVerticalMove แต่ขยับได้ทั้ง X/Y/Z และคงทิศหันเดิมของรถไว้
+	tbl13.SmoothPullVehicleTo = function(arg, arg2, arg3, arg4, arg5)
+		local veh = arg2 -- เรียกแบบ ":" -> arg = self, arg2 = รถ
+		local target = arg3
+		if not (veh and veh.Parent and veh.PrimaryPart) or not target or not humanoid or not humanoidRootPart then
+			return false
+		end
+		if not humanoid.Sit then
+			tbl13:EnterVehicle(veh)
+			task.wait(0.1)
+			veh = tbl13:GetOwnedVehicle() or veh
+		end
+		if not (veh and veh.Parent and veh.PrimaryPart) then
+			return false
+		end
+		tbl13:CreateHiddenPlatform(veh)
+		local duration = math.max(tonumber(arg4) or 1.2, 0.2)
+		local startPivot = veh:GetPivot()
+		local startPos = startPivot.Position
+		local rot = startPivot - startPivot.Position
+		local function stillGoing()
+			if type(arg5) == "function" then return arg5() end
+			if arg5 ~= nil then return arg5 end
+			return tbl4.AutoFarmActive and not flag3
+		end
+		LrapX_MoveLock = tick() + duration + 2
+		if LrapX_VehRelease then pcall(LrapX_VehRelease) end
+		local t0 = tick()
+		while tick() - t0 < duration and stillGoing() do
+			if not (veh and veh.Parent and veh.PrimaryPart) then break end
+			local a = math.clamp((tick() - t0) / duration, 0, 1)
+			local e = a * a * (3 - 2 * a)
+			veh:PivotTo(CFrame.new(startPos:Lerp(target, e)) * rot)
+			for _, d in ipairs(veh:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.AssemblyLinearVelocity = Vector3.zero
+					d.AssemblyAngularVelocity = Vector3.zero
+				end
+			end
+			tbl13:UpdateHiddenPlatform(veh)
+			humanoid.Sit = true
+			humanoidRootPart.AssemblyLinearVelocity = Vector3.zero
+			humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
+			task.wait(0.012)
+		end
+		if veh and veh.Parent and veh.PrimaryPart then
+			veh:PivotTo(CFrame.new(target) * rot)
+			tbl13:UpdateHiddenPlatform(veh)
+		end
+		LrapX_MoveLock = 0
+		fn4()
+		return true
+	end
 	tbl13.QuickAction = function(arg, arg2, arg3)
 		local n15 = arg3 or 0.3
 		if not humanoidRootPart or not humanoid then
@@ -7498,7 +7566,9 @@ do
 		-- ยกรถขึ้นที่ตำแหน่ง X/Z ปัจจุบันก่อน แล้วจึงเริ่มเส้นทางระดับต่ำตามระบบเดิม
 		local recoveryZone = tbl9 and tbl9[tbl4.ZoneSelect]
 		local recoveryVehicle = tbl13:GetOwnedVehicle()
-		if LrapX_Style(tbl4.ZoneSelect) ~= "under" and recoveryZone and recoveryZone.Pos
+		-- [บ่อ 1+ Sky] ห้าม TP/เลื่อนรถขึ้นก่อนถึงพิกัด (ให้ดึงรถไปพิกัดแล้วค่อยเลื่อนขึ้น ~50 studs แทน)
+		if not (LrapX_Z1SkyNoPreLift and LrapX_IsZ1Sky())
+			and LrapX_Style(tbl4.ZoneSelect) ~= "under" and recoveryZone and recoveryZone.Pos
 			and recoveryVehicle and recoveryVehicle.PrimaryPart then
 			local currentPos = recoveryVehicle.PrimaryPart.Position
 			local near40Farm = (Vector3.new(currentPos.X, 0, currentPos.Z) - Vector3.new(recoveryZone.Pos.X, 0, recoveryZone.Pos.Z)).Magnitude < 220
@@ -7661,6 +7731,42 @@ do
 				-- ยกรถขึ้นที่ปลายทางทุกครั้ง ไม่ใช่เฉพาะจุดฟาร์ม
 				-- แก้บัคไปขายปลา/ซื้อเหยื่อแล้วรถกับผู้เล่นค้างอยู่ใต้ดิน
 				if liftAtDestination and tbl4.AutoFarmActive and not flag3 then
+					-- ===== [บ่อ 1+ โหมด Sky] มาถึงใต้ดินแล้ว: ดึงรถไปพิกัด -> เลื่อนขึ้น ~50 studs -> ตกปลา =====
+					-- ข้ามระบบยกเดิมทั้งหมด (รอ 1 วิ / ยก Y-5 / ลอง 3 รอบ / PivotTo สำรอง) เพราะต้องการ "ดึง" ไม่ใช่ TP
+					if LrapX_IsZ1Sky() and activeFarmZone and activeFarmZone.Pos
+						and (Vector3.new(requestedTarget.X, 0, requestedTarget.Z) - Vector3.new(LrapX_Z1SkyPoint.X, 0, LrapX_Z1SkyPoint.Z)).Magnitude < 12 then
+						local stage = LrapX_Z1SkyPoint
+						local z1veh = tbl13:GetOwnedVehicle()
+						if z1veh and z1veh.PrimaryPart then
+							-- 1) ดึงรถ (ลากทีละเฟรม ทั้ง X/Y/Z) ไปที่พิกัด (200.04, 242.08, -828.53)
+							tbl13:SmoothPullVehicleTo(z1veh, stage, LrapX_Z1SkyPullTime, fn30)
+							z1veh = tbl13:GetOwnedVehicle() or z1veh
+							-- 2) เลื่อนรถขึ้น ~50 studs แบบลาก (SmoothVerticalMove) ไม่ใช่ PivotTo/TP
+							if z1veh and z1veh.PrimaryPart then
+								local topY = LrapX_Z1SkyTopY()
+								tbl13:SmoothVerticalMove(topY, math.max((topY - z1veh.PrimaryPart.Position.Y) / 16, 0.8))
+							end
+							z1veh = tbl13:GetOwnedVehicle() or z1veh
+							-- 3) ตั้งรถให้ตรง + ล้างความเร็ว + กลับเข้าที่นั่ง (หมุนอย่างเดียว ไม่ย้ายตำแหน่ง)
+							if z1veh and z1veh.PrimaryPart then
+								pcall(function()
+									local pv = z1veh:GetPivot()
+									local _, yaw = pv:ToEulerAnglesYXZ()
+									z1veh:PivotTo(CFrame.new(pv.Position) * CFrame.Angles(0, yaw, 0))
+									for _, part in ipairs(z1veh:GetDescendants()) do
+										if part:IsA("BasePart") then
+											part.AssemblyLinearVelocity = Vector3.zero
+											part.AssemblyAngularVelocity = Vector3.zero
+										end
+									end
+									tbl13:UpdateHiddenPlatform(z1veh)
+									if LrapX_VehForget then pcall(LrapX_VehForget) end
+									if humanoid and not humanoid.Sit then tbl13:EnterVehicle(z1veh) end
+								end)
+							end
+						end
+						return
+					end
 					-- บ่อ 40+: รอ 1 วินาทีก่อนยกรถ/แท่นจากเส้นทางใต้ดินขึ้นจุดตกปลา
 					if LrapX_Style(tbl4.ZoneSelect) == "sky" and activeFarmZone and activeFarmZone.Pos
 						and (Vector3.new(requestedTarget.X, 0, requestedTarget.Z) - Vector3.new(activeFarmZone.Pos.X, 0, activeFarmZone.Pos.Z)).Magnitude < 12 then
