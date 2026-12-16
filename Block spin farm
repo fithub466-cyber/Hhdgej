@@ -9,6 +9,15 @@ LrapX_SafeMode = (LrapX_SafeMode ~= false)
 LrapX_HideExecutor = LrapX_HideExecutor == true -- ปิดไว้: การลบ identifyexecutor เองเป็นรอยที่ตรวจจับได้
 LrapX_RespawnCooldown = LrapX_RespawnCooldown or 2.5
 LrapX_HopCooldown = LrapX_HopCooldown or 60
+-- ===== [Ground Activity] เดินทางใต้ดินได้ แต่ "ทำกิจกรรม" ต้องอยู่บนพื้นปกติ =====
+-- ข้อมูลจากผู้ใช้: เกมลงโทษเฉพาะตอน ตกปลา/ซื้อ/ขาย/ฝาก ใต้ดิน ; การขับรถใต้ดินอย่างเดียวไม่เป็นไร
+-- 251.81 = ความสูงพื้นที่สคริปต์ใช้กับร้านค้าทุกจุดอยู่แล้ว (เหยื่อ/ชิป/อุปกรณ์/กระถาง)
+-- เดิมสคริปต์ตั้งใจจอดรถที่ 252 - n8 = 244 (ใต้ดิน ~8 studs) ตอนทำรายการ -> เกมปฏิเสธ
+LrapX_GroundActivity = (LrapX_GroundActivity ~= false)
+LrapX_GroundActivityY = LrapX_GroundActivityY or 251.81
+function LrapX_ActivityY()
+	return LrapX_GroundActivity and (LrapX_GroundActivityY or 251.81) or 244
+end
 -- [FIX] เดิมอ่านค่า getgenv().FishFarmLoaded แต่ไม่เคยเช็ก -> รันสคริปต์ซ้ำได้ 2 instance
 -- ทำให้ remote/การเดินทาง/การเหวี่ยงเบ็ดซ้อนกันเป็น 2 เท่าทุกเฟรม
 -- ใช้ game.JobId ด้วย เพราะ getgenv() อยู่ข้ามการย้ายเซิร์ฟเวอร์: ถ้าเช็กแค่ flag จะโหลดไม่ขึ้นเลยหลังเข้าเกมใหม่
@@ -3226,7 +3235,7 @@ do
 		task.spawn(function()
 			local ok, err = pcall(function()
 				local Net = require(ReplicatedStorage.Modules.Core.Net)
-				Net.send("open_crate", getCrateOption(), "money")
+				LrapX_ActSend("open_crate", getCrateOption(), "money")
 			end)
 			if not ok then warn("[LrapX] เปิดกล่อง " .. tostring(label) .. " ไม่สำเร็จ: " .. tostring(err)) end
 		end)
@@ -5213,7 +5222,8 @@ do
 	end
 	-- ลดระดับรถตอนออกจากจุดขายปลา (วินาที ยิ่งมากยิ่งช้า) และเวลารอหลังขาย (เดิม 0.3 / 1)
 	-- ลดความสูงตอนยกรถขึ้นจุดขายปลา (studs) ; ยิ่งมากยิ่งต่ำ ถ้าต่ำไปจนขายไม่ติดให้ลดเลข 0 = ความสูงเดิม 249.839
-	LrapX_SellLower = 5
+	-- [Ground Activity] เดิม 5 = จอดรถต่ำกว่าจุดขาย 5 studs (ใต้ดิน) ตอน sell_all_fish ; 0 = ขึ้นมาที่จุดขายจริง 249.839
+	LrapX_SellLower = 0
 	LrapX_SellLeaveTime = 0.1
 	LrapX_SellLeaveWait = 0
 	-- เวลารอสูงสุด (วินาที) หลังเหวี่ยงเบ็ดว่ามินิเกมจะขึ้นไหม ถ้าไม่ขึ้นจะเหวี่ยงใหม่ (เดิม 12)
@@ -6126,7 +6136,7 @@ do
 				local n15 = n13 - tbl13:GetMoney()
 				if n15 > 0 then
 					pcall(function()
-						Net.get("transfer_funds", "bank", "hand", n15)
+						LrapX_ActGet("transfer_funds", "bank", "hand", n15)
 					end)
 					task.wait(0.2)
 				end
@@ -6134,7 +6144,7 @@ do
 			tbl13:SmartMoveTo(touchPart.Position)
 			task.wait(0.2)
 			pcall(function()
-				Net.get("open_crate", bikeCrate:WaitForChild("CrateOptions"):WaitForChild("Basic"), "money")
+				LrapX_ActGet("open_crate", bikeCrate:WaitForChild("CrateOptions"):WaitForChild("Basic"), "money")
 			end)
 			task.wait(0.5)
 			return true
@@ -6719,6 +6729,34 @@ do
 		LrapX_MoveLock = 0
 		fn4()
 	end
+	-- ===== [Ground Activity] ก่อนส่งรีโมต "ทำกิจกรรม" ต้องอยู่บนพื้นปกติ =====
+	-- ใช้ SmoothVerticalMove (ลากทีละเฟรม ไม่ใช่ TP) และเช็กทั้งรถกับตัวละคร
+	tbl13.EnsureGroundActivity = function(arg)
+		if not LrapX_GroundActivity or not humanoidRootPart or not humanoid then return true end
+		local groundY = LrapX_ActivityY and LrapX_ActivityY() or 251.81
+		local veh = tbl13:GetOwnedVehicle()
+		local y = (veh and veh.PrimaryPart and veh.PrimaryPart.Position.Y) or humanoidRootPart.Position.Y
+		if y >= groundY - 2 then return true end
+		-- ส่ง true ตัวที่ 3 = บังคับให้ลากจนเสร็จแม้ยังไม่ได้เปิด Auto Farm (เช่นกดปุ่มใน UI)
+		tbl13:SmoothVerticalMove(groundY, math.max((groundY - y) / 16, 0.8), true)
+		if veh and veh.Parent then tbl13:UpdateHiddenPlatform(veh) end
+		return true
+	end
+	-- รีโมตที่เป็น "กิจกรรม" (ไม่ใช่แค่เดินทาง/ล็อกรถ/ขึ้นรถ)
+	LrapX_ActivityRemotes = {
+		throw_rod = true, reel_ended = true, equip_ammo_on_item = true,
+		sell_all_fish = true, purchase_consumable = true, transfer_funds = true,
+		open_crate = true, rent_home = true, add_to_pot = true, drop_item = true,
+		repair_vehicle = true, apply_for_job = true,
+	}
+	function LrapX_ActGet(name, ...)
+		if LrapX_ActivityRemotes[name] then tbl13:EnsureGroundActivity() end
+		return Net.get(name, ...)
+	end
+	function LrapX_ActSend(name, ...)
+		if LrapX_ActivityRemotes[name] then tbl13:EnsureGroundActivity() end
+		return Net.send(name, ...)
+	end
 	-- ===== [บ่อ 1+ โหมด Sky] ดึงรถไปพิกัด 3 มิติแบบลากทีละเฟรม (ไม่ใช่ TP) =====
 	-- เหมือน SmoothVerticalMove แต่ขยับได้ทั้ง X/Y/Z และคงทิศหันเดิมของรถไว้
 	tbl13.SmoothPullVehicleTo = function(arg, arg2, arg3, arg4, arg5)
@@ -6793,7 +6831,8 @@ do
 				primaryPart = false
 			end
 		end
-		local n16 = 252 - n8
+		-- [Ground Activity] เดิม 252 - n8 = 244 (ใต้ดิน) ใช้ตอนซื้อ/ฝาก/ใส่ดิน -> เกมปฏิเสธ
+		local n16 = LrapX_ActivityY()
 		local pivot = primaryPart and ownedVehicle:GetPivot() or humanoidRootPart.CFrame
 		local y = pivot.Position.Y
 		local vector3 = Vector3.new(pivot.Position.X, 0, pivot.Position.Z)
@@ -7642,7 +7681,9 @@ do
 		local targetXZ = Vector3.new(arg2.X, 0, arg2.Z)
 		local sellXZ = Vector3.new(sellPoint.X, 0, sellPoint.Z)
 		local isSellDestination = (targetXZ - sellXZ).Magnitude <= 12
-		local liftAtDestination = isSellDestination and arg2.Y > 245
+		-- [Ground Activity] ปลายทางที่อยู่เหนือระดับใต้ดิน = จุดทำกิจกรรม (ขาย/ซื้อ/ฝาก/เช่า/ตกปลา)
+		-- เดินทางลงใต้ดินได้ แต่ต้องยกรถกลับขึ้นมาบนพื้นก่อนส่งรีโมต ไม่ใช่เฉพาะจุดขายปลา
+		local liftAtDestination = arg2.Y > 245
 		local activeFarmZone = tbl9 and tbl9[tbl4.ZoneSelect]
 		-- [FIX] จุดฟาร์มโหมด Full Underground (บ่อ 40 / 70+) มี Y ต่ำกว่า 245 เลยถูกข้ามระบบ "เดินทางที่ระดับใต้ดินแล้วค่อยยกขึ้น" ไปตลอด (รถไต่ระดับไปหาจุดฟาร์มระหว่างทาง)
 		-- ตอนนี้ถ้าปลายทางคือจุดฟาร์มของบ่อที่เลือก: ขับที่ความสูงเดินทางใต้ดินปกติ (Y 227.038) ตลอดทาง พอถึงจุดฟาร์มแล้วค่อยเลื่อนขึ้นไปความสูงจุดฟาร์ม
@@ -7828,9 +7869,14 @@ do
 						liftTargetY = requestedTarget.Y - 5
 					end
 					-- [FIX7] จุดขายปลา: ลดความสูงที่ยกรถขึ้นลง LrapX_SellLower studs กันรถโผล่ขึ้นบนดินตอนขาย (ตั้ง 0 = ความสูงเดิม)
-					if isSellDestination then
-						liftTargetY = requestedTarget.Y - (LrapX_SellLower or 0)
-					end
+				if isSellDestination then
+					liftTargetY = requestedTarget.Y - (LrapX_SellLower or 0)
+				end
+				-- [Ground Activity] จุดฟาร์มโหมด Full Underground (Y ~241-243) / จุดขายที่ลดระดับไว้
+				-- ให้ยกขึ้นมาบนพื้นปกติก่อนตกปลา/ทำรายการ (เฉพาะตอนถึงปลายทาง ไม่แตะการเดินทางใต้ดิน)
+				if LrapX_GroundActivity and liftTargetY < (LrapX_GroundActivityY or 251.81) then
+					liftTargetY = LrapX_GroundActivityY or 251.81
+				end
 					-- หากระบบเทเลพอร์ต/ฟิสิกส์ขัดจังหวะตอนยกขึ้น ให้รอ 1 วินาทีแล้วลองใหม่
 					-- ตรวจระดับ Y จริงหลังยก และลองซ้ำได้สูงสุด 3 ครั้งเพื่อไม่ให้ค้างวนไม่จบ
 					for liftAttempt = 1, 3 do
@@ -8444,7 +8490,7 @@ do
 				v5 = GetRodTool()
 			end
 			if v5 and Vector3.new(82.11319, 245.16185, 922.22076) then
-				Net.get("throw_rod", v5, (tbl9[tbl4.ZoneSelect] and tbl9[tbl4.ZoneSelect].CastPositions[1]) or Vector3.new(82.11319, 245.16185, 922.22076))
+				LrapX_ActGet("throw_rod", v5, (tbl9[tbl4.ZoneSelect] and tbl9[tbl4.ZoneSelect].CastPositions[1]) or Vector3.new(82.11319, 245.16185, 922.22076))
 				lastThrowTick = tick()
 			end
 		end)
@@ -8589,7 +8635,7 @@ do
 	end)
 	tbl13.SellAllFish = function()
 		pcall(function()
-			Net.get("sell_all_fish")
+			LrapX_ActGet("sell_all_fish")
 		end)
 	end
 	tbl13.CanSellSelectedFishOnly = function()
@@ -8727,7 +8773,8 @@ do
 			local fishingZone = tbl9 and tbl9[tbl4.ZoneSelect]
 			if fishingZone and fishingZone.Pos then
 				tbl13:SmartMoveTo(fishingZone.Pos)
-				if tbl4.AutoFarmActive and not flag3 and LrapX_Style(tbl4.ZoneSelect) == "under" then
+				if not LrapX_GroundActivity and tbl4.AutoFarmActive and not flag3 and LrapX_Style(tbl4.ZoneSelect) == "under" then
+					-- [Ground Activity] ห้ามลดรถกลับลงใต้ดินก่อนเหวี่ยงเบ็ด
 					-- โซนอื่นคงพฤติกรรมเดิม; บ่อ 40+ ต้องค้างบนจุดฟาร์มด้านบน
 					tbl13:SmoothVerticalMove(n7, 0.3)
 				end
@@ -8914,7 +8961,7 @@ do
 					tbl13:QuickAction(function()
 						if tbl13:IsATMAvailable(v5) then
 							pcall(function()
-								Net.get("transfer_funds", "hand", "bank", money)
+								LrapX_ActGet("transfer_funds", "hand", "bank", money)
 							end)
 						end
 					end, 0.3)
@@ -9014,7 +9061,7 @@ do
 				tbl13:QuickAction(function()
 					if tbl13:IsATMAvailable(v5) then
 						pcall(function()
-							Net.get("transfer_funds", "bank", "hand", n13)
+							LrapX_ActGet("transfer_funds", "bank", "hand", n13)
 						end)
 					end
 				end, 0.35)
@@ -9153,6 +9200,7 @@ do
 			end
 		end
 		local function netSend(name, fallbackId, ...)
+			if LrapX_ActivityRemotes and LrapX_ActivityRemotes[name] then tbl13:EnsureGroundActivity() end -- [Ground Activity]
 			local args = { ... }
 			local ok = pcall(function() Net.send(name, unpack(args)) end)
 			if not ok then
@@ -9162,6 +9210,7 @@ do
 			end
 		end
 		local function netGet(name, fallbackId, ...)
+			if LrapX_ActivityRemotes and LrapX_ActivityRemotes[name] then tbl13:EnsureGroundActivity() end -- [Ground Activity]
 			local args = { ... }
 			local ok, res = pcall(function() return Net.get(name, unpack(args)) end)
 			if ok then return res end
@@ -9799,7 +9848,7 @@ do
 				if tbl13:IsATMAvailable(atm) then
 					local amount = math.floor(tonumber(tbl13:GetMoney()) or 0)
 					if amount > 0 then
-						pcall(function() Net.get("transfer_funds", "hand", "bank", amount) end)
+						pcall(function() LrapX_ActGet("transfer_funds", "hand", "bank", amount) end)
 					end
 					if not sleep(0.5, token) then return false end
 					local after = math.floor(tonumber(tbl13:GetMoney()) or 0)
@@ -10034,6 +10083,7 @@ do
 			end
 		end
 		local function netSend(name, fallbackId, ...)
+			if LrapX_ActivityRemotes and LrapX_ActivityRemotes[name] then tbl13:EnsureGroundActivity() end -- [Ground Activity]
 			local args = { ... }
 			local ok = pcall(function() Net.send(name, unpack(args)) end)
 			if not ok then
@@ -10597,7 +10647,7 @@ do
 				for _, l in ipairs(lat) do
 					for _, yo in ipairs(yoff) do
 						local y = baseY + yo
-						if y >= n7 + 1 and y <= 252 - n8 + 6 and clear(l[1], l[2], y) then
+						if y >= n7 + 1 and y <= LrapX_ActivityY() + 6 and clear(l[1], l[2], y) then
 							bestDX, bestDZ, bestY, found = l[1], l[2], y, true
 							return
 						end
@@ -10633,7 +10683,9 @@ do
 				LrapX_ATMLowerStuds = LrapX_ATMLowerStuds or 6 -- [FIX] ลดเพิ่มอีก 2 สเต็ป (เดิม 2)
 				if okDrive then
 					-- [FIX ติดในรถ/ขาทะลุ/โดน anti noclip ตามตู้ที่มี 2 ตู้ติดกัน] เช็กว่าตัวรถที่ความสูงนี้ไม่ซ้อนกับของแข็งรอบตู้ ถ้าซ้อนให้ขยับความสูง/ขยับข้างเล็กน้อยไปจุดโล่ง
-					local baseY = 252 - n8 - LrapX_ATMLowerStuds
+					-- [Ground Activity] เดิม 252 - n8 - ATMLowerStuds = 238 (ลึกใต้ดิน) ; ห้ามต่ำกว่าพื้นตอนฝากเงิน
+					local baseY = LrapX_ActivityY() - (LrapX_ATMLowerStuds or 0)
+					if LrapX_GroundActivity then baseY = math.max(baseY, LrapX_GroundActivityY or 251.81) end
 					local dx, dz, liftY, foundClear = pickClearSpot(veh, baseY)
 					if dx ~= 0 or dz ~= 0 then
 						pcall(function()
@@ -10755,7 +10807,7 @@ do
 			for _ = 1, 2 do
 				if not alive(token) then return false end
 				-- ยิงแบบไม่รอผล (ถ้าเซิร์ฟเวอร์ไม่ตอบ Net.get จะค้างตรงนี้จนไม่ถึงขั้นแฮ็ก) แล้วเช็กจากเงินในมือเอา
-				task.spawn(function() pcall(function() Net.get("transfer_funds", "hand", "bank", money) end) end)
+				task.spawn(function() pcall(function() LrapX_ActGet("transfer_funds", "hand", "bank", money) end) end)
 				task.wait(0.4)
 				if (tbl13:GetMoney() or 0) < money then return true end
 				task.wait(0.5)
@@ -10902,7 +10954,7 @@ do
 		local function buyAll(shop, chip, amount, token)
 			for _ = 1, amount do
 				if not alive(token) then return end
-				pcall(function() Net.get("purchase_consumable", shop, chip) end)
+				pcall(function() LrapX_ActGet("purchase_consumable", shop, chip) end)
 				task.wait(0.05)
 			end
 			task.wait(0.3)
@@ -10920,7 +10972,7 @@ do
 			task.wait(0.3)
 			local need = math.min(cost - (tbl13:GetMoney() or 0), tbl13:GetBankMoney() or 0)
 			if need > 0 then
-				pcall(function() Net.get("transfer_funds", "bank", "hand", need) end)
+				pcall(function() LrapX_ActGet("transfer_funds", "bank", "hand", need) end)
 				task.wait(0.5)
 			end
 			return (tbl13:GetMoney() or 0) >= math.min(cost, 1) and alive(token)
@@ -10968,7 +11020,7 @@ do
 				if LrapX_VehRelease then pcall(LrapX_VehRelease) end
 				local okDrive = driveUnderground(veh, SHOP_POS, token)
 				-- ยกรถขึ้นเท่าความสูงตอนซื้อเหยื่อจริง (252 - n8 เหมือน QuickAction) ไม่โผล่ขึ้นพื้นดิน
-				local okLift = okDrive and liftVehicle(veh, 252 - n8, token)
+				local okLift = okDrive and liftVehicle(veh, LrapX_ActivityY(), token) -- [Ground Activity] ยกขึ้นบนพื้นก่อนซื้อชิป
 				LrapX_SmartMoving = false
 				if not alive(token) then return false end
 				if okLift then
@@ -11162,6 +11214,7 @@ do
 			local levelCache = { value = nil, at = 0 }
 
 			local function sendRemote(name, ...)
+				if LrapX_ActivityRemotes and LrapX_ActivityRemotes[name] then tbl13:EnsureGroundActivity() end -- [Ground Activity]
 				local args = table.pack(...)
 				pcall(function()
 					if Net and type(Net.send) == "function" then
@@ -11255,7 +11308,7 @@ do
 			end)
 
 			local function sendApply(beacon)
-				local ok = pcall(function() Net.send("apply_for_job", beacon) end)
+				local ok = pcall(function() LrapX_ActSend("apply_for_job", beacon) end)
 				if not ok then
 					pcall(function()
 						game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Send"):FireServer(15, "apply_for_job", beacon)
@@ -12035,7 +12088,7 @@ do
 
 			local function callTransferMop(from, to, amount)
 				pcall(function()
-					if Net and type(Net.get) == "function" then Net.get("transfer_funds", from, to, amount)
+					if Net and type(Net.get) == "function" then LrapX_ActGet("transfer_funds", from, to, amount)
 					elseif v_u_1 and type(v_u_1.get) == "function" then v_u_1.get("transfer_funds", from, to, amount) end
 				end)
 			end
@@ -12108,7 +12161,7 @@ do
 				local shopZone = workspace:FindFirstChild("ShopZone_Hardware")
 				if not shopZone then return false end
 				pcall(function()
-					if Net and type(Net.get) == "function" then Net.get("purchase_consumable", shopZone, mopName)
+					if Net and type(Net.get) == "function" then LrapX_ActGet("purchase_consumable", shopZone, mopName)
 					elseif v_u_1 and type(v_u_1.get) == "function" then v_u_1.get("purchase_consumable", shopZone, mopName) end
 				end)
 				return true
@@ -12794,7 +12847,7 @@ do
 		if not (tick() - getgenv()._NEE_LastRepairAt < 6) then
 			getgenv()._NEE_LastRepairAt = tick()
 			pcall(function()
-				Net.get("repair_vehicle", v6)
+				LrapX_ActGet("repair_vehicle", v6)
 			end)
 			task.wait(1.2)
 		end
@@ -13102,7 +13155,7 @@ do
 		local sent = false
 		for attempt = 1, 3 do
 			local ok = pcall(function()
-				Net.get("equip_ammo_on_item", rodUid, baitUid)
+				LrapX_ActGet("equip_ammo_on_item", rodUid, baitUid)
 			end)
 			if ok then sent = true end
 			task.wait(0.35)
@@ -14358,7 +14411,7 @@ do
 						v23 = GetRodTool()
 					end
 					if v23 and Vector3.new(82.11319, 245.16185, 922.22076) then
-						Net.get("throw_rod", v23, (tbl9[tbl4.ZoneSelect] and tbl9[tbl4.ZoneSelect].CastPositions[1]) or Vector3.new(82.11319, 245.16185, 922.22076))
+						LrapX_ActGet("throw_rod", v23, (tbl9[tbl4.ZoneSelect] and tbl9[tbl4.ZoneSelect].CastPositions[1]) or Vector3.new(82.11319, 245.16185, 922.22076))
 						lastThrowTick = tick()
 					end
 				end)
@@ -15635,7 +15688,7 @@ do
 					EnsureRodEquipped()
 					local v23 = GetRodTool()
 					if v23 then
-						Net.get("throw_rod", v23, v15)
+						LrapX_ActGet("throw_rod", v23, v15)
 					end
 				end)
 				lastThrowTick = tick()
@@ -15644,7 +15697,7 @@ do
 				-- เพิ่งเหวี่ยงทางลัดหลังมินิเกมจบไปแล้ว ไม่เหวี่ยงซ้ำ
 				if tick() - (LrapX_FastThrowAt or 0) > 1.0 then
 					pcall(function()
-						Net.get("throw_rod", v16, v15)
+						LrapX_ActGet("throw_rod", v16, v15)
 					end)
 					lastThrowTick = tick()
 				end
@@ -15758,7 +15811,7 @@ do
 				end
 			elseif state == 326 then
 				pcall(function()
-					Net.send("reel_ended", v16, false)
+					LrapX_ActSend("reel_ended", v16, false)
 				end)
 				if v20 then
 					state = 327
@@ -15858,7 +15911,7 @@ do
 				end
 			elseif state == 344 then
 				pcall(function()
-					Net.send("reel_ended", v16, true)
+					LrapX_ActSend("reel_ended", v16, true)
 				end)
 				-- จบมินิเกมแล้วเหวี่ยงเบ็ดทันที (ทุกบ่อ) ไม่รอผ่านขั้นตอนตรวจกระเป๋า/ซื้อเหยื่อ/รอ 0.15 วิ ก่อน
 				-- ถ้ากระเป๋าเต็ม/ไม่มีเหยื่อ/เปิดข้ามปลาอยู่ จะไม่ทำทางลัดนี้ แล้วใช้ระบบเดิม (ไปขาย/ซื้อก่อน)
@@ -15875,11 +15928,11 @@ do
 						if not rod then return end
 						local _, _, rodUid = tbl13:HasAnyRod()
 						if rodUid then
-							pcall(function() Net.get("equip_ammo_on_item", rodUid, baitUid) end)
+							pcall(function() LrapX_ActGet("equip_ammo_on_item", rodUid, baitUid) end)
 						end
 						local zone = tbl9[tbl4.ZoneSelect]
 						local castPos = (zone and zone.CastPositions and zone.CastPositions[1]) or vector2
-						Net.get("throw_rod", rod, castPos)
+						LrapX_ActGet("throw_rod", rod, castPos)
 						lastThrowTick = tick()
 						LrapX_FastThrowAt = tick()
 						ForceNextCast = false
@@ -16081,7 +16134,8 @@ do
 				end
 			elseif state == 384 then
 				tbl13:SmartMoveTo(tbl9[tbl4.ZoneSelect].Pos)
-				if LrapX_Style(tbl4.ZoneSelect) == "under" then
+				if not LrapX_GroundActivity and LrapX_Style(tbl4.ZoneSelect) == "under" then
+					-- [Ground Activity] คงรถไว้บนพื้นก่อนตกปลา
 					tbl13:SmoothVerticalMove(n7, 0.3)
 				end
 				state = 398
@@ -16148,7 +16202,8 @@ do
 				end
 			elseif state == 397 then
 				tbl13:SmartMoveTo(tbl9[tbl4.ZoneSelect].Pos)
-				if LrapX_Style(tbl4.ZoneSelect) == "under" then
+				if not LrapX_GroundActivity and LrapX_Style(tbl4.ZoneSelect) == "under" then
+					-- [Ground Activity] คงรถไว้บนพื้นก่อนตกปลา
 					tbl13:SmoothVerticalMove(n7, 0.3)
 				end
 				state = 398
@@ -16264,7 +16319,7 @@ do
 					or string.find(text, "seed") ~= nil or string.find(text, "soil") ~= nil or string.find(text, "sunflower") ~= nil
 					if not flag10 and not flag11 and not flag12 and not (str == "car" or str == "bike") then
 						pcall(function()
-							Net.get("drop_item", child.Name, 1)
+							LrapX_ActGet("drop_item", child.Name, 1)
 						end)
 						task.wait(0.04)
 					end
@@ -16339,7 +16394,7 @@ do
 		tbl13:QuickAction(function()
 			if not flag10 then
 				pcall(function()
-					Net.get("purchase_consumable", shopZoneHardware, name)
+					LrapX_ActGet("purchase_consumable", shopZoneHardware, name)
 				end)
 				task.wait(0.3)
 			end
@@ -16347,7 +16402,7 @@ do
 				for i = 1, baitAmount do
 					if tbl4.AutoFarmActive then
 						pcall(function()
-							Net.get("purchase_consumable", shopZoneHardware, baitSelect)
+							LrapX_ActGet("purchase_consumable", shopZoneHardware, baitSelect)
 						end)
 						task.wait(0.05)
 						continue
@@ -16863,7 +16918,7 @@ do
 			end
 			local okNet, res = false, nil
 			tbl13:QuickAction(function()
-				okNet, res = pcall(function() return Net.get("rent_home", h) end)
+				okNet, res = pcall(function() return LrapX_ActGet("rent_home", h) end)
 				if not okNet then
 					okNet, res = pcall(function()
 						return game:GetService("ReplicatedStorage"):WaitForChild("Remotes"):WaitForChild("Get"):InvokeServer(33, "rent_home", h)
@@ -17565,7 +17620,7 @@ do
 				if kind then
 					-- ใส่ดิน/เมล็ดด้วย remote add_to_pot (ผ่าน Net.send ของเกม เพื่อไม่ให้ลำดับแพ็กเก็ตเพี้ยน)
 					local tool = toolKey and findTool(toolKey) or nil
-					local okSend = pcall(function() Net.send("add_to_pot", kind, pot, tool or Instance.new("Tool")) end)
+					local okSend = pcall(function() LrapX_ActSend("add_to_pot", kind, pot, tool or Instance.new("Tool")) end)
 					if okSend then return end
 					LrapX_warn("[LrapX] Farm: Net.send add_to_pot ไม่สำเร็จ ใช้ปุ่มกดแทน")
 				end
@@ -17610,11 +17665,11 @@ do
 			if not shop then return false end
 			tbl13:QuickAction(function()
 				for _ = 1, needSoil do
-					pcall(function() Net.get("purchase_consumable", shop, soilName) end)
+					pcall(function() LrapX_ActGet("purchase_consumable", shop, soilName) end)
 					task.wait(0.1)
 				end
 				for _ = 1, needSeed do
-					pcall(function() Net.get("purchase_consumable", shop, seedName) end)
+					pcall(function() LrapX_ActGet("purchase_consumable", shop, seedName) end)
 					task.wait(0.1)
 				end
 			end, 0.4)
@@ -17763,7 +17818,7 @@ do
 				end
 				tbl13:QuickAction(function()
 					for _ = 1, count do
-						pcall(function() Net.get("purchase_consumable", shop, POT_ITEM) end)
+						pcall(function() LrapX_ActGet("purchase_consumable", shop, POT_ITEM) end)
 						task.wait(0.15)
 					end
 				end, 0.4)
@@ -17793,7 +17848,7 @@ do
 						local shop = goShop()
 						if not shop then return false end
 						tbl13:QuickAction(function()
-							pcall(function() Net.get("purchase_consumable", shop, nm) end)
+							pcall(function() LrapX_ActGet("purchase_consumable", shop, nm) end)
 						end, 0.4)
 						task.wait(0.6)
 						local a = countItem(k)
@@ -17808,7 +17863,7 @@ do
 								if shop2 then
 									tbl13:QuickAction(function()
 										for _ = 1, n - 1 do
-											pcall(function() Net.get("purchase_consumable", shop2, nm) end)
+											pcall(function() LrapX_ActGet("purchase_consumable", shop2, nm) end)
 											task.wait(0.15)
 										end
 									end, 0.4)
