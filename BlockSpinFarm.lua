@@ -6723,9 +6723,12 @@ do
 			humanoidRootPart.AssemblyAngularVelocity = Vector3.zero
 			task.wait(0.012)
 		end
+		-- จบงานด้วยการ snap เฉพาะระยะสั้น ๆ เท่านั้น (ถ้าถูกตัดกลางทาง ห้าม TP รถข้ามระยะไกล)
 		if veh and veh.Parent and veh.PrimaryPart then
-			veh:PivotTo(CFrame.new(target) * rot)
-			tbl13:UpdateHiddenPlatform(veh)
+			if (veh:GetPivot().Position - target).Magnitude < 2 then
+				veh:PivotTo(CFrame.new(target) * rot)
+				tbl13:UpdateHiddenPlatform(veh)
+			end
 		end
 		LrapX_MoveLock = 0
 		fn4()
