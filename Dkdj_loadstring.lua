@@ -6,7 +6,8 @@
     * สคริปต์มีระบบ Cleanup ของตัวเอง (กดไฟแดงบน UI เพื่อปิด)
       การ Execute ซ้ำจะลบ UI เก่าก่อนผ่าน getgenv().LrapX_Cleanup
     * ถ้าแก้สคริปต์แล้วโหลดได้เวอร์ชันเก่า ให้เติม ?t=<เลขสุ่ม> ต่อท้าย URL
-    * UI: ธีมดำ-ชมพู · 8 แท็บ + ไอคอน Lucide วาดเอง (ไม่โหลด asset เพิ่ม)
+    * UI: ธีมดำ-ชมพู · 7 แท็บชื่อตรงระบบ + ไอคอน Lucide วาดเอง (ไม่โหลด asset เพิ่ม)
+          stagger fade-in ตอนสลับหน้า · ripple ตอนกดปุ่ม
           Right Ctrl = ซ่อน/แสดง · ไฟแดง = ปิด · ไฟเหลือง = ย่อ · ไฟเขียว = ขยาย
     * ดูหน้าตาก่อนรันได้ที่ Dkdj_UI_Preview/index.html (live preview)
     * UI ผ่าน runtime test แล้ว: Dkdj_UI_Preview/test/ (Lua VM + Roblox mock)

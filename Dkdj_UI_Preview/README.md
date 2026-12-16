@@ -12,11 +12,13 @@
 |---|---|
 | `styles.css` → `:root` (สี/มุม/เงา) | ตาราง `C` ใน `LrapX_BuildUI()` |
 | ไอคอน `<svg>` จาก `icons.js` (Lucide ISC) | ตาราง `LUCIDE` + `MakeIcon()` (SVG → polyline → เส้นปลายมน) |
-| `app.js` → `TABS` | รายการ `TABS` ในสคริปต์ |
-| หน้า `dashboard` / `atm` | `NewPage("Statistics")` / `NewPage("ATM")` |
+| `app.js` → `TABS` (7 แท็บ) | รายการ `TABS` ในสคริปต์ (ชื่อตรงระบบจริง) |
+| หน้า `dashboard/farm/fruit/stats/teleport/codes/settings` | `NewPage("Statistics"/"Farming"/"Fruits"/"Auto Stats"/"Teleport"/"Codes"/"Settings")` |
 | `.card` `.stat` `.select` `.toggle` `.slider` `.seg` | `Card` `StatCard` `Dropdown` `Toggle` `Slider` `SegmentedRow` |
 | ฟุตเตอร์ `Hidden / Zinc Farm / Right Ctrl` | `BottomBar` + `HiddenLabel` + `KeyBadge` |
 | ไฟแดง / เหลือง / เขียว | `ShowConfirm` / `Collapse` / `ApplySize` |
+| `.rdg` ripple ตอนกดปุ่ม | `AttachRipple()` (วงชมพูจากจุดกด)
+| stagger `--d` บน `.page > *` | `StaggerIn()` (fade + pop ทีละบล็อก 45ms) |
 
 ## หมายเหตุ
 

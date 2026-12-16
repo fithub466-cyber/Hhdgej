@@ -2421,6 +2421,63 @@ local function Hover(b, base, over)
 end
 
 ----------------------------------------------------------------
+-- Ripple : คลิกแล้วเป็นวงกระจายชมพูจากจุดที่กด
+-- Stagger : เนื้อหาหน้าค่อย ๆ โผล่เป็นคลื่น (fade + pop ทีละใบ)
+----------------------------------------------------------------
+local function AttachRipple(btn)
+    btn.ClipsDescendants = true
+    btn.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            local pos = input.Position
+            local x = pos.X - btn.AbsolutePosition.X
+            local y = pos.Y - btn.AbsolutePosition.Y
+            local d = math.max(btn.AbsoluteSize.X, btn.AbsoluteSize.Y) * 1.7
+            local r = make("Frame", {
+                Name = "Ripple", AnchorPoint = Vector2.new(0.5, 0.5),
+                Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(0, 0),
+                BackgroundColor3 = C.Pink, BackgroundTransparency = 0.72,
+                BorderSizePixel = 0, ZIndex = 6,
+            }, btn)
+            corner(r, 999)
+            Tw(r, {Size = UDim2.fromOffset(d, d), BackgroundTransparency = 1}, 0.45)
+            task.delay(0.55, function() if r.Parent then r:Destroy() end end)
+        end
+    end)
+end
+
+local function StaggerIn(page, step)
+    if not page then return end
+    step = step or 0.045
+    local kids = {}
+    for _, c in ipairs(page:GetChildren()) do
+        if c:IsA("GuiObject") then kids[#kids + 1] = c end
+    end
+    table.sort(kids, function(a, b) return (a.LayoutOrder or 0) < (b.LayoutOrder or 0) end)
+    for i, c in ipairs(kids) do
+        local list = CollectFade(c)
+        for _, r in ipairs(list) do
+            for _, p in ipairs(r.props) do r.inst[p] = 1 end
+        end
+        local sc = c:FindFirstChild("StaggerScale")
+        if not sc then sc = make("UIScale", {Name = "StaggerScale", Scale = 0.97}, c) end
+        sc.Scale = 0.97
+        local d = (i - 1) * step
+        task.delay(d, function()
+            if not c.Parent then return end
+            for _, r in ipairs(list) do
+                local inst = r.inst
+                if inst.Parent then
+                    for _, p in ipairs(r.props) do
+                        Tw(inst, {[p] = r.base[p]}, 0.24)
+                    end
+                end
+            end
+            Tw(sc, {Scale = 1}, 0.3)
+        end)
+    end
+end
+
+----------------------------------------------------------------
 -- ScreenGui / Cleanup
 ----------------------------------------------------------------
 local Gui = make("ScreenGui", {Name = "LrapX_UI", ResetOnSpawn = false, ZIndexBehavior = Enum.ZIndexBehavior.Sibling, DisplayOrder = 999})
@@ -2704,9 +2761,11 @@ local CancelBtn = make("TextButton", {Size = UDim2.fromOffset(140, 36), Position
 corner(CancelBtn, 8)
 stroke(CancelBtn, C.Line2, 1, 0)
 Hover(CancelBtn, C.Card2, C.Card3)
+AttachRipple(CancelBtn)
 local OkBtn = make("TextButton", {Size = UDim2.fromOffset(140, 36), Position = UDim2.fromOffset(170, 140), BackgroundColor3 = RED, Text = "ปิดสคริปต์", TextColor3 = Color3.new(1, 1, 1), TextSize = 12, Font = GB, AutoButtonColor = false, BorderSizePixel = 0}, CBox)
 corner(OkBtn, 8)
 Hover(OkBtn, RED, Color3.fromRGB(255, 140, 150))
+AttachRipple(OkBtn)
 local function ShowConfirm()
     CScale.Scale = 0.92
     Confirm.BackgroundTransparency = 1
@@ -2730,7 +2789,7 @@ YellowDot.MouseButton1Click:Connect(Collapse)
 RedDot.MouseButton1Click:Connect(ShowConfirm)
 
 ----------------------------------------------------------------
--- แท็บ 8 ปุ่ม (ชื่อ + ไอคอน Lucide ตรงภาพตัวอย่าง)
+-- แท็บ 7 ปุ่ม (ชื่อตรงกับระบบจริงของสคริปต์ + ไอคอน Lucide)
 ----------------------------------------------------------------
 local Pages, NavBtns, NavStrokes, NavIcons, NavLabels, NavHeads, NavText = {}, {}, {}, {}, {}, {}, {}
 local SelectPage
@@ -2738,13 +2797,12 @@ local ICON_DIM = Color3.fromRGB(126, 122, 131)
 local CurrentPage = "Statistics"
 do
     local TABS = {
-        {"Statistics",  "แดชบอร์ด", "layout-dashboard", true},
-        {"ATM",         "ตู้ ATM",   "landmark"},
-        {"Farming",     "งานประจำ",  "clipboard-list"},
-        {"Fruits",      "ตกปลา",     "fish"},
-        {"Auto Stats",  "ปลูกผัก",    "sprout"},
-        {"Teleport",    "หมุนงาน",   "refresh-cw", true},
-        {"Codes",       "ทั่วไป",     "file-text"},
+        {"Statistics",  "แดชบอร์ด",   "layout-dashboard", true},
+        {"Farming",     "ฟาร์ม",      "swords", true},
+        {"Fruits",      "ผลปีศาจ",    "sparkles"},
+        {"Auto Stats",  "อัพสเตตัส",  "trending-up"},
+        {"Teleport",    "วาร์ป",      "map-pin", true},
+        {"Codes",       "โค้ด",       "gift"},
         {"Settings",    "ตั้งค่า",     "settings"},
     }
     local order = 0
@@ -2772,6 +2830,7 @@ do
         NavLabels[key] = label(b, "TabName", txt, UDim2.new(1, -36, 1, 0), UDim2.fromOffset(32, 0), 12, C.Sub, GM)
         NavText[key] = txt
         b.MouseButton1Click:Connect(function() SelectPage(key) end)
+        AttachRipple(b)
         b.MouseEnter:Connect(function() if CurrentPage ~= key then Tw(b, {BackgroundTransparency = 0.65}, 0.1) end end)
         b.MouseLeave:Connect(function() if CurrentPage ~= key then Tw(b, {BackgroundTransparency = 1}, 0.1) end end)
     end
@@ -2811,6 +2870,7 @@ function SelectPage(name, instant)
     if instant then
         for n, p in pairs(Pages) do p.Visible = (n == name) end
         Crumb.Text = "Zinc  ›  " .. (NavText[name] or name)
+        StaggerIn(newPg)
         return
     end
     if prev == name or not newPg then return end
@@ -2824,7 +2884,7 @@ function SelectPage(name, instant)
         if h then h.Finish() end
         newPg.Position = UDim2.fromOffset(0, 10)
         newPg.Visible = true
-        FadeTree(newPg, true, 0.28)
+        StaggerIn(newPg)   -- เนื้อหาค่อย ๆ โผล่เป็นคลื่น (fade + pop ทีละใบ)
         TwSmooth(newPg, {Position = UDim2.fromOffset(0, 0)}, 0.34, Enum.EasingStyle.Quint, Enum.EasingDirection.Out)
     end
     local anyOld = false
@@ -2924,6 +2984,7 @@ local function Toggle(parent, order, title, desc, value, cb)
         if cb then cb(v) end
     end
     track.MouseButton1Click:Connect(function() set(not value) end)
+    AttachRipple(track)
     return {Set = set}
 end
 local function Stepper(parent, order, title, desc, min, max, step, get, set, fmt)
@@ -3013,6 +3074,7 @@ local function Segmented(parent, order, title, desc, options, getValue, onPick)
         local b = make("TextButton", {Size = UDim2.new(1 / n, 0, 1, 0), Position = UDim2.new((i - 1) / n, 0, 0, 0), BackgroundTransparency = 1, Text = o, TextSize = 12, Font = GM, TextColor3 = C.Sub, AutoButtonColor = false, ZIndex = 2}, bar)
         btns[i] = b
         b.MouseButton1Click:Connect(function() onPick(o) refresh() end)
+        AttachRipple(b)
     end
     refresh(true)
 end
@@ -3038,6 +3100,7 @@ local function SegmentedRow(parent, order, title, options, getValue, onPick)
         local b = make("TextButton", {Size = UDim2.fromOffset(bw, 32), Position = UDim2.fromOffset((i - 1) * (bw + gap), 0), BackgroundTransparency = 1, Text = o, TextSize = 12, Font = GM, TextColor3 = C.Sub, AutoButtonColor = false, ZIndex = 2}, bar)
         btns[i] = b
         b.MouseButton1Click:Connect(function() onPick(o) refresh() end)
+        AttachRipple(b)
     end
     refresh(true)
 end
@@ -3161,6 +3224,7 @@ local function ActionRow(parent, order, title, desc, btnText, cb)
     label(row, "Desc", desc, UDim2.new(1, -150, 0, 16), UDim2.fromOffset(15, 30), 11, C.Sub, GR)
     local b = make("TextButton", {Size = UDim2.fromOffset(100, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -15, 0.5, 0), BackgroundColor3 = C.Pink, Text = btnText, TextColor3 = DARK, TextSize = 12, Font = GB, AutoButtonColor = false, BorderSizePixel = 0}, row)
     corner(b, 8)
+    AttachRipple(b)
     b.MouseButton1Click:Connect(function()
         Tw(b, {BackgroundColor3 = C.PinkSoft}, 0.08)
         task.delay(0.15, function() Tw(b, {BackgroundColor3 = C.Pink}, 0.2) end)
@@ -3174,6 +3238,7 @@ local function InputRow(parent, order, title, desc, placeholder, btnText, cb)
     label(row, "Desc", desc, UDim2.new(1, -300, 0, 16), UDim2.fromOffset(15, 30), 11, C.Sub, GR)
     local b = make("TextButton", {Size = UDim2.fromOffset(64, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -15, 0.5, 0), BackgroundColor3 = C.Pink, Text = btnText, TextColor3 = DARK, TextSize = 12, Font = GB, AutoButtonColor = false, BorderSizePixel = 0}, row)
     corner(b, 8)
+    AttachRipple(b)
     local box = make("TextBox", {Size = UDim2.fromOffset(170, 30), AnchorPoint = Vector2.new(1, 0.5), Position = UDim2.new(1, -87, 0.5, 0), BackgroundColor3 = C.Card2, PlaceholderText = placeholder, PlaceholderColor3 = C.Muted, Text = "", TextColor3 = C.Text, TextSize = 12, Font = GR, ClearTextOnFocus = false, BorderSizePixel = 0, TextXAlignment = Enum.TextXAlignment.Left}, row)
     corner(box, 8)
     stroke(box, C.Line2, 1, 0)
@@ -3313,41 +3378,10 @@ do
     label(cc, "Note", "แลกผ่าน TestingEvent · ราคา/ลำดับสินค้าแก้ได้ที่ CandyShop", UDim2.new(1, -28, 0, 16), UDim2.new(0, 14, 1, -22), 10, C.SubText, GR)
 end
 
--- ตู้ ATM  ·  หน้าตรงภาพตัวอย่างที่ 2 (ผูกกับ Config จริง ไม่ใช่ปุ่มปลอม)
-do
-    local pg = NewPage("ATM")
-    Heading(pg, 0, "ตู้ ATM", "แอคตู้ ATM")
-    SectionHeader(pg, 1, "ตูลแฮก", "landmark")
-    Toggle(pg, 2, "ซื้อของอัตโนมัติ", "ส่งโค้ด / แลกของอัตโนมัติทุกครั้งที่รันสคริปต์", Config.AutoRedeem, function(v)
-        Config.AutoRedeem = v
-        Save()
-        if v then RedeemCodes(false) end
-    end)
-    local atmOpts = {}
-    for _, w in ipairs({"Melee", "Sword", "Gun", "Blox Fruit"}) do
-        table.insert(atmOpts, {Text = w, Badge = "WEAPON", Value = w})
-    end
-    Dropdown(pg, 3, "รุ่นอาวุธ", "เลือกอาวุธหลักที่จะใช้ฟาร์ม", atmOpts,
-        function() return Config.Weapon end,
-        function(v) Config.Weapon = v Save() end)
-    Slider(pg, 4, "ซื้อครั้งละ", "ความสูงเหนือหัวมอน (studs)", 3, 20, 1,
-        function() return Config.HoverHeight end,
-        function(v) Config.HoverHeight = v Save() end,
-        function(v) return v .. " studs" end)
-    DividerRow(pg, 5, "ตอนไม่มีตู้ว่าง", "hourglass")
-    Toggle(pg, 6, "ทำงานอื่นไปก่อน", "ถ้าบอสเกาะนี้เกิด ให้รับเควสบอสก่อน แล้วกลับมาฟาร์ม", Config.AutoBoss, function(v)
-        Config.AutoBoss = v
-        Save()
-    end)
-    SegmentedRow(pg, 7, "งาน", {"Blox Fruit", "Sword", "Melee"},
-        function() return Config.MasteryWeapon end,
-        function(v) Config.MasteryWeapon = v Save() end)
-end
-
 -- Farming
 do
     local pg = NewPage("Farming")
-    Heading(pg, 0, "งานประจำ", "ตั้งค่าและควบคุมออโต้ฟาร์ม")
+    Heading(pg, 0, "ฟาร์ม", "ตั้งค่าและควบคุมออโต้ฟาร์ม")
     SectionHeader(pg, 1, "ฟาร์ม", "play")
 
     local card = Card(pg, 46 + 5 * 28 + 8, 2)
@@ -3423,7 +3457,7 @@ end
 -- Codes
 do
     local pg = NewPage("Codes")
-    Heading(pg, 0, "ทั่วไป", "ใส่โค้ดรางวัลอัตโนมัติ (เฉพาะเกมที่เล่นอยู่)")
+    Heading(pg, 0, "โค้ด", "ใส่โค้ดรางวัลอัตโนมัติ (เฉพาะเกมที่เล่นอยู่)")
     SectionHeader(pg, 1, "โค้ดรางวัล", "gift")
     local st = Card(pg, 78, 2)
     label(st, "Title", "STATUS", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 8), 11, C.SubText, GB)
@@ -3453,7 +3487,7 @@ end
 -- Fruits
 do
     local pg = NewPage("Fruits")
-    Heading(pg, 0, "ตกปลา", "ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล")
+    Heading(pg, 0, "ผลปีศาจ", "ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล")
     SectionHeader(pg, 1, "ผลปีศาจ", "fish")
     local st = Card(pg, 78, 2)
     label(st, "Title", "STATUS", UDim2.new(1, -28, 0, 18), UDim2.fromOffset(14, 8), 11, C.SubText, GB)
@@ -3483,7 +3517,7 @@ end
 -- พิกัดเกาะเขียนจากความจำของแมพ First Sea (ยังไม่ได้ยืนยันในเกม) · พิกัด NPC เควสดึงจากตาราง Quests/Bosses ด้านบน
 do
     local pg = NewPage("Teleport")
-    Heading(pg, 0, "หมุนงาน", "วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น")
+    Heading(pg, 0, "วาร์ป", "วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น")
     SectionHeader(pg, 1, "ตำแหน่ง", "map-pin")
 
     local Islands = {
@@ -3760,7 +3794,7 @@ end
 -- Auto Stats
 do
     local pg = NewPage("Auto Stats")
-    Heading(pg, 0, "ปลูกผัก", "เลือกได้หลายสถานะพร้อมกัน บันทึกอัตโนมัติ")
+    Heading(pg, 0, "อัพสเตตัส", "เลือกได้หลายสถานะพร้อมกัน บันทึกอัตโนมัติ")
     SectionHeader(pg, 1, "สถานะ", "trending-up")
     ChipGroup(pg, 2, "Stats", "แต้มจะถูกอัพให้ทุกสถานะที่เลือก", StatNames, Config.AutoStats, function() Save() end)
 end
@@ -3786,8 +3820,7 @@ end
 -- แต่งหัวข้อการ์ดด้วยไอคอนเส้นบางให้เหมือนตัวอย่างพรีเมียม
 DecorateTitles()
 
-SelectPage("Statistics", true)
-FadeTree(Main, true, 0.5)   -- เปิดสคริปต์ครั้งแรกให้ค่อย ๆ เฟดเข้า
+SelectPage("Statistics", true)   -- หน้าแรก : เนื้อหาโผล่เป็นคลื่นแบบ stagger
 
 -- Auto Redeem ตอนเริ่ม (รอตัวละคร/ทีมพร้อมก่อน)
 if Config.AutoRedeem then

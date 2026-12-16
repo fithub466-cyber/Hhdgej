@@ -1,4 +1,5 @@
-/* Zinc Farm — UI preview logic (mirror ของโครงสร้าง UI ใน Dkdj.lua) */
+/* Zinc Farm — UI preview logic (mirror โครงสร้าง UI ใน Dkdj.lua)
+   · 7 แท็บชื่อตรงระบบจริง  · stagger fade-in ตอนสลับหน้า  · ripple ตอนกดปุ่ม */
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const icon = (n, cls = '') => `<i data-icon="${n}" class="${cls}"></i>`;
@@ -11,16 +12,15 @@ function hydrate(root = document) {
   });
 }
 
-/* ---------------- tabs ---------------- */
+/* ---------------- tabs (ชื่อตรงระบบ: แดชบอร์ด/ฟาร์ม/ผลปีศาจ/อัพสเตตัส/วาร์ป/โค้ด/ตั้งค่า) ---------------- */
 const TABS = [
-  { id: 'dashboard', label: 'แดชบอร์ด', ico: 'layout-dashboard', sep: true },
-  { id: 'atm',       label: 'ตู้ ATM',   ico: 'landmark' },
-  { id: 'quest',     label: 'งานประจำ',  ico: 'clipboard-list' },
-  { id: 'fish',       label: 'ตกปลา',    ico: 'fish' },
-  { id: 'plant',      label: 'ปลูกผัก',   ico: 'sprout' },
-  { id: 'rotate',     label: 'หมุนงาน',   ico: 'refresh-cw', sep: true },
-  { id: 'general',    label: 'ทั่วไป',    ico: 'file-text' },
-  { id: 'settings',   label: 'ตั้งค่า',    ico: 'settings' },
+  { id: 'dashboard', label: 'แดชบอร์ด',  ico: 'layout-dashboard', sep: true },
+  { id: 'farm',      label: 'ฟาร์ม',     ico: 'swords',          sep: true },
+  { id: 'fruit',     label: 'ผลปีศาจ',   ico: 'sparkles' },
+  { id: 'stats',     label: 'อัพสเตตัส', ico: 'trending-up' },
+  { id: 'teleport',  label: 'วาร์ป',     ico: 'map-pin',         sep: true },
+  { id: 'codes',     label: 'โค้ด',      ico: 'gift' },
+  { id: 'settings',  label: 'ตั้งค่า',    ico: 'settings' },
 ];
 const tabsEl = $('#tabs');
 TABS.forEach(t => {
@@ -34,13 +34,11 @@ TABS.forEach(t => {
 });
 
 /* ---------------- shared builders ---------------- */
-const select = (label, options, onPick) => {
-  const id = 'sel' + Math.random().toString(36).slice(2, 8);
-  return `<div class="select" data-select>
+const select = (label, options, onPick) => `
+  <div class="select" data-select>
     <button class="select-btn" type="button"><span class="sel-label">${label}</span>${icon('chevron-down')}</button>
     <div class="select-menu">${options.map(o => `<button type="button" class="${o === label ? 'on' : ''}">${o}</button>`).join('')}</div>
   </div>`;
-};
 const card = (title, ico, right, note = '') => `
   <div class="card">
     <div class="c-title">${ico ? icon(ico) : ''}${title}</div>
@@ -52,120 +50,111 @@ const stat = (ico, label, value, suffix = '', cls = '') => `
     <div class="s-top">${icon(ico)}<span>${label}</span></div>
     <div class="s-val">${value}${suffix ? `<small>${suffix}</small>` : ''}</div>
   </div>`;
-const section = (title, ico = 'play', extra = '') => `
+const section = (title, ico = 'play') => `
   <div class="section">
     ${icon(ico, ico === 'play' ? 'tri' : 'sec-ico')}
     <h2>${title}</h2>
     <button class="chev-btn" type="button" title="พับ / กาง">${icon('chevron-down')}</button>
   </div>`;
 const page = (title, sub, body) => `<div class="page"><h1>${title}</h1><div class="sub">${sub}</div>${body}</div>`;
-const sliderCard = (title, val, pct) => `
+const sliderCard = (title, val, pct, note = '') => `
   <div class="card slider-card">
-    <div class="sl-head"><div class="c-title">${title}</div><span class="sl-val">${val}</span></div>
+    <div class="sl-head"><div class="c-title">${title}${note ? `<span class="c-note" style="margin-left:8px">${note}</span>` : ''}</div><span class="sl-val">${val}</span></div>
     <div class="slider" data-pct="${pct}"><div class="fill" style="width:${pct}%"></div><div class="knob" style="left:${pct}%"></div></div>
   </div>`;
+const actionRow = (title, desc, btn) => `
+  <div class="card">
+    <div class="c-title">${title}<span class="c-note">${desc}</span></div>
+    <div class="c-right"><button class="btn pink" type="button">${btn}</button></div>
+  </div>`;
 
-/* ---------------- pages ---------------- */
+/* ---------------- pages (ตรงกับหน้าใน Dkdj.lua) ---------------- */
 const PAGES = {
   dashboard: () => {
     const stats = [
-      stat('activity', 'สถานะ', 'กำลังฟาร์ม', 'ดปปลา', 'live'),
-      stat('trending-up', 'รายได้', '$20,199', '$3,200/ชม.'),
-      stat('landmark', 'ฝากแล้ว', '$17,000'),
-      stat('wallet', 'ตู้ ATM', '0', '0 ลับเหลอ · 0 ลุล'),
-      stat('gauge', 'การโรง', '0', 'ดูแล้ว'),
-      stat('box', 'จัดของขึ้นชั้น', '0', 'เดิมแล้ว · 0 ลับเหลอ'),
-      stat('zap', 'พ่อครัวร้านสเต็ก', '0', 'สมบูรณ์ · 0 ลับเหลอ'),
-      stat('fish', 'ตกปลา', '155', 'ขาย 155 · เหยื่อ 12'),
-      stat('skull', 'ตาย', '0', '0 โบนัส · 0 อื่นๆ'),
-      stat('circle-dollar-sign', 'เงินหายตอนตาย', '$0', 'เงินสด $0'),
-      stat('shopping-bag', 'ซื้อของ', '$240'),
-      stat('sprout', 'ปลูกผัก (สุทธิ)', '$1,120', 'เก็บแล้ว 18'),
+      stat('activity', 'สถานะ', 'กำลังฟาร์ม', 'อัปเดตสด', 'live'),
+      stat('coins', 'รายได้', '$20,199', '$3,200/ชม.'),
+      stat('clock', 'เวลาเล่น', '1:24:07'),
+      stat('trending-up', 'เลเวล', '2,450'),
+      stat('clipboard-list', 'เควส', 'Bandit', 'Lv 1-9'),
+      stat('gauge', 'ความคืบหน้า', '128/200'),
+      stat('target', 'บอส', 'พร้อมแล้ว'),
+      stat('arrow-up-right', 'เงิน / ชม.', '$3,200'),
+      stat('wallet', 'กำไรเซสชัน', '+$4,120', 'เซสชันนี้'),
+      stat('candy', 'แคนดี้', '36'),
+      stat('zap', 'มาสเตอรี่', 'ระดับ 3', 'Mastery'),
+      stat('fish', 'ผลในแมพ', '3', 'ลูกในแมพ'),
     ].join('');
     return page('แดชบอร์ด', 'สถานะ / สถิติ / เริ่มฟาร์ม',
       section('ฟาร์ม') + `<div class="section-body">
-        ${card('เลือกฟาร์ม', '', select('ตกปลา', ['ตกปลา', 'ปลูกผัก', 'งานประจำ', 'ตู้ ATM', 'หมุนงาน']))}
-        ${card('เริ่มฟาร์ม', '', toggle(true))}
+        ${card('เลือกฟาร์ม', '', select('Blox Fruit', ['Melee', 'Sword', 'Gun', 'Blox Fruit']))}
+        ${card('เริ่มฟาร์ม', '', toggle(true), 'Auto Farm')}
         <div class="stat-grid">${stats}</div>
       </div>`);
   },
 
-  atm: () => page('ตู้ ATM', 'แอคตู้ ATM',
-    section('ตูลแฮก', 'landmark') + `<div class="section-body">
-      ${card('ซื้อทุลอัตโนมัติ', '', toggle(true))}
-      ${card('รุ่นทุล', '', select('พื้นฐาน', ['พื้นฐาน', 'มาตรฐาน', 'พรีเมียม', 'สูงสุด']))}
-      ${sliderCard('ซื้อครั้งละ', '5', 30)}
-      <div class="divider-row">${icon('hourglass')}ตอนไม่มีตู้ว่าง
-        <button class="chev-btn" type="button">${icon('chevron-down')}</button></div>
-      ${card('ทำงานอื่นไปก่อน', '', toggle(true))}
-      <div class="seg-row"><span>งาน</span><div class="seg">
-        <button type="button" class="on">การโรง</button>
-        <button type="button">จัดของ</button>
-        <button type="button">พ่อครัว</button>
-      </div></div>
-    </div>`),
-
-  quest: () => page('งานประจำ', 'เควส / เป้าหมาย / ความคืบหน้า',
-    section('เควสปัจจุบัน', 'clipboard-list') + `<div class="section-body">
-      ${card('รับเควสอัตโนมัติ', '', toggle(true), 'ตามเลเวล')}
-      ${card('เลือกเควส', '', select('Auto (ตามเลเวล)', ['Auto (ตามเลเวล)', 'Bandit · Lv 1-9', 'Monkey · Lv 10-29', 'Gorilla · Lv 15-29', 'Pirate · Lv 30-59']))}
-      ${sliderCard('สลับอาวุธเมื่อเลือดเหลือ', '35%', 35)}
+  farm: () => page('ฟาร์ม', 'ตั้งค่าและควบคุมออโต้ฟาร์ม',
+    section('ฟาร์ม') + `<div class="section-body">
       <div class="row-2">
-        <div class="mini"><h3>${icon('target')}เป้าหมาย</h3><p class="big">God's Guard</p><p>ความคืบหน้า 128 / 200 · Lv 2,450</p></div>
-        <div class="mini"><h3>${icon('swords')}บอส</h3><p class="big">พร้อมแล้ว</p><p>บอสเกาะนี้เกิดแล้ว · ให้ความสำคัญก่อน</p></div>
+        <div class="mini"><h3>${icon('activity')}LIVE STATUS</h3>
+          <p>Status · กำลังฟาร์ม</p><p>Quest · Bandit (Lv 1-9)</p><p>Progress · 128/200</p><p>Level · 2,450</p><p>Boss · พร้อมแล้ว</p></div>
+        <div class="mini"><h3>${icon('gauge')}MASTERY STATUS</h3><p class="big">เปิดอยู่</p>
+          <p>Blox Fruit · ใช้สกิล · Switch at HP 35%</p></div>
       </div>
+      ${card('Auto Farm', '', toggle(true), 'ฟาร์มตามเควสอัตโนมัติ')}
+      ${card('Boss Priority', '', toggle(true), 'บอสเกิดก่อน')}
+      ${card('Quest Selector', '', select('Auto (ตามเลเวล)', ['Auto (ตามเลเวล)', 'Bandit · Lv 1-9', 'Monkey · Lv 10-29', 'Gorilla · Lv 15-29']))}
+      ${card('Weapon', '', select('Blox Fruit', ['Melee', 'Sword', 'Gun', 'Blox Fruit']), 'ตรงกับ ToolTip')}
+      ${card('Mastery Farm', '', toggle(true))}
+      ${card('Mastery Weapon', '', select('Blox Fruit', ['Blox Fruit', 'Sword', 'Melee']))}
+      ${sliderCard('Switch at HP', '35%', 35, '10-80%')}
+      <div class="mini"><h3>${icon('sparkles')}Fruit Skills</h3><p>สกิลผลปีศาจที่จะกด</p>
+        <div class="chips"><button class="chip on">Z</button><button class="chip on">X</button><button class="chip on">C</button><button class="chip on">V</button><button class="chip">F</button></div></div>
+      ${sliderCard('Skill Delay', '0.30s', 20, '0.1-1s')}
+      <div class="mini"><h3>${icon('sparkles')}FRUIT SCAN</h3><p>God's Chalice · M1 · สกิล Z X C V F<br>พ้อย · ดาเมจที่วัดได้ · อัปเดตอัตโนมัติ</p></div>
     </div>`),
 
-  fish: () => page('ตกปลา', 'ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล',
-    section('ผลปีศาจ', 'fish') + `<div class="section-body">
+  fruit: () => page('ผลปีศาจ', 'ESP ผลปีศาจ · วาร์ปไปเก็บ · สุ่มผล',
+    section('ผลปีศาจ') + `<div class="section-body">
       ${card('แสดง ESP ผล', '', toggle(true), 'ชื่อ + ระยะ + ไฮไลต์')}
       ${card('เก็บอัตโนมัติ', '', toggle(false), 'หยุดฟาร์มชั่วคราว')}
       ${card('สุ่มผลอัตโนมัติ', '', toggle(false))}
-      ${sliderCard('เว้นระหว่างสุ่ม', '30s', 12)}
-      <div class="row-2">
-        <div class="mini"><h3>${icon('sparkles')}สแกนผล</h3><p>มาส · M1 · สกิล Z X C V F<br>พ้อย · ดาเมจที่วัดได้</p></div>
-        <div class="mini"><h3>${icon('fish')}พบในแมพ</h3><p class="big">3 ลูก</p><p>อัปเดตแบบเรียลไทม์</p></div>
-      </div>
+      ${sliderCard('Roll Interval', '30s', 10, '5-300s')}
+      ${actionRow('Collect Now', 'วาร์ปไปเก็บผลที่ใกล้สุดทันที', 'Go')}
+      ${actionRow('Roll Now', 'สุ่มผลปีศาจ 1 ครั้ง', 'Roll')}
     </div>`),
 
-  plant: () => page('ปลูกผัก', 'แปลง / เมล็ด / เก็บเกี่ยว',
-    section('แปลงผัก', 'sprout') + `<div class="section-body">
-      ${card('ปลูกอัตโนมัติ', '', toggle(true))}
-      ${card('ชนิดเมล็ด', '', select('แตงโม', ['แตงโม', 'มะเขือเทศ', 'แครอท', 'ฟักทอง']))}
-      ${card('เก็บเกี่ยวอัตโนมัติ', '', toggle(true))}
-      <div class="mini"><h3>${icon('box')}กระถาง</h3><p>เลือกกระถางที่ต้องการจัดการ</p>
-        <div class="chips"><button class="chip on">ทั้งหมด</button><button class="chip">กระถาง 1</button><button class="chip">กระถาง 2</button><button class="chip">กระถาง 3</button></div></div>
+  stats: () => page('อัพสเตตัส', 'เลือกได้หลายสถานะพร้อมกัน บันทึกอัตโนมัติ',
+    section('สถานะ') + `<div class="section-body">
+      <div class="mini"><h3>${icon('trending-up')}Stats</h3><p>แต้มจะถูกอัพให้ทุกสถานะที่เลือก</p>
+        <div class="chips"><button class="chip on">Melee</button><button class="chip on">Defense</button><button class="chip">Sword</button><button class="chip">Gun</button><button class="chip on">Blox Fruit</button></div></div>
     </div>`),
 
-  rotate: () => page('หมุนงาน', 'สลับเซิร์ฟเวอร์ / วาร์ป / ตำแหน่ง',
-    section('ตำแหน่ง', 'refresh-cw') + `<div class="section-body">
-      ${card('หมุนเซิร์ฟเวอร์อัตโนมัติ', '', toggle(false), 'cooldown 60 วิ')}
+  teleport: () => page('วาร์ป', 'วาร์ปไปเกาะต่าง ๆ และ NPC อีเว้น',
+    section('ตำแหน่ง') + `<div class="section-body">
       ${card('วาร์ปไปเกาะ', '', select('Middle Town', ['Middle Town', 'Jungle', 'Desert', 'Prison', 'Magma Village', 'Fountain City']))}
       ${card('วาร์ปไป NPC อีเว้น', '', select('Magic Elf', ['Magic Elf', 'Santa', 'Snowman', 'Reindeer']))}
       <div class="row-2">
-        <div class="mini"><h3>${icon('map-pin')}เกาะทั้งหมด</h3><p class="big">15 แห่ง</p><p>แตะชื่อเกาะเพื่อวาร์ปทันที</p></div>
-        <div class="mini"><h3>${icon('clock')}สถานะ</h3><p class="big">พร้อมวาร์ป</p><p>ต้องปิด Auto Farm ก่อน</p></div>
+        <div class="mini"><h3>${icon('map-pin')}ISLANDS</h3><p class="big">15 แห่ง</p><p>แตะชื่อเกาะเพื่อวาร์ปทันที</p></div>
+        <div class="mini"><h3>${icon('candy')}แคนดี้</h3><p class="big">36</p><p>วาร์ปไปหาแคนดี้ / NPC แลกของ</p></div>
       </div>
     </div>`),
 
-  general: () => page('ทั่วไป', 'โค้ด / ของรางวัล / ข้อมูลเกม',
-    section('โค้ดรางวัล', 'gift') + `<div class="section-body">
-      ${card('ส่งโค้ดอัตโนมัติ', '', toggle(true))}
-      ${card('เพิ่มโค้ด', '', '<button class="btn pink" type="button">Add</button>', 'พิมพ์โค้ดแล้วส่งทันที')}
-      <div class="row-2">
-        <div class="mini"><h3>${icon('check')}ส่งแล้ว</h3><p class="big">12 / 14</p><p>สแกนโค้ดจากโมดูลของเกมนี้</p></div>
-        <div class="mini"><h3>${icon('activity')}เกม</h3><p class="big">Blox Fruits</p><p>ตรวจจับชื่อเกมอัตโนมัติ</p></div>
-      </div>
+  codes: () => page('โค้ด', 'ใส่โค้ดรางวัลอัตโนมัติ (เฉพาะเกมที่เล่นอยู่)',
+    section('โค้ดรางวัล') + `<div class="section-body">
+      <div class="mini"><h3>${icon('gift')}STATUS</h3><p class="big">GAME: Blox Fruits</p><p>ส่งแล้ว 12 / 14 โค้ด</p></div>
+      ${card('Auto Redeem', '', toggle(true), 'ส่งโค้ดอัตโนมัติทุกครั้งที่รัน')}
+      ${actionRow('Scan Game', 'สแกนหาโค้ดในโมดูลของเกมนี้', 'Scan')}
+      ${actionRow('Redeem All', 'ส่งทุกโค้ดในลิสต์ใหม่อีกรอบ', 'Redeem')}
+      ${card('Add Code', '', '<button class="btn pink" type="button">Add</button>', 'พิมพ์โค้ดแล้วส่งทันที')}
     </div>`),
 
-  settings: () => page('ตั้งค่า', 'ปรับค่าการลอย / ความเร็ว / การแสดงผล',
-    section('ทั่วไป', 'sliders-horizontal') + `<div class="section-body">
-      ${sliderCard('ความสูงเหนือหัวมอน', '10 studs', 40)}
-      ${sliderCard('เว้นระหว่างการโจมตี', '0.10s', 12)}
-      ${card('ซ่อน/แสดง UI ด้วย Right Ctrl', '', toggle(true))}
-      ${card('ความเร็วเดิน', '', select('20', ['16', '20', '28', '32']))}
-      <div class="mini"><h3>${icon('circle-help')}คำแนะนำ</h3>
-        <p>ไฟแดง = ปิดสคริปต์ · ไฟเหลือง = ย่อเป็นแถบ · ไฟเขียว = ขยายหน้าต่าง<br>แถบย่อลากย้ายตำแหน่งได้</p>
+  settings: () => page('ตั้งค่า', 'ปรับค่าการลอยและความเร็วการโจมตี',
+    section('ทั่วไป') + `<div class="section-body">
+      ${sliderCard('Hover Height', '10 studs', 41, '3-20')}
+      ${sliderCard('Attack Delay', '0.10s', 11, '0.05-0.5s')}
+      <div class="mini"><h3>${icon('circle-help')}ปุ่มลัด</h3>
+        <p>Right Ctrl = ซ่อน/แสดง · ไฟแดง = ปิด · ไฟเหลือง = ย่อเป็นแถบ · ไฟเขียว = ขยาย</p>
         <div style="margin-top:12px;display:flex;gap:8px"><button class="btn pink" type="button">บันทึกค่า</button><button class="btn ghost" type="button">รีเซ็ต</button></div>
       </div>
     </div>`),
@@ -180,6 +169,8 @@ function selectTab(id) {
   content.innerHTML = PAGES[id]();
   hydrate(content);
   bind(content);
+  // stagger fade-in : แต่ละบล็อกค่อย ๆ โผล่เป็นคลื่น
+  $$('.page > *').forEach((el, i) => el.style.setProperty('--d', 40 + i * 55));
   content.scrollTop = 0;
 }
 function bind(root) {
@@ -200,11 +191,6 @@ function bind(root) {
   });
   $$('.section', root).forEach(sec => {
     $('.chev-btn', sec).onclick = () => sec.classList.toggle('collapsed');
-  });
-  $$('.divider-row .chev-btn', root).forEach(b => b.onclick = () => {
-    const n = b.parentElement.nextElementSibling;
-    if (n && n.classList.contains('card')) n.style.display = n.style.display === 'none' ? '' : 'none';
-    b.style.transform = b.style.transform ? '' : 'rotate(-90deg)';
   });
   $$('.seg button', root).forEach(b => b.onclick = () => {
     $$('button', b.parentElement).forEach(x => x.classList.remove('on'));
@@ -232,6 +218,21 @@ function bind(root) {
   });
 }
 document.addEventListener('click', () => $$('.select.open').forEach(s => s.classList.remove('open')));
+
+/* ripple : คลิกปุ่มใดก็มีวงกระจายชมพูจากจุดที่กด */
+document.addEventListener('pointerdown', e => {
+  const b = e.target.closest('.tab,.toggle,.btn,.seg button,.select-btn,.chev-btn,.chip');
+  if (!b) return;
+  const r = b.getBoundingClientRect();
+  const d = Math.max(r.width, r.height) * 1.7;
+  const s = document.createElement('span');
+  s.className = 'rdg';
+  s.style.width = s.style.height = d + 'px';
+  s.style.left = (e.clientX - r.left) + 'px';
+  s.style.top = (e.clientY - r.top) + 'px';
+  b.appendChild(s);
+  setTimeout(() => s.remove(), 520);
+});
 
 /* header */
 $('#searchBtn').onclick = () => { $('#searchInput').classList.toggle('open'); if ($('#searchInput').classList.contains('open')) $('#searchInput').focus(); };
@@ -265,7 +266,7 @@ document.addEventListener('keydown', e => {
 
 /* sparkles */
 const sparkHost = $('#sparkles');
-[[33,4],[45,10],[61,3],[72,9],[18,7],[52,6],[86,5],[8,4],[40,13],[67,12]].forEach(([x, y], i) => {
+[[33, 4], [45, 10], [61, 3], [72, 9], [18, 7], [52, 6], [86, 5], [8, 4], [40, 13], [67, 12]].forEach(([x, y], i) => {
   const s = document.createElement('span');
   s.className = 'spark';
   s.style.left = x + '%'; s.style.top = (y * 8 + 18) + 'px';

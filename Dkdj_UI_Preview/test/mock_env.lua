@@ -210,7 +210,19 @@ BeliRate        = function() return 0 end
 ExchangeCandy   = function() end
 FindCandyIslandPos = function() return nil end
 FindCandyNPC       = function() return nil end
-task = { delay = function() end, spawn = function() end, wait = function() end, defer = function() end }
+DELAYED = {}
+task = {
+    delay = function(t, f) if type(f) == "function" then table.insert(DELAYED, f) end end,
+    spawn = function() end,
+    wait = function() end,
+    defer = function(f) if type(f) == "function" then table.insert(DELAYED, f) end end,
+}
+function FlushDelayed()
+    local q = DELAYED
+    DELAYED = {}
+    for _, f in ipairs(q) do f() end
+    return #q
+end
 wait, spawn, delay, tick, typeof = function() end, function() end, function() end, os.clock, type
 
 Config = {
